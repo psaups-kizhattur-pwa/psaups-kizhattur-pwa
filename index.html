@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PSAUP SCHOOL KIZHATTUR — Smart School & ID Card PWA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f4f6fb;
@@ -31,7 +31,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -114,7 +114,7 @@
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
 
-    select.role-select, input[type="text"], input[type="password"], input[type="tel"], input[type="date"], select.field-select {
+    select.role-select, input[type="text"], input[type="password"], input[type="tel"], input[type="date"], input[type="number"], select.field-select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
@@ -379,7 +379,6 @@
 
     .hint-text { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-    /* Print A4 Layout for CR80 Cards */
     @media print {
       @page { size: A4 portrait; margin: 8mm; }
       body { background: #fff; }
@@ -399,7 +398,7 @@
         page-break-inside: avoid;
       }
     }
-  
+
     .att-alert-banner {
       display: none;
       background: #fef2f2;
@@ -414,7 +413,6 @@
     .att-alert-banner.show { display: block; }
     .att-alert-title { font-weight: 800; font-size: 14px; color: #b91c1c; margin-bottom: 4px; }
 
-  
     .transfer-card {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -445,7 +443,6 @@
       border: 1px solid #6366f1;
     }
 
-  
     .fee-paid {
       background: var(--present-bg);
       color: var(--present-fg);
@@ -466,7 +463,6 @@
       font-weight: 700;
       display: inline-block;
     }
-
   </style>
 </head>
 <body>
@@ -492,26 +488,26 @@
     <!-- ROLE SELECTOR LOGIN SECTION -->
     <section id="loginSection" class="login-wrap">
       <div class="card">
-        <div class="login-heading">സ്കൂൾ ലോഗിൻ / School Login</div>
-        <div class="login-desc">താഴെ നിന്ന് നിങ്ങളുടെ റോൾ തിരഞ്ഞെടുക്കുക — തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രം അനുബന്ധ ലോഗിൻ ഫോം തെളിയും.</div>
+        <div class="login-heading">School Login</div>
+        <div class="login-desc">Choose your role below to reveal the corresponding login form.</div>
 
         <div class="form-group">
-          <label for="roleSelector">Select your role (നിങ്ങളുടെ റോൾ തിരഞ്ഞെടുക്കുക)</label>
+          <label for="roleSelector">Select your role</label>
           <select id="roleSelector" class="role-select" onchange="onRoleSelect(this.value)">
             <option value="">-- Select your role --</option>
-            <option value="TEACHER">TEACHER (ക്ലാസ് ടീച്ചർ)</option>
-            <option value="HM">HM (ഹെഡ്മാസ്റ്റർ / ഹെഡ്മിസ്ട്രസ്)</option>
-            <option value="MDMS">MDMS (ഉച്ചഭക്ഷണ ചുമതല / MDM)</option>
-            <option value="OA">OA (ഓഫീസ് അസിസ്റ്റന്റ് / അഡ്മിൻ)</option>
+            <option value="TEACHER">TEACHER (Class Teacher)</option>
+            <option value="HM">HM (Headmaster / Headmistress)</option>
+            <option value="MDMS">MDMS (Mid-Day Meal Scheme)</option>
+            <option value="OA">OA (Office Assistant / Admin)</option>
           </select>
         </div>
 
         <!-- 1. TEACHER LOGIN PANEL -->
         <form id="panel-TEACHER" class="role-panel" onsubmit="handleRoleLogin(event, 'TEACHER')">
-          <h3 style="font-size:15px; margin-bottom:10px; color:var(--primary-dark);">TEACHER ലോഗിൻ</h3>
+          <h3 style="font-size:15px; margin-bottom:10px; color:var(--primary-dark);">TEACHER Login</h3>
           <div class="grid-2">
             <div class="form-group">
-              <label>ക്ലാസ് (Class)</label>
+              <label>Class</label>
               <select id="teacherClass" class="field-select" required>
                 <option value="5">5</option>
                 <option value="6">6</option>
@@ -519,7 +515,7 @@
               </select>
             </div>
             <div class="form-group">
-              <label>ഡിവിഷൻ (Division)</label>
+              <label>Division</label>
               <select id="teacherDiv" class="field-select" required>
                 <option value="A">A</option>
                 <option value="B">B</option>
@@ -529,113 +525,112 @@
             </div>
           </div>
           <div class="form-group">
-            <label>അധ്യാപകന്റെ പേര് / ID</label>
-            <input type="text" id="teacherNameInput" placeholder="ഉദാ: Sreejith" required />
+            <label>Teacher Name / ID</label>
+            <input type="text" id="teacherNameInput" placeholder="e.g. Sreejith" required />
           </div>
           <div class="form-group">
-            <label>പാസ്‌കോഡ് / പാസ്‌വേഡ്</label>
-            <input type="password" id="teacherPassInput" placeholder="Enter PIN / Password (e.g. 1234)" required />
+            <label>PIN / Password</label>
+            <input type="password" id="teacherPassInput" placeholder="Enter PIN / Password" required />
           </div>
-          <button type="submit" class="btn-primary" style="width:100%;">TEACHER ആയി ലോഗിൻ ചെയ്യുക</button>
+          <button type="submit" class="btn-primary" style="width:100%;">Login as TEACHER</button>
         </form>
 
         <!-- 2. HM LOGIN PANEL -->
         <form id="panel-HM" class="role-panel" onsubmit="handleRoleLogin(event, 'HM')">
-          <h3 style="font-size:15px; margin-bottom:10px; color:var(--primary-dark);">HM ലോഗിൻ</h3>
+          <h3 style="font-size:15px; margin-bottom:10px; color:var(--primary-dark);">HM Login</h3>
           <div class="form-group">
-            <label>HM ഐഡി / പേര്</label>
+            <label>HM ID / Name</label>
             <input type="text" id="hmUserInput" placeholder="Headmaster / Headmistress" required />
           </div>
           <div class="form-group">
-            <label>HM പാസ്‌വേഡ്</label>
-            <input type="password" id="hmPassInput" placeholder="Enter HM Password (e.g. hm123)" required />
+            <label>HM Password</label>
+            <input type="password" id="hmPassInput" placeholder="Enter HM Password" required />
           </div>
-          <button type="submit" class="btn-primary" style="width:100%;">HM ആയി ലോഗിൻ ചെയ്യുക</button>
+          <button type="submit" class="btn-primary" style="width:100%;">Login as HM</button>
         </form>
 
         <!-- 3. MDMS LOGIN PANEL -->
         <form id="panel-MDMS" class="role-panel" onsubmit="handleRoleLogin(event, 'MDMS')">
-          <h3 style="font-size:15px; margin-bottom:10px; color:var(--primary-dark);">MDMS ലോഗിൻ</h3>
+          <h3 style="font-size:15px; margin-bottom:10px; color:var(--primary-dark);">MDMS Login</h3>
           <div class="form-group">
-            <label>MDMS ചുമതലക്കാരന്റെ പേര് / ID</label>
+            <label>MDMS Coordinator Name / ID</label>
             <input type="text" id="mdmsUserInput" placeholder="MDMS Coordinator" required />
           </div>
           <div class="form-group">
-            <label>MDMS പാസ്‌വേഡ്</label>
-            <input type="password" id="mdmsPassInput" placeholder="Enter MDMS Password (e.g. mdm123)" required />
+            <label>MDMS Password</label>
+            <input type="password" id="mdmsPassInput" placeholder="Enter MDMS Password" required />
           </div>
-          <button type="submit" class="btn-primary" style="width:100%;">MDMS ആയി ലോഗിൻ ചെയ്യുക</button>
+          <button type="submit" class="btn-primary" style="width:100%;">Login as MDMS</button>
         </form>
 
         <!-- 4. OA LOGIN PANEL -->
         <form id="panel-OA" class="role-panel" onsubmit="handleRoleLogin(event, 'OA')">
-          <h3 style="font-size:15px; margin-bottom:10px; color:var(--primary-dark);">OA (Office Assistant) ലോഗിൻ</h3>
+          <h3 style="font-size:15px; margin-bottom:10px; color:var(--primary-dark);">OA (Office Assistant) Login</h3>
           <div class="form-group">
-            <label>OA യൂസർനെയിം / ID</label>
+            <label>OA Username / ID</label>
             <input type="text" id="oaUserInput" placeholder="Office Assistant" required />
           </div>
           <div class="form-group">
-            <label>OA പാസ്‌വേഡ്</label>
-            <input type="password" id="oaPassInput" placeholder="Enter OA Password (e.g. oa123)" required />
+            <label>OA Password</label>
+            <input type="password" id="oaPassInput" placeholder="Enter OA Password" required />
           </div>
-          <button type="submit" class="btn-primary" style="width:100%;">OA ആയി ലോഗിൻ ചെയ്യുക</button>
+          <button type="submit" class="btn-primary" style="width:100%;">Login as OA</button>
         </form>
       </div>
     </section>
 
     <!-- MAIN DASHBOARD (SHOWN AFTER LOGIN) -->
     <section id="dashboardSection" style="display:none;">
-
-      <!-- MISSING ATTENDANCE ALERT (AFTER 10:40 AM FOR TEACHER & HM) -->
+      <!-- MISSING ATTENDANCE ALERT (AFTER 10:40 AM FOR TEACHER, HM & MDMS) -->
       <div id="missingAttendanceAlert" class="att-alert-banner" role="alert">
-        <div class="att-alert-title" id="missingAlertTitle">10:40 AM കഴിഞ്ഞിട്ടും അറ്റൻഡൻസ് രേഖപ്പെടുത്തിയിട്ടില്ല!</div>
+        <div class="att-alert-title" id="missingAlertTitle">Missing Attendance Alert (After 10:40 AM)</div>
         <div id="missingAlertBody"></div>
       </div>
+
       <div class="nav-tabs no-print">
         <button type="button" class="btn tab-btn active" data-tab="attendanceTab" onclick="switchTab('attendanceTab', this)">
-          അറ്റൻഡൻസ് (Boys / Girls)
+          Attendance (Boys / Girls)
         </button>
         <button type="button" class="btn tab-btn" data-tab="studentsTab" onclick="switchTab('studentsTab', this)">
-          കുട്ടികൾ & ഫോട്ടോ (Students & Photo)
+          Students &amp; Photo
         </button>
         <button type="button" class="btn tab-btn" data-tab="idCardsTab" onclick="switchTab('idCardsTab', this)">
           ID Cards (CR80 / A4 Print)
         </button>
         <button type="button" class="btn tab-btn" data-tab="mdmsSummaryTab" onclick="switchTab('mdmsSummaryTab', this)">
-          MDMS & ക്ലാസ് റിപ്പോർട്ട് (Class-wise Summary)
+          MDMS &amp; Class Report
         </button>
         <button type="button" class="btn tab-btn" data-tab="oaTransferTab" onclick="switchTab('oaTransferTab', this)">
-          OA വിവരങ്ങൾ & ഫയലുകൾ (OA Hub)
+          OA Hub &amp; Documents
         </button>
         <button type="button" class="btn tab-btn" data-tab="feeTab" onclick="switchTab('feeTab', this)">
-          ഫീ കളക്ഷൻ (Fee Collection)
+          Fee Collection
         </button>
         <button type="button" class="btn tab-btn" data-tab="importTab" onclick="switchTab('importTab', this)">
           CSV Bulk Import
         </button>
       </div>
 
-      <!-- TAB 1: ATTENDANCE (BOYS FIRST, GIRLS SECOND, TOTAL SUMMARY, PRESENT GREEN / ABSENT RED) -->
+      <!-- TAB 1: ATTENDANCE -->
       <div id="attendanceTab" class="tab-view active">
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
             <div>
-              <h2 style="font-size:17px; font-weight:800;">ദിവസേനയുള്ള അറ്റൻഡൻസ് (Present / Absent)</h2>
-              <p class="hint-text">പ്രസൻ്റ് രേഖപ്പെടുത്തിയാൽ പച്ചയും ആപ്സെൻ്റ് രേഖപ്പെടുത്തിയാൽ ചുവപ്പും കാണിക്കും. ആദ്യം Boys, തുടർന്ന് Girls.</p>
+              <h2 style="font-size:17px; font-weight:800;">Daily Attendance (Present / Absent)</h2>
+              <p class="hint-text">Green indicates Present and Red indicates Absent. Boys are listed first, followed by Girls.</p>
             </div>
             <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
               <div>
-                <label style="margin-bottom:2px;">തീയതി (Date)</label>
+                <label style="margin-bottom:2px;">Date</label>
                 <input type="date" id="attDate" onchange="renderAttendanceView()" />
               </div>
               <div id="attClassFilterWrap">
-                <label style="margin-bottom:2px;">ക്ലാസ് & ഡിവിഷൻ</label>
+                <label style="margin-bottom:2px;">Class &amp; Division</label>
                 <select id="attClassFilter" class="field-select" onchange="renderAttendanceView()"></select>
               </div>
             </div>
           </div>
 
-          <!-- Summary Stats: Boys, Girls, Total -->
           <div class="grid-4" style="margin-bottom:16px;" id="attStatsGrid">
             <div class="stat-card">
               <div class="stat-label">Boys Present / Total</div>
@@ -646,49 +641,47 @@
               <div class="stat-val" id="girlsAttStat" style="color:var(--present-fg);">0 / 0</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">മൊത്തം പ്രസൻ്റ് (Total Present)</div>
+              <div class="stat-label">Total Present</div>
               <div class="stat-val" id="totalPresentStat" style="color:var(--present-fg);">0</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">മൊത്തം ആപ്സെൻ്റ് (Total Absent)</div>
+              <div class="stat-label">Total Absent</div>
               <div class="stat-val" id="totalAbsentStat" style="color:var(--absent-fg);">0</div>
             </div>
           </div>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;" class="no-print">
-            <button type="button" class="btn-outline btn-sm" onclick="markAllInView('Present')">എല്ലാവരും Present</button>
-            <button type="button" class="btn-outline btn-sm" onclick="markAllInView('Absent')">എല്ലാവരും Absent</button>
-            <button type="button" class="btn-primary btn-sm" onclick="saveAttendanceRecords()">അറ്റൻഡൻസ് സേവ് ചെയ്യുക</button>
+            <button type="button" class="btn-outline btn-sm" onclick="markAllInView('Present')">Mark All Present</button>
+            <button type="button" class="btn-outline btn-sm" onclick="markAllInView('Absent')">Mark All Absent</button>
+            <button type="button" class="btn-primary btn-sm" onclick="saveAttendanceRecords()">Save Attendance</button>
           </div>
 
-          <!-- SECTION A: BOYS FIRST -->
-          <h3 style="font-size:15px; font-weight:800; margin-top:12px; color:#1d4ed8;">1. ആൺകുട്ടികൾ (Boys Attendance)</h3>
+          <h3 style="font-size:15px; font-weight:800; margin-top:12px; color:#1d4ed8;">1. Boys Attendance</h3>
           <div class="att-table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>#</th>
                   <th>Ad.No</th>
-                  <th>പേര് (Name)</th>
-                  <th>ക്ലാസ്</th>
-                  <th>നില (Present / Absent)</th>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>Status (Present / Absent)</th>
                 </tr>
               </thead>
               <tbody id="boysAttendanceBody"></tbody>
             </table>
           </div>
 
-          <!-- SECTION B: GIRLS SECOND -->
-          <h3 style="font-size:15px; font-weight:800; margin-top:22px; color:#be185d;">2. പെൺകുട്ടികൾ (Girls Attendance)</h3>
+          <h3 style="font-size:15px; font-weight:800; margin-top:22px; color:#be185d;">2. Girls Attendance</h3>
           <div class="att-table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>#</th>
                   <th>Ad.No</th>
-                  <th>പേര് (Name)</th>
-                  <th>ക്ലാസ്</th>
-                  <th>നില (Present / Absent)</th>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>Status (Present / Absent)</th>
                 </tr>
               </thead>
               <tbody id="girlsAttendanceBody"></tbody>
@@ -697,38 +690,37 @@
         </div>
       </div>
 
-      <!-- TAB 2: STUDENTS & HIGH-QUALITY PHOTO UPDATE WITH LIVE PREVIEW -->
+      <!-- TAB 2: STUDENTS & HIGH-QUALITY PHOTO -->
       <div id="studentsTab" class="tab-view">
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
             <div>
-              <h2 style="font-size:17px; font-weight:800;">കുട്ടികളുടെ വിവരങ്ങൾ & ഹൈ-ക്വാളിറ്റി ഫോട്ടോ</h2>
-              <p class="hint-text" id="studentScopeNote">ക്ലാസ് ടീച്ചർക്ക് അവരവരുടെ ക്ലാസിലെ കുട്ടികളുടെ വിവരങ്ങളും ഫോട്ടോയും അപ്ഡേറ്റ് ചെയ്യാം.</p>
+              <h2 style="font-size:17px; font-weight:800;">Student Details &amp; High-Quality Photo</h2>
+              <p class="hint-text" id="studentScopeNote">Class teachers can update details and high-quality photos for students in their assigned class.</p>
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
               <select id="studentClassFilter" class="field-select" onchange="renderStudentList()"></select>
-              <button type="button" class="btn-primary btn-sm" onclick="openStudentForm(null)">+ പുതിയ കുട്ടി (Add Student)</button>
+              <button type="button" class="btn-primary btn-sm" onclick="openStudentForm(null)">+ Add Student</button>
             </div>
           </div>
 
-          <!-- Student Edit / Add Form with High-Quality Photo & Live Preview -->
           <form id="studentEditorCard" style="display:none; background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:18px;" onsubmit="saveStudentRecord(event)">
-            <h3 id="studentFormTitle" style="font-size:15px; font-weight:800; margin-bottom:12px;">കുട്ടിയുടെ വിവരങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുക</h3>
+            <h3 id="studentFormTitle" style="font-size:15px; font-weight:800; margin-bottom:12px;">Update Student Details</h3>
             <input type="hidden" id="editStudentId" />
 
             <div style="display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; margin-bottom:14px;">
               <div>
-                <label>ഫോട്ടോ പ്രിവ്യൂ (High-Quality Preview)</label>
+                <label>Photo Preview (High-Quality)</label>
                 <div class="photo-preview-box" id="studentPhotoPreviewBox">
                   <span class="photo-placeholder" id="studentPhotoPlaceholder">No Photo</span>
                   <img id="studentPhotoPreviewImg" style="display:none;" alt="Student Preview" />
                 </div>
               </div>
               <div style="flex:1; min-width:220px;">
-                <label for="studentPhotoInput">ഹൈ-ക്വാളിറ്റി ഫോട്ടോ തിരഞ്ഞെടുക്കുക (Max 1000px, Quality 0.90)</label>
+                <label for="studentPhotoInput">Select High-Quality Photo (Max 1000px, Quality 0.90)</label>
                 <input type="file" id="studentPhotoInput" accept="image/*" onchange="handleStudentPhotoPick(event)" />
-                <p class="hint-text">ഫോട്ടോ തിരഞ്ഞെടുക്കുമ്പോൾ മുകളിൽ പ്രിവ്യൂ ഉടൻ കാണാം. മുഖം വ്യക്തമായി (top-aligned) ക്രമീകരിക്കപ്പെടും.</p>
-                <button type="button" class="btn-outline btn-sm" style="margin-top:6px;" onclick="clearStudentPhoto()">ഫോട്ടോ നീക്കം ചെയ്യുക</button>
+                <p class="hint-text">Live preview updates immediately upon selecting an image. Face alignment is preserved from the top.</p>
+                <button type="button" class="btn-outline btn-sm" style="margin-top:6px;" onclick="clearStudentPhoto()">Remove Photo</button>
               </div>
             </div>
 
@@ -738,7 +730,7 @@
                 <input type="text" id="fAdmissionNo" required />
               </div>
               <div class="form-group">
-                <label>പേര് (Full Name)</label>
+                <label>Full Name</label>
                 <input type="text" id="fName" required />
               </div>
               <div class="form-group">
@@ -788,8 +780,8 @@
             </div>
 
             <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
-              <button type="button" class="btn-outline" onclick="closeStudentForm()">റദ്ദാക്കുക</button>
-              <button type="submit" class="btn-primary">വിവരങ്ങൾ സേവ് ചെയ്യുക</button>
+              <button type="button" class="btn-outline" onclick="closeStudentForm()">Cancel</button>
+              <button type="submit" class="btn-primary">Save Details</button>
             </div>
           </form>
 
@@ -799,7 +791,7 @@
                 <tr>
                   <th>Photo</th>
                   <th>Ad.No</th>
-                  <th>പേര് (Name)</th>
+                  <th>Name</th>
                   <th>Class/Div</th>
                   <th>Gender</th>
                   <th>House / Place</th>
@@ -813,18 +805,18 @@
         </div>
       </div>
 
-      <!-- TAB 3: VERTICAL CR80 ID CARDS (54mm x 86mm) & A4 PRINT -->
+      <!-- TAB 3: VERTICAL CR80 ID CARDS -->
       <div id="idCardsTab" class="tab-view">
         <div class="card">
           <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
             <div>
-              <h2 style="font-size:17px; font-weight:800;">Vertical ID Cards (54mm × 86mm)</h2>
-              <p class="hint-text">A4 പേപ്പറിൽ നിരത്തി പ്രിന്റ് ചെയ്യാനോ PVC കാർഡാക്കി മാറ്റാനോ നേരിട്ട് Print നൽകാം.</p>
+              <h2 style="font-size:17px; font-weight:800;">Vertical ID Cards (54mm &times; 86mm)</h2>
+              <p class="hint-text">Print directly on A4 sheets or export to PDF for PVC card printing.</p>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <select id="idCardClassFilter" class="field-select" style="width:auto;" onchange="renderIdCards()"></select>
               <select id="idCardStudentSelect" class="field-select" style="width:auto;" onchange="renderIdCards()">
-                <option value="ALL">എല്ലാ കുട്ടികളും (All in Class)</option>
+                <option value="ALL">All Students in Class</option>
               </select>
               <button type="button" class="btn-primary" onclick="window.print()">Print / Save PDF (A4)</button>
             </div>
@@ -839,33 +831,33 @@
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
             <div>
-              <h2 style="font-size:17px; font-weight:800;">MDMS — ക്ലാസ് തിരിച്ചുള്ള അറ്റൻഡൻസ് & ഉച്ചഭക്ഷണ കണക്ക്</h2>
-              <p class="hint-text">ഓരോ ക്ലാസിലെയും Boys, Girls, മൊത്തം Present / Absent എന്നിവയും അറ്റൻഡൻസ് രേഖപ്പെടുത്തിയോ എന്ന വിവരവും ഇവിടെ കാണാം.</p>
+              <h2 style="font-size:17px; font-weight:800;">MDMS &amp; Class-wise Attendance Report</h2>
+              <p class="hint-text">View class-wise Boys, Girls, total Present/Absent counts, and submission status across all classes.</p>
             </div>
             <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
               <div>
-                <label style="margin-bottom:2px;">തീയതി (Date)</label>
+                <label style="margin-bottom:2px;">Date</label>
                 <input type="date" id="mdmsDate" onchange="renderMdmsSummary()" />
               </div>
-              <button type="button" class="btn-outline btn-sm" style="margin-top:16px;" onclick="window.print()">റിപ്പോർട്ട് പ്രിന്റ് ചെയ്യുക</button>
+              <button type="button" class="btn-outline btn-sm" style="margin-top:16px;" onclick="window.print()">Print Report</button>
             </div>
           </div>
 
           <div class="grid-4" style="margin-bottom:16px;">
             <div class="stat-card">
-              <div class="stat-label">മൊത്തം Boys Present</div>
+              <div class="stat-label">Total Boys Present</div>
               <div class="stat-val" id="mdmsTotalBoys" style="color:#1d4ed8;">0 / 0</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">മൊത്തം Girls Present</div>
+              <div class="stat-label">Total Girls Present</div>
               <div class="stat-val" id="mdmsTotalGirls" style="color:#be185d;">0 / 0</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">ആകെ Present (Total Present)</div>
+              <div class="stat-label">Grand Total Present</div>
               <div class="stat-val" id="mdmsGrandPresent" style="color:var(--present-fg);">0 / 0</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">അറ്റൻഡൻസ് ബാക്കിയുള്ള ക്ലാസുകൾ</div>
+              <div class="stat-label">Pending Classes</div>
               <div class="stat-val" id="mdmsPendingCount" style="color:var(--absent-fg);">0</div>
             </div>
           </div>
@@ -874,13 +866,13 @@
             <table>
               <thead>
                 <tr>
-                  <th>ക്ലാസ് (Class)</th>
-                  <th>നില (Status)</th>
+                  <th>Class</th>
+                  <th>Status</th>
                   <th>Boys (Present / Total)</th>
                   <th>Girls (Present / Total)</th>
-                  <th>മൊത്തം Present</th>
-                  <th>മൊത്തം Absent</th>
-                  <th>ആകെ കുട്ടികൾ (Roll)</th>
+                  <th>Total Present</th>
+                  <th>Total Absent</th>
+                  <th>Total Roll</th>
                 </tr>
               </thead>
               <tbody id="mdmsSummaryBody"></tbody>
@@ -895,55 +887,55 @@
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
             <div>
-              <h2 style="font-size:17px; font-weight:800;">OA / സ്റ്റാഫ് — വിവര കൈമാറ്റം, ഫോമുകൾ & അപ്ഡേറ്റ് അഭ്യർത്ഥനകൾ</h2>
-              <p class="hint-text">എക്സൽ ഷീറ്റുകൾ, ഫോമുകൾ, ഡോക്യുമെന്റുകൾ, നിർദ്ദേശങ്ങൾ എന്നിവ കൈമാറാനും ഫയലുകൾ അപ്ഡേറ്റ് ചെയ്യാൻ ആവശ്യപ്പെടാനുമുള്ള വിഭാഗം.</p>
+              <h2 style="font-size:17px; font-weight:800;">OA / Staff — Document Transfer, Forms &amp; Update Requests</h2>
+              <p class="hint-text">Share Excel sheets, forms, documents, and instructions with OA or staff, and request file updates.</p>
             </div>
             <span class="role-badge" style="background:#f3e8ff; color:var(--primary-dark); border-color:#d8b4fe;" id="oaHubRoleIndicator">Role</span>
           </div>
 
           <form id="oaDispatchForm" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:18px;" onsubmit="createTransferItem(event)">
-            <h3 style="font-size:15px; font-weight:800; margin-bottom:10px; color:var(--primary-dark);">പുതിയ വിവരം / ഫയൽ / നിർദ്ദേശം അയക്കുക</h3>
+            <h3 style="font-size:15px; font-weight:800; margin-bottom:10px; color:var(--primary-dark);">Send Information / File / Instruction</h3>
             <div class="grid-3">
               <div class="form-group">
-                <label>സ്വീകരിക്കുന്ന വിഭാഗം (Target)</label>
+                <label>Recipient (Target Role)</label>
                 <select id="trTargetRole" class="field-select">
                   <option value="OA">OA (Office Assistant)</option>
-                  <option value="ALL_STAFF">എല്ലാ സ്റ്റാഫുകൾക്കും (All Staff)</option>
-                  <option value="TEACHER">TEACHER (ക്ലാസ് ടീച്ചർമാർ)</option>
-                  <option value="MDMS">MDMS (ഉച്ചഭക്ഷണ വിഭാഗം)</option>
+                  <option value="ALL_STAFF">All Staff</option>
+                  <option value="TEACHER">TEACHER (Class Teachers)</option>
+                  <option value="MDMS">MDMS (Mid-Day Meal)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>തരം (Type)</label>
+                <label>Type</label>
                 <select id="trActionType" class="field-select">
-                  <option value="INFO_DOC">വിവരം / ഫോം / എക്സൽ ഷീറ്റ്</option>
-                  <option value="UPDATE_REQUEST">ഫയൽ അപ്ഡേറ്റ് ചെയ്യാൻ ആവശ്യപ്പെടുന്നു (Update Needed)</option>
-                  <option value="INSTRUCTION">നിർദ്ദേശം / നോട്ടിഫിക്കേഷൻ</option>
+                  <option value="INFO_DOC">Information / Form / Excel Sheet</option>
+                  <option value="UPDATE_REQUEST">Request File Update (Update Needed)</option>
+                  <option value="INSTRUCTION">Instruction / Notification</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>വിഷയം / തലക്കെട്ട് (Subject)</label>
-                <input type="text" id="trTitle" placeholder="ഉദാ: 7C സ്റ്റുഡന്റ് ഫോം / Monthly Sheet" required />
+                <label>Subject / Title</label>
+                <input type="text" id="trTitle" placeholder="e.g. 7C Student Form / Monthly Sheet" required />
               </div>
             </div>
 
             <div class="form-group">
-              <label>വിശദാംശങ്ങൾ / നിർദ്ദേശങ്ങൾ (Instructions & Notes)</label>
-              <input type="text" id="trNote" placeholder="എന്താണ് ചെയ്യേണ്ടത് അല്ലെങ്കിൽ എന്ത് അപ്ഡേറ്റ് ആണ് വേണ്ടതെന്ന് എഴുതുക..." required />
+              <label>Details / Instructions</label>
+              <input type="text" id="trNote" placeholder="Describe the required action or update..." required />
             </div>
 
             <div class="form-group">
-              <label>ഫയൽ അറ്റാച്ച് ചെയ്യുക (Excel / CSV / PDF / Image / Doc)</label>
+              <label>Attach File (Excel / CSV / PDF / Image / Doc)</label>
               <input type="file" id="trFileInput" accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,image/*,text/*" />
-              <p class="hint-text">എക്സൽ ഷീറ്റ്, CSV, PDF അല്ലെങ്കിൽ മറ്റ് ഡോക്യുമെന്റുകൾ അറ്റാച്ച് ചെയ്ത് അയക്കാം.</p>
+              <p class="hint-text">Attach Excel spreadsheets, CSV files, PDFs, or other school documents.</p>
             </div>
 
             <div style="display:flex; justify-content:flex-end;">
-              <button type="submit" class="btn-primary">അയക്കുക & സേവ് ചെയ്യുക</button>
+              <button type="submit" class="btn-primary">Send &amp; Save</button>
             </div>
           </form>
 
-          <h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">അയച്ച വിവരങ്ങളും ഫയലുകളും (Shared Items & Update Requests)</h3>
+          <h3 style="font-size:15px; font-weight:800; margin-bottom:10px;">Shared Items &amp; Update Requests</h3>
           <div id="oaTransferList"></div>
         </div>
       </div>
@@ -953,44 +945,82 @@
         <div class="card">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
             <div>
-              <h2 style="font-size:17px; font-weight:800;">ഫീ കളക്ഷൻ (Fee Collection & Pending Tracker)</h2>
-              <p class="hint-text">ഓരോ കുട്ടിയുടെയും ഫീസ് അടച്ചതോ ബാക്കിയുള്ളതോ രേഖപ്പെടുത്താനും, ആകെ പിരിഞ്ഞ തുകയും ബാക്കി തുകയും കാണാനുമുള്ള സംവിധാനം.</p>
+              <h2 style="font-size:17px; font-weight:800;">Fee Collection &amp; Special Fees</h2>
+              <p class="hint-text" id="feeRoleHeaderNote">Administrators set school fee rates; Class Teachers can add custom Special Fees and track paid/pending students.</p>
             </div>
             <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
               <div>
-                <label style="margin-bottom:2px;">ഫീസ് ഇനം (Fee Head)</label>
-                <select id="feeHeadSelect" class="field-select" onchange="renderFeeCollection()">
-                  <option value="General Fee">General Fee / PTA</option>
-                  <option value="ID Card Fee">ID Card Fee</option>
-                  <option value="Exam / Activity Fee">Exam / Activity Fee</option>
-                </select>
+                <label style="margin-bottom:2px;">Fee Category</label>
+                <select id="feeHeadSelect" class="field-select" onchange="onFeeHeadChange()"></select>
               </div>
               <div>
-                <label style="margin-bottom:2px;">ക്ലാസ് & ഡിവിഷൻ</label>
+                <label style="margin-bottom:2px;">Class &amp; Division</label>
                 <select id="feeClassFilter" class="field-select" onchange="renderFeeCollection()"></select>
               </div>
               <div>
-                <label style="margin-bottom:2px;">നിശ്ചിത തുക (Default Fee ₹)</label>
-                <input type="number" id="feeDefaultAmount" value="100" min="0" step="1" style="width:110px; padding:9px 10px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; font-family:inherit;" onchange="renderFeeCollection()" />
+                <label style="margin-bottom:2px;">Fixed Fee (&#8377;)</label>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <input type="number" id="feeDefaultAmount" value="300" min="0" step="1" style="width:100px; padding:9px 10px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; font-family:inherit;" />
+                  <button type="button" id="saveFeeRateBtn" class="btn-primary btn-sm" onclick="saveCurrentFeeRate()">Set Rate</button>
+                </div>
+              </div>
+              <div>
+                <label style="margin-bottom:2px;">Filter</label>
+                <select id="feeStatusFilter" class="field-select" onchange="renderFeeCollection()">
+                  <option value="APPLICABLE">Applicable Only</option>
+                  <option value="PENDING_ONLY">Pending Due Only</option>
+                  <option value="PAID_ONLY">Paid Only</option>
+                  <option value="ALL">All Students in Class</option>
+                </select>
               </div>
             </div>
           </div>
 
+          <!-- Add Custom Special Fee -->
+          <form id="specialFeeAddForm" style="background:#faf5ff; border:1px solid #d8b4fe; border-radius:12px; padding:12px 14px; margin-bottom:14px;" class="no-print" onsubmit="addSpecialFeeCategory(event)">
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+              <div style="flex:1; min-width:200px;">
+                <label style="margin-bottom:3px; color:var(--primary-dark);" id="specialFeeFormLabel">Add Special Fee Name</label>
+                <input type="text" id="newSpecialFeeName" placeholder="e.g. Study Tour / Magazine / Class Fund" required />
+              </div>
+              <div style="width:130px;">
+                <label style="margin-bottom:3px; color:var(--primary-dark);">Amount (&#8377;)</label>
+                <input type="number" id="newSpecialFeeAmount" min="0" step="1" value="100" required />
+              </div>
+              <div>
+                <button type="submit" class="btn-primary btn-sm" style="height:40px;">+ Add Special Fee</button>
+              </div>
+            </div>
+            <p class="hint-text" id="specialFeePermissionNote" style="margin-top:6px;">Class Teachers can add custom Special Fees and set their rates for their class. Standard school fee rates are managed by the Administrator.</p>
+          </form>
+
+          <!-- Bulk Applicability Controls -->
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:14px;" class="no-print">
+            <div style="font-size:12px; color:#334155; font-weight:600;" id="feeApplicabilityHint">
+              Mark applicable students as Yes or No.
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-outline btn-sm" onclick="bulkSetApplicable(true)">Include All in Class</button>
+              <button type="button" class="btn-outline btn-sm" onclick="bulkSetApplicable(false)">Exclude All (Not Applicable)</button>
+            </div>
+          </div>
+
+          <!-- Summary Stat Cards -->
           <div class="grid-4" style="margin-bottom:16px;">
             <div class="stat-card">
-              <div class="stat-label">ആകെ പിരിഞ്ഞ തുക (Collected ₹)</div>
-              <div class="stat-val" id="feeCollectedTotal" style="color:var(--present-fg);">₹0</div>
+              <div class="stat-label">Total Collected (&#8377;)</div>
+              <div class="stat-val" id="feeCollectedTotal" style="color:var(--present-fg);">&#8377;0</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">ബാക്കിയുള്ള തുക (Pending ₹)</div>
-              <div class="stat-val" id="feePendingTotal" style="color:var(--absent-fg);">₹0</div>
+              <div class="stat-label">Total Pending (&#8377;)</div>
+              <div class="stat-val" id="feePendingTotal" style="color:var(--absent-fg);">&#8377;0</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">ഫീസ് അടച്ച കുട്ടികൾ (Paid)</div>
+              <div class="stat-label">Paid Students</div>
               <div class="stat-val" id="feePaidCount" style="color:var(--present-fg);">0 / 0</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">ബാക്കിയുള്ള കുട്ടികൾ (Pending)</div>
+              <div class="stat-label">Pending Students</div>
               <div class="stat-val" id="feePendingCount" style="color:var(--absent-fg);">0</div>
             </div>
           </div>
@@ -1001,16 +1031,46 @@
                 <tr>
                   <th>#</th>
                   <th>Ad.No</th>
-                  <th>പേര് (Name)</th>
-                  <th>ക്ലാസ്</th>
-                  <th>ഫീസ് (₹)</th>
-                  <th>അടച്ച തുക (₹)</th>
-                  <th>നില (Status)</th>
-                  <th>നടപടി (Record Payment)</th>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>Applicable</th>
+                  <th>Fee (&#8377;)</th>
+                  <th>Paid (&#8377;)</th>
+                  <th>Status</th>
+                  <th>Action &amp; WhatsApp</th>
                 </tr>
               </thead>
               <tbody id="feeCollectionBody"></tbody>
             </table>
+          </div>
+
+          <!-- OVERALL ADMIN / HEAD TEACHER CONSOLIDATED SUMMARY (HM & OA ONLY) -->
+          <div id="adminOverallFeeSummary" style="display:none; margin-top:26px; padding-top:18px; border-top:2px solid var(--border);">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+              <div>
+                <h3 style="font-size:16px; font-weight:800; color:var(--primary-dark);">Consolidated Fee Report (Administrator &amp; Head Teacher Summary)</h3>
+                <p class="hint-text">Overall collection and pending totals across all school fees and class special fees.</p>
+              </div>
+              <button type="button" class="btn-outline btn-sm no-print" onclick="window.print()">Print Fee Report</button>
+            </div>
+            <div class="att-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fee Category</th>
+                    <th>Type / Class</th>
+                    <th>Fixed Rate (&#8377;)</th>
+                    <th>Applicable</th>
+                    <th>Paid Count</th>
+                    <th>Pending Count</th>
+                    <th>Collected (&#8377;)</th>
+                    <th>Pending (&#8377;)</th>
+                  </tr>
+                </thead>
+                <tbody id="adminFeeSummaryBody"></tbody>
+                <tfoot id="adminFeeSummaryFoot" style="font-weight:800; background:var(--surface-alt);"></tfoot>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -1025,7 +1085,7 @@
 
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
             <input type="file" id="csvFileInput" accept=".csv,text/csv" onchange="handleCsvFile(event)" />
-            <button type="button" class="btn-outline btn-sm" onclick="downloadSampleCsv()">Sample CSV ഡൗൺലോഡ് ചെയ്യുക</button>
+            <button type="button" class="btn-outline btn-sm" onclick="downloadSampleCsv()">Download Sample CSV</button>
           </div>
 
           <div id="csvPreviewArea" style="display:none;">
@@ -1048,7 +1108,7 @@
                 <tbody id="csvPreviewBody"></tbody>
               </table>
             </div>
-            <button type="button" class="btn-primary" onclick="commitCsvImport()">ഡാറ്റാബേസിലേക്ക് ഇമ്പോർട്ട് ചെയ്യുക</button>
+            <button type="button" class="btn-primary" onclick="commitCsvImport()">Import to Database</button>
           </div>
         </div>
       </div>
@@ -1063,7 +1123,8 @@
       attendance: 'psaups_kizhattur_attendance_v1',
       session: 'psaups_kizhattur_session_v1',
       transfers: 'psaups_kizhattur_transfers_v1',
-      fees: 'psaups_kizhattur_fees_v1'
+      fees: 'psaups_kizhattur_fees_v1',
+      feeConfigs: 'psaups_kizhattur_fee_configs_v1'
     };
 
     const INITIAL_STUDENTS = [
@@ -1078,10 +1139,11 @@
 
     let state = {
       students: [],
-      attendance: {}, // key: `${date}_${class}_${division}` -> { [studentId]: 'Present' | 'Absent' }
+      attendance: {},
       session: null,
       transfers: [],
       fees: {},
+      feeConfigs: null,
       draftPhotoBase64: '',
       parsedCsvRows: []
     };
@@ -1123,6 +1185,12 @@
       } catch {
         state.fees = {};
       }
+      try {
+        const fc = JSON.parse(localStorage.getItem(STORAGE_KEYS.feeConfigs));
+        state.feeConfigs = fc && typeof fc === 'object' ? fc : null;
+      } catch {
+        state.feeConfigs = null;
+      }
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('attDate').value = today;
       if (document.getElementById('mdmsDate')) document.getElementById('mdmsDate').value = today;
@@ -1136,7 +1204,6 @@
       localStorage.setItem(STORAGE_KEYS.attendance, JSON.stringify(state.attendance));
     }
 
-    /* Role Selection Accordion / On-Touch Reveal */
     function onRoleSelect(role) {
       const panels = document.querySelectorAll('.role-panel');
       panels.forEach(p => p.classList.remove('active'));
@@ -1167,7 +1234,7 @@
       state.session = { role, userName, assignedClass };
       localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(state.session));
       applySession();
-      showToast(`${role} ലോഗിൻ വിജയകരമായി പൂർത്തിയായി`);
+      showToast(`Logged in as ${role}`);
     }
 
     function logoutUser() {
@@ -1181,7 +1248,6 @@
       document.getElementById('logoutBtn').style.display = 'none';
     }
 
-    
     let lastNotifiedSignature = '';
 
     function isAfter1040AM() {
@@ -1231,7 +1297,6 @@
       }
 
       const role = state.session.role;
-      // TEACHER (their class), HM (all classes), and MDMS (all classes) receive missing attendance alert
       if (role !== 'TEACHER' && role !== 'HM' && role !== 'MDMS') {
         banner.classList.remove('show');
         return;
@@ -1261,10 +1326,10 @@
       }
 
       const msgText = role === 'TEACHER'
-        ? `രാവിലെ 10:40 കഴിഞ്ഞിട്ടും ${relevantMissing[0]} ക്ലാസിന്റെ ഇന്നത്തെ (${dateVal}) അറ്റൻഡൻസ് സേവ് ചെയ്തിട്ടില്ല. ദയവായി ഉടൻ രേഖപ്പെടുത്തുക.`
-        : `രാവിലെ 10:40 കഴിഞ്ഞിട്ടും ഇന്നത്തെ (${dateVal}) അറ്റൻഡൻസ് രേഖപ്പെടുത്താത്ത ക്ലാസുകൾ: ${relevantMissing.join(', ')}`;
+        ? `It is past 10:40 AM and attendance for Class ${relevantMissing[0]} (${dateVal}) has not been saved yet. Please submit it immediately.`
+        : `Past 10:40 AM — Attendance not yet submitted for classes (${dateVal}): ${relevantMissing.join(', ')}`;
 
-      titleEl.textContent = 'അറ്റൻഡൻസ് അറിയിപ്പ് (10:40 AM Alert)';
+      titleEl.textContent = 'Missing Attendance Alert (10:40 AM)';
       bodyEl.textContent = msgText;
       banner.classList.add('show');
 
@@ -1292,9 +1357,8 @@
       renderIdCards();
       renderMdmsSummary();
       renderOaTransfers();
-      renderFeeCollection();
+      onFeeHeadChange();
       checkMissingAttendanceNotification();
-      // If MDMS logs in, default to MDMS Summary tab so they immediately see all class-wise Boys/Girls counts
       if (role === 'MDMS') {
         const mdmsBtn = document.querySelector('.tab-btn[data-tab="mdmsSummaryTab"]');
         if (mdmsBtn) switchTab('mdmsSummaryTab', mdmsBtn);
@@ -1330,7 +1394,7 @@
           if (includeAll) {
             const allOpt = document.createElement('option');
             allOpt.value = 'ALL';
-            allOpt.textContent = 'എല്ലാ ക്ലാസുകളും (All Classes)';
+            allOpt.textContent = 'All Classes';
             selectEl.appendChild(allOpt);
           }
           classes.forEach(c => {
@@ -1351,8 +1415,8 @@
 
       document.getElementById('studentScopeNote').textContent =
         role === 'TEACHER'
-          ? `നിങ്ങൾ ${assignedClass} ക്ലാസ് ടീച്ചറാണ് — നിങ്ങളുടെ ക്ലാസിലെ കുട്ടികളുടെ വിവരങ്ങളും ഫോട്ടോയും മാത്രമേ അപ്ഡേറ്റ് ചെയ്യാനാകൂ.`
-          : `${role} ആക്സസ്: എല്ലാ ക്ലാസുകളിലെയും കുട്ടികളുടെ വിവരങ്ങളും ഫോട്ടോയും കാണാനും അപ്ഡേറ്റ് ചെയ്യാനും സാധിക്കും.`;
+          ? `You are logged in as Class Teacher for ${assignedClass} — you can view and update students in your class.`
+          : `${role} Access: View and update student details and photos across all classes.`;
     }
 
     function switchTab(tabId, btnEl) {
@@ -1368,7 +1432,7 @@
       if (tabId === 'feeTab') renderFeeCollection();
     }
 
-    /* ATTENDANCE LOGIC: BOYS FIRST, GIRLS SECOND, PRESENT GREEN / ABSENT RED */
+    /* ATTENDANCE LOGIC */
     function getFilteredStudents(classKey) {
       return state.students.filter(s => {
         if (!classKey || classKey === 'ALL') return true;
@@ -1411,7 +1475,7 @@
       list.forEach(s => { map[s.id] = status; });
       persistAttendance();
       renderAttendanceView();
-      showToast(`എല്ലാവരെയും ${status} ആയി മാർക്ക് ചെയ്തു`);
+      showToast(`Marked all students as ${status}`);
     }
 
     function markClassAttendanceSubmitted(clsVal, dateVal) {
@@ -1428,8 +1492,9 @@
       ensureAttendanceMap(list);
       markClassAttendanceSubmitted(clsVal, dateVal);
       persistAttendance();
+      renderMdmsSummary();
       checkMissingAttendanceNotification();
-      showToast('അറ്റൻഡൻസ് സേവ് ചെയ്തു');
+      showToast('Attendance saved successfully');
     }
 
     function renderAttendanceView() {
@@ -1444,7 +1509,7 @@
         const tbody = document.getElementById(tbodyId);
         tbody.innerHTML = '';
         if (!arr.length) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">കുട്ടികൾ ഇല്ല</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No students found</td></tr>`;
           return;
         }
         arr.forEach((s, idx) => {
@@ -1480,7 +1545,7 @@
       document.getElementById('totalAbsentStat').textContent = `${totalAbsent}`;
     }
 
-    /* HIGH-QUALITY PHOTO COMPRESSION (MAX 1000px, QUALITY 0.90) + LIVE PREVIEW */
+    /* HIGH-QUALITY PHOTO COMPRESSION & PREVIEW */
     function compressHighQualityImage(file, maxDim = 1000, quality = 0.90) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1535,9 +1600,9 @@
       try {
         const compressed = await compressHighQualityImage(file, 1000, 0.90);
         setPhotoPreview(compressed);
-        showToast('ഹൈ-ക്വാളിറ്റി ഫോട്ടോ പ്രിവ്യൂ തയ്യാറായി');
+        showToast('High-quality photo preview ready');
       } catch {
-        showToast('ഫോട്ടോ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല');
+        showToast('Failed to load image');
       }
     }
 
@@ -1554,7 +1619,7 @@
       if (studentId) {
         const s = state.students.find(item => item.id === studentId);
         if (!s) return;
-        document.getElementById('studentFormTitle').textContent = `വിവരങ്ങൾ അപ്ഡേറ്റ് ചെയ്യുക — ${s.name}`;
+        document.getElementById('studentFormTitle').textContent = `Update Student — ${s.name}`;
         document.getElementById('editStudentId').value = s.id;
         document.getElementById('fAdmissionNo').value = s.admissionNo || '';
         document.getElementById('fName').value = s.name || '';
@@ -1568,7 +1633,7 @@
         document.getElementById('fBloodGroup').value = s.bloodGroup || '';
         setPhotoPreview(s.photo || '');
       } else {
-        document.getElementById('studentFormTitle').textContent = 'പുതിയ കുട്ടിയെ ചേർക്കുക';
+        document.getElementById('studentFormTitle').textContent = 'Add New Student';
         document.getElementById('editStudentId').value = '';
         document.getElementById('fAdmissionNo').value = '';
         document.getElementById('fName').value = '';
@@ -1632,7 +1697,8 @@
       renderStudentList();
       renderAttendanceView();
       renderIdCards();
-      showToast('കുട്ടിയുടെ വിവരങ്ങളും ഫോട്ടോയും സേവ് ചെയ്തു');
+      renderMdmsSummary();
+      showToast('Student details and photo saved');
     }
 
     function renderStudentList() {
@@ -1660,14 +1726,14 @@
       });
     }
 
-    /* VERTICAL CR80 ID CARD RENDERING (54mm x 86mm) */
+    /* VERTICAL CR80 ID CARD RENDERING */
     function renderIdCards() {
       const clsKey = document.getElementById('idCardClassFilter').value || 'ALL';
       const classList = getFilteredStudents(clsKey);
 
       const stuSelect = document.getElementById('idCardStudentSelect');
       const prevStuVal = stuSelect.value;
-      stuSelect.innerHTML = '<option value="ALL">എല്ലാ കുട്ടികളും (All in Class)</option>';
+      stuSelect.innerHTML = '<option value="ALL">All Students in Class</option>';
       classList.forEach(s => {
         const opt = document.createElement('option');
         opt.value = s.id;
@@ -1723,8 +1789,7 @@
       });
     }
 
-    
-    /* MDMS & SCHOOL-WIDE CLASS-WISE BOYS / GIRLS / TOTAL SUMMARY */
+    /* MDMS & CLASS-WISE SUMMARY */
     function renderMdmsSummary() {
       const tbody = document.getElementById('mdmsSummaryBody');
       const tfoot = document.getElementById('mdmsSummaryFoot');
@@ -1768,10 +1833,10 @@
         sumAllStudents += list.length;
 
         const statusBadge = list.length === 0
-          ? `<span style="color:var(--muted); font-size:12px;">കുട്ടികൾ ഇല്ല</span>`
+          ? `<span style="color:var(--muted); font-size:12px;">No Students</span>`
           : isSubmitted
-            ? `<span style="background:var(--present-bg); color:var(--present-fg); border:1px solid var(--present-bd); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;">രേഖപ്പെടുത്തി (Saved)</span>`
-            : `<span style="background:var(--absent-bg); color:var(--absent-fg); border:1px solid var(--absent-bd); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;">രേഖപ്പെടുത്തിയിട്ടില്ല (Pending)</span>`;
+            ? `<span style="background:var(--present-bg); color:var(--present-fg); border:1px solid var(--present-bd); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;">Submitted</span>`
+            : `<span style="background:var(--absent-bg); color:var(--absent-fg); border:1px solid var(--absent-bd); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;">Pending</span>`;
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -1789,7 +1854,7 @@
       const grandPresent = sumBoysPresent + sumGirlsPresent;
       tfoot.innerHTML = `
         <tr>
-          <td colspan="2">ആകെ (Grand Total)</td>
+          <td colspan="2">Grand Total</td>
           <td>${sumBoysPresent} / ${sumBoysTotal}</td>
           <td>${sumGirlsPresent} / ${sumGirlsTotal}</td>
           <td style="color:var(--present-fg);">${grandPresent}</td>
@@ -1804,8 +1869,7 @@
       document.getElementById('mdmsPendingCount').textContent = `${pendingClasses}`;
     }
 
-    
-    /* OA / STAFF INFO, EXCEL/DOC TRANSFER, INSTRUCTIONS & UPDATE REQUESTS */
+    /* OA / STAFF DOCUMENT TRANSFER & UPDATE REQUESTS */
     function persistTransfers() {
       localStorage.setItem(STORAGE_KEYS.transfers, JSON.stringify(state.transfers));
     }
@@ -1856,7 +1920,7 @@
       persistTransfers();
       document.getElementById('oaDispatchForm').reset();
       renderOaTransfers();
-      showToast('വിവരവും നിർദ്ദേശവും വിജയകരമായി അയച്ചു');
+      showToast('Information and file sent successfully');
     }
 
     async function submitTransferUpdate(itemId, inputEl) {
@@ -1874,11 +1938,11 @@
       state.transfers[idx].status = 'Updated';
       state.transfers[idx].updatedFileName = updName || state.transfers[idx].fileName;
       if (updData) state.transfers[idx].updatedFileDataUrl = updData;
-      state.transfers[idx].updatedNote = `അപ്ഡേറ്റ് ചെയ്തു (${new Date().toLocaleString('en-IN')})`;
+      state.transfers[idx].updatedNote = `Updated on ${new Date().toLocaleString('en-IN')}`;
 
       persistTransfers();
       renderOaTransfers();
-      showToast('ഫയൽ അപ്ഡേറ്റ് ചെയ്തതായി രേഖപ്പെടുത്തി');
+      showToast('File marked as Updated');
     }
 
     function renderOaTransfers() {
@@ -1897,7 +1961,7 @@
 
       container.innerHTML = '';
       if (!visibleItems.length) {
-        container.innerHTML = `<p class="hint-text">നിലവിൽ വിവരങ്ങളോ ഫയലുകളോ ഒന്നും രേഖപ്പെടുത്തിയിട്ടില്ല. മുകളിലെ ഫോം ഉപയോഗിച്ച് വിവരങ്ങളും എക്സൽ/ഫോം ഫയലുകളും അയക്കാം.</p>`;
+        container.innerHTML = `<p class="hint-text">No shared documents or instructions yet. Use the form above to send Excel files, forms, or instructions.</p>`;
         return;
       }
 
@@ -1921,7 +1985,7 @@
 
         const updateActionHtml = (isUpdateReq && !isUpdated)
           ? `<div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-               <span style="font-size:12px; font-weight:700; color:#92400e;">അപ്ഡേറ്റ് ചെയ്ത ഫയൽ അപ്‌ലോഡ് ചെയ്യുക:</span>
+               <span style="font-size:12px; font-weight:700; color:#92400e;">Upload Updated File:</span>
                <input type="file" onchange="submitTransferUpdate('${item.id}', this)" />
              </div>`
           : '';
@@ -1934,7 +1998,7 @@
               <strong style="font-size:14px;">${item.title}</strong>
               ${badgeHtml}
             </div>
-            <span style="font-size:11px; color:var(--muted);">To: <strong>${item.targetRole}</strong> • By ${item.sender} • ${item.createdAt}</span>
+            <span style="font-size:11px; color:var(--muted);">To: <strong>${item.targetRole}</strong> &bull; By ${item.sender} &bull; ${item.createdAt}</span>
           </div>
           <p style="font-size:13px; color:#334155; margin-bottom:8px;">${item.note}</p>
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
@@ -1948,119 +2012,507 @@
       });
     }
 
-    
-    /* FEE COLLECTION & PENDING TRACKER */
+    /* FEE COLLECTION: ADMIN RATES + TEACHER SPECIAL FEES + OVERALL ADMIN/HM SUMMARY + WHATSAPP */
+    const BASE_FEE_HEADS = [
+      { id: 'Bus Fee', label: 'Bus Fee', defaultAmount: 350, selective: true, isSpecial: false, classScope: 'ALL' },
+      { id: 'Karate Fee', label: 'Karate Fee', defaultAmount: 200, selective: true, isSpecial: false, classScope: 'ALL' },
+      { id: 'Spoken English', label: 'Spoken English', defaultAmount: 150, selective: true, isSpecial: false, classScope: 'ALL' },
+      { id: 'Exam Fee', label: 'Exam Fee', defaultAmount: 50, selective: false, isSpecial: false, classScope: 'ALL' },
+      { id: 'PTA Fund', label: 'PTA Fund', defaultAmount: 100, selective: false, isSpecial: false, classScope: 'ALL' },
+      { id: 'Others', label: 'Others', defaultAmount: 100, selective: false, isSpecial: false, classScope: 'ALL' }
+    ];
+
+    function ensureFeeConfigs() {
+      if (!state.feeConfigs || !Array.isArray(state.feeConfigs.heads)) {
+        state.feeConfigs = {
+          heads: JSON.parse(JSON.stringify(BASE_FEE_HEADS))
+        };
+        persistFeeConfigs();
+      }
+      return state.feeConfigs.heads;
+    }
+
+    function persistFeeConfigs() {
+      localStorage.setItem(STORAGE_KEYS.feeConfigs, JSON.stringify(state.feeConfigs));
+    }
+
     function persistFees() {
       localStorage.setItem(STORAGE_KEYS.fees, JSON.stringify(state.fees));
     }
 
-    function getFeeRecord(feeHead, studentId, defaultFee) {
+    function isAdminOrHead() {
+      const r = state.session ? state.session.role : '';
+      return r === 'OA' || r === 'HM';
+    }
+
+    function getVisibleFeeHeads() {
+      const heads = ensureFeeConfigs();
+      const role = state.session ? state.session.role : '';
+      const assignedCls = state.session ? state.session.assignedClass : 'ALL';
+
+      if (role === 'TEACHER') {
+        return heads.filter(h => !h.isSpecial || h.classScope === assignedCls || h.classScope === 'ALL');
+      }
+      return heads;
+    }
+
+    function populateFeeHeadSelector() {
+      const sel = document.getElementById('feeHeadSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      const visibleHeads = getVisibleFeeHeads();
+      sel.innerHTML = '';
+
+      visibleHeads.forEach(h => {
+        const opt = document.createElement('option');
+        opt.value = h.id;
+        opt.textContent = h.isSpecial
+          ? `★ ${h.label} (${h.classScope === 'ALL' ? 'Special' : 'Class ' + h.classScope})`
+          : h.label;
+        sel.appendChild(opt);
+      });
+
+      if (visibleHeads.some(h => h.id === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function getSelectedFeeHeadObj() {
+      const heads = ensureFeeConfigs();
+      const sel = document.getElementById('feeHeadSelect');
+      const id = sel ? sel.value : 'Bus Fee';
+      return heads.find(h => h.id === id) || heads[0];
+    }
+
+    function canCurrentUserEditRate(headObj) {
+      if (!state.session || !headObj) return false;
+      const role = state.session.role;
+      if (role === 'OA' || role === 'HM') return true;
+      if (role === 'TEACHER') {
+        return Boolean(headObj.isSpecial);
+      }
+      return false;
+    }
+
+    function addSpecialFeeCategory(e) {
+      e.preventDefault();
+      if (!state.session) return;
+      const role = state.session.role;
+      if (role !== 'TEACHER' && role !== 'OA' && role !== 'HM') {
+        showToast('Only Class Teachers or Administrators can add special fees');
+        return;
+      }
+
+      const nameInput = document.getElementById('newSpecialFeeName');
+      const amtInput = document.getElementById('newSpecialFeeAmount');
+      const rawName = nameInput.value.trim();
+      const amount = Math.max(0, Number(amtInput.value) || 0);
+      if (!rawName) return;
+
+      const classScope = role === 'TEACHER'
+        ? state.session.assignedClass
+        : (document.getElementById('feeClassFilter').value || 'ALL');
+
+      const heads = ensureFeeConfigs();
+      const newId = `SPECIAL_${classScope}_${Date.now()}`;
+      heads.push({
+        id: newId,
+        label: rawName,
+        defaultAmount: amount,
+        selective: false,
+        isSpecial: true,
+        classScope,
+        createdBy: `${role} (${state.session.userName || ''})`
+      });
+
+      persistFeeConfigs();
+      nameInput.value = '';
+      populateFeeHeadSelector();
+      document.getElementById('feeHeadSelect').value = newId;
+      onFeeHeadChange();
+      showToast(`Added Special Fee "${rawName}" (₹${amount})`);
+    }
+
+    function saveCurrentFeeRate() {
+      const headObj = getSelectedFeeHeadObj();
+      if (!headObj) return;
+      if (!canCurrentUserEditRate(headObj)) {
+        showToast('Standard school fee rates can only be set by the Administrator');
+        return;
+      }
+
+      const newAmt = Math.max(0, Number(document.getElementById('feeDefaultAmount').value) || 0);
+      headObj.defaultAmount = newAmt;
+      persistFeeConfigs();
+
+      const clsKey = headObj.isSpecial && headObj.classScope !== 'ALL'
+        ? headObj.classScope
+        : (document.getElementById('feeClassFilter').value || 'ALL');
+      const list = getFilteredStudents(clsKey);
+      list.forEach(s => {
+        const key = `${headObj.id}__${s.id}`;
+        if (state.fees[key]) {
+          state.fees[key].targetFee = newAmt;
+        }
+      });
+      persistFees();
+      renderFeeCollection();
+      showToast(`${headObj.label} rate updated to ₹${newAmt}`);
+    }
+
+    function onFeeHeadChange() {
+      populateFeeHeadSelector();
+      const headObj = getSelectedFeeHeadObj();
+      const defAmtEl = document.getElementById('feeDefaultAmount');
+      const saveRateBtn = document.getElementById('saveFeeRateBtn');
+      const statusSel = document.getElementById('feeStatusFilter');
+      const feeClassSel = document.getElementById('feeClassFilter');
+
+      if (defAmtEl && headObj) {
+        defAmtEl.value = headObj.defaultAmount;
+        const editable = canCurrentUserEditRate(headObj);
+        defAmtEl.disabled = !editable;
+        if (saveRateBtn) saveRateBtn.style.display = editable ? 'inline-flex' : 'none';
+      }
+
+      if (headObj && headObj.isSpecial && headObj.classScope !== 'ALL' && feeClassSel && !feeClassSel.disabled) {
+        if (Array.from(feeClassSel.options).some(o => o.value === headObj.classScope)) {
+          feeClassSel.value = headObj.classScope;
+        }
+      }
+
+      if (statusSel && headObj) {
+        statusSel.value = headObj.selective ? 'ALL' : 'APPLICABLE';
+      }
+      renderFeeCollection();
+    }
+
+    function getFeeRecord(headObj, studentId) {
+      const feeHead = headObj.id;
+      const defaultFee = Number(headObj.defaultAmount) || 0;
       const headKey = `${feeHead}__${studentId}`;
       const existing = state.fees[headKey];
-      if (existing) return existing;
-      return { targetFee: Number(defaultFee) || 0, paidAmount: 0, updatedAt: '' };
+      if (existing) {
+        return {
+          applicable: existing.applicable !== undefined ? Boolean(existing.applicable) : !headObj.selective,
+          targetFee: existing.targetFee !== undefined ? Number(existing.targetFee) : defaultFee,
+          paidAmount: Number(existing.paidAmount) || 0,
+          updatedAt: existing.updatedAt || ''
+        };
+      }
+      return {
+        applicable: !headObj.selective,
+        targetFee: defaultFee,
+        paidAmount: 0,
+        updatedAt: ''
+      };
+    }
+
+    function toggleStudentFeeApplicable(studentId, isApplicable) {
+      const headObj = getSelectedFeeHeadObj();
+      const headKey = `${headObj.id}__${studentId}`;
+      const prev = getFeeRecord(headObj, studentId);
+
+      state.fees[headKey] = {
+        applicable: Boolean(isApplicable),
+        targetFee: prev.targetFee > 0 ? prev.targetFee : headObj.defaultAmount,
+        paidAmount: isApplicable ? prev.paidAmount : 0,
+        updatedAt: new Date().toLocaleDateString('en-IN')
+      };
+      persistFees();
+      renderFeeCollection();
+      showToast(isApplicable ? `Included in ${headObj.label}` : `Excluded from ${headObj.label}`);
+    }
+
+    function bulkSetApplicable(isApplicable) {
+      const headObj = getSelectedFeeHeadObj();
+      const clsKey = document.getElementById('feeClassFilter').value || 'ALL';
+      const list = getFilteredStudents(clsKey);
+
+      list.forEach(s => {
+        const headKey = `${headObj.id}__${s.id}`;
+        const prev = getFeeRecord(headObj, s.id);
+        state.fees[headKey] = {
+          applicable: Boolean(isApplicable),
+          targetFee: prev.targetFee > 0 ? prev.targetFee : headObj.defaultAmount,
+          paidAmount: isApplicable ? prev.paidAmount : 0,
+          updatedAt: new Date().toLocaleDateString('en-IN')
+        };
+      });
+      persistFees();
+      renderFeeCollection();
+      showToast(isApplicable ? 'Included all students in class' : 'Excluded all students in class');
     }
 
     function setStudentFeePaid(studentId, isFullPaid) {
-      const headEl = document.getElementById('feeHeadSelect');
-      const defAmtEl = document.getElementById('feeDefaultAmount');
-      const feeHead = headEl ? headEl.value : 'General Fee';
-      const defaultFee = Number(defAmtEl ? defAmtEl.value : 100) || 0;
-      const headKey = `${feeHead}__${studentId}`;
+      const headObj = getSelectedFeeHeadObj();
+      const headKey = `${headObj.id}__${studentId}`;
 
-      const prev = getFeeRecord(feeHead, studentId, defaultFee);
-      const targetFee = prev.targetFee > 0 ? prev.targetFee : defaultFee;
+      const prev = getFeeRecord(headObj, studentId);
+      const targetFee = prev.targetFee > 0 ? prev.targetFee : headObj.defaultAmount;
       const paidAmount = isFullPaid ? targetFee : 0;
 
       state.fees[headKey] = {
+        applicable: true,
         targetFee,
         paidAmount,
         updatedAt: new Date().toLocaleDateString('en-IN')
       };
       persistFees();
       renderFeeCollection();
-      showToast(isFullPaid ? 'ഫീസ് അടച്ചതായി രേഖപ്പെടുത്തി' : 'ഫീസ് Pending ആയി മാറ്റി');
+      showToast(isFullPaid ? 'Marked as Paid' : 'Marked as Pending');
+    }
+
+    function updateCustomTargetFee(studentId, val) {
+      const headObj = getSelectedFeeHeadObj();
+      if (!canCurrentUserEditRate(headObj)) {
+        showToast('Only the Administrator can modify this fee amount');
+        renderFeeCollection();
+        return;
+      }
+      const headKey = `${headObj.id}__${studentId}`;
+      const prev = getFeeRecord(headObj, studentId);
+
+      state.fees[headKey] = {
+        applicable: prev.applicable,
+        targetFee: Math.max(0, Number(val) || 0),
+        paidAmount: prev.paidAmount,
+        updatedAt: new Date().toLocaleDateString('en-IN')
+      };
+      persistFees();
+      renderFeeCollection();
     }
 
     function updateCustomFeeAmount(studentId, val) {
-      const headEl = document.getElementById('feeHeadSelect');
-      const defAmtEl = document.getElementById('feeDefaultAmount');
-      const feeHead = headEl ? headEl.value : 'General Fee';
-      const defaultFee = Number(defAmtEl ? defAmtEl.value : 100) || 0;
-      const headKey = `${feeHead}__${studentId}`;
-
-      const prev = getFeeRecord(feeHead, studentId, defaultFee);
-      const targetFee = prev.targetFee > 0 ? prev.targetFee : defaultFee;
+      const headObj = getSelectedFeeHeadObj();
+      const headKey = `${headObj.id}__${studentId}`;
+      const prev = getFeeRecord(headObj, studentId);
+      const targetFee = prev.targetFee > 0 ? prev.targetFee : headObj.defaultAmount;
       const paidAmount = Math.max(0, Number(val) || 0);
 
       state.fees[headKey] = {
+        applicable: true,
         targetFee,
         paidAmount,
         updatedAt: new Date().toLocaleDateString('en-IN')
       };
       persistFees();
       renderFeeCollection();
+    }
+
+    function buildWhatsAppFeeUrl(student, headObj, targetFee, paidAmt, dueAmt) {
+      const rawDigits = String(student.phone || '').replace(/\D/g, '');
+      const waPhone = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
+      const msg = [
+        `Dear Parent,`,
+        `Fee reminder from PSAUP SCHOOL KIZHATTUR:`,
+        `Student: *${student.name}* (Class: ${student.class || ''}${student.division || ''})`,
+        `Fee Category: *${headObj.label}*`,
+        `Total Fee: Rs.${targetFee} | Paid: Rs.${paidAmt}`,
+        `Balance Due: *Rs.${dueAmt}*`,
+        `Please remit the pending balance to the Class Teacher or School Office at the earliest.`
+      ].join('\n');
+
+      const encoded = encodeURIComponent(msg);
+      return waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    }
+
+    function renderAdminOverallFeeSummary() {
+      const wrap = document.getElementById('adminOverallFeeSummary');
+      const tbody = document.getElementById('adminFeeSummaryBody');
+      const tfoot = document.getElementById('adminFeeSummaryFoot');
+      if (!wrap || !tbody || !tfoot) return;
+
+      if (!isAdminOrHead()) {
+        wrap.style.display = 'none';
+        return;
+      }
+
+      wrap.style.display = 'block';
+      const heads = ensureFeeConfigs();
+      tbody.innerHTML = '';
+
+      let grandCollected = 0;
+      let grandPending = 0;
+
+      heads.forEach(h => {
+        const scopeStudents = getFilteredStudents(h.classScope || 'ALL');
+        let appCount = 0;
+        let paidCount = 0;
+        let colSum = 0;
+        let penSum = 0;
+
+        scopeStudents.forEach(s => {
+          const rec = getFeeRecord(h, s.id);
+          if (rec.applicable) {
+            appCount++;
+            const tFee = rec.targetFee > 0 ? rec.targetFee : h.defaultAmount;
+            const pAmt = Math.max(0, Number(rec.paidAmount) || 0);
+            const dAmt = Math.max(0, tFee - pAmt);
+            colSum += pAmt;
+            penSum += dAmt;
+            if (dAmt === 0 && tFee > 0) paidCount++;
+          }
+        });
+
+        grandCollected += colSum;
+        grandPending += penSum;
+
+        const typeTag = h.isSpecial
+          ? `<span class="status-pill pill-info">Special (${h.classScope === 'ALL' ? 'All' : 'Class ' + h.classScope})</span>`
+          : `<span style="font-size:12px; color:var(--muted);">School Fee</span>`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight:700;">${h.label}</td>
+          <td>${typeTag}</td>
+          <td>&#8377;${h.defaultAmount}</td>
+          <td>${appCount}</td>
+          <td style="color:var(--present-fg); font-weight:700;">${paidCount}</td>
+          <td style="color:var(--absent-fg); font-weight:700;">${appCount - paidCount}</td>
+          <td style="color:var(--present-fg); font-weight:800;">&#8377;${colSum}</td>
+          <td style="color:var(--absent-fg); font-weight:800;">&#8377;${penSum}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="6">School Grand Total</td>
+          <td style="color:var(--present-fg);">&#8377;${grandCollected}</td>
+          <td style="color:var(--absent-fg);">&#8377;${grandPending}</td>
+        </tr>
+      `;
     }
 
     function renderFeeCollection() {
       const tbody = document.getElementById('feeCollectionBody');
       if (!tbody) return;
 
-      const headEl = document.getElementById('feeHeadSelect');
-      const clsEl = document.getElementById('feeClassFilter');
-      const defAmtEl = document.getElementById('feeDefaultAmount');
+      const role = state.session ? state.session.role : '';
+      const specialForm = document.getElementById('specialFeeAddForm');
+      if (specialForm) {
+        specialForm.style.display = (role === 'TEACHER' || role === 'OA' || role === 'HM') ? 'block' : 'none';
+      }
 
-      const feeHead = headEl ? headEl.value : 'General Fee';
-      const clsKey = clsEl ? clsEl.value : 'ALL';
-      const defaultFee = Math.max(0, Number(defAmtEl ? defAmtEl.value : 100) || 0);
+      const headObj = getSelectedFeeHeadObj();
+      const canEditRate = canCurrentUserEditRate(headObj);
+      const clsKey = document.getElementById('feeClassFilter').value || 'ALL';
+      const statusFilter = document.getElementById('feeStatusFilter').value || 'ALL';
 
-      const list = getFilteredStudents(clsKey);
+      const hintEl = document.getElementById('feeApplicabilityHint');
+      if (hintEl) {
+        if (headObj.isSpecial) {
+          hintEl.textContent = `Special Fee (${headObj.label}): Class Teacher can set the rate and record paid/pending students.`;
+        } else if (role === 'TEACHER') {
+          hintEl.textContent = `${headObj.label}: Fixed rate (₹${headObj.defaultAmount}) is set by the Administrator. Mark applicable students and record payments below.`;
+        } else {
+          hintEl.textContent = `${headObj.label}: Set the fee rate above and mark applicable students below.`;
+        }
+      }
+
+      const classStudents = getFilteredStudents(clsKey);
       tbody.innerHTML = '';
 
       let totalCollected = 0;
       let totalPending = 0;
+      let applicableCount = 0;
       let paidCount = 0;
 
-      list.forEach((s, idx) => {
-        const rec = getFeeRecord(feeHead, s.id, defaultFee);
-        const targetFee = rec.targetFee > 0 ? rec.targetFee : defaultFee;
-        const paidAmt = Math.max(0, Number(rec.paidAmount) || 0);
-        const dueAmt = Math.max(0, targetFee - paidAmt);
-        const isPaid = dueAmt === 0 && targetFee > 0;
+      const enriched = classStudents.map(s => {
+        const rec = getFeeRecord(headObj, s.id);
+        const targetFee = rec.targetFee > 0 ? rec.targetFee : headObj.defaultAmount;
+        const paidAmt = rec.applicable ? Math.max(0, Number(rec.paidAmount) || 0) : 0;
+        const dueAmt = rec.applicable ? Math.max(0, targetFee - paidAmt) : 0;
+        const isPaid = rec.applicable && dueAmt === 0 && targetFee > 0;
 
-        totalCollected += paidAmt;
-        totalPending += dueAmt;
-        if (isPaid) paidCount++;
+        if (rec.applicable) {
+          applicableCount++;
+          totalCollected += paidAmt;
+          totalPending += dueAmt;
+          if (isPaid) paidCount++;
+        }
+        return { s, rec, targetFee, paidAmt, dueAmt, isPaid };
+      });
 
-        const statusHtml = isPaid
-          ? `<span class="fee-paid">Paid</span>`
-          : `<span class="fee-pending">Due ₹${dueAmt}</span>`;
+      const visibleRows = enriched.filter(item => {
+        if (statusFilter === 'APPLICABLE') return item.rec.applicable;
+        if (statusFilter === 'PENDING_ONLY') return item.rec.applicable && item.dueAmt > 0;
+        if (statusFilter === 'PAID_ONLY') return item.rec.applicable && item.isPaid;
+        return true;
+      });
 
+      if (!visibleRows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">No students match this filter. Select "All Students in Class" to assign students.</td></tr>`;
+      }
+
+      visibleRows.forEach((item, idx) => {
+        const { s, rec, targetFee, paidAmt, dueAmt, isPaid } = item;
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td>${s.admissionNo || '-'}</td>
-          <td style="font-weight:700;">${s.name}</td>
-          <td>${s.class || ''}${s.division || ''}</td>
-          <td>₹${targetFee}</td>
-          <td>
-            <input type="number" min="0" value="${paidAmt}" onchange="updateCustomFeeAmount('${s.id}', this.value)" style="width:88px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px;" />
-          </td>
-          <td>${statusHtml}</td>
-          <td>
-            <div class="status-group">
-              <button type="button" class="btn-outline btn-sm" onclick="setStudentFeePaid('${s.id}', true)">Paid</button>
-              <button type="button" class="btn-outline btn-sm" onclick="setStudentFeePaid('${s.id}', false)">Pending</button>
-            </div>
-          </td>
+
+        const applicableToggleHtml = `
+          <div class="status-group">
+            <button type="button" class="att-btn present ${rec.applicable ? 'active' : ''}" onclick="toggleStudentFeeApplicable('${s.id}', true)">Yes</button>
+            <button type="button" class="att-btn absent ${!rec.applicable ? 'active' : ''}" onclick="toggleStudentFeeApplicable('${s.id}', false)">No</button>
+          </div>
         `;
+
+        if (!rec.applicable) {
+          tr.style.opacity = '0.68';
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>${s.admissionNo || '-'}</td>
+            <td style="font-weight:700;">${s.name}</td>
+            <td>${s.class || ''}${s.division || ''}</td>
+            <td>${applicableToggleHtml}</td>
+            <td>-</td>
+            <td>-</td>
+            <td><span style="font-size:11px; color:var(--muted); font-weight:600;">Not Applicable</span></td>
+            <td>-</td>
+          `;
+        } else {
+          const statusHtml = isPaid
+            ? `<span class="fee-paid">Paid (&#8377;${paidAmt})</span>`
+            : `<span class="fee-pending">Due &#8377;${dueAmt}</span>`;
+
+          const targetFeeCellHtml = canEditRate
+            ? `<input type="number" min="0" value="${targetFee}" onchange="updateCustomTargetFee('${s.id}', this.value)" style="width:76px; padding:5px 7px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px;" />`
+            : `<span style="font-weight:700;">&#8377;${targetFee}</span>`;
+
+          const waUrl = buildWhatsAppFeeUrl(s, headObj, targetFee, paidAmt, dueAmt);
+          const waBtnHtml = dueAmt > 0
+            ? `<a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-sm" style="background:#16a34a; color:#fff; text-decoration:none;">WhatsApp</a>`
+            : '';
+
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>${s.admissionNo || '-'}</td>
+            <td style="font-weight:700;">${s.name}</td>
+            <td>${s.class || ''}${s.division || ''}</td>
+            <td>${applicableToggleHtml}</td>
+            <td>${targetFeeCellHtml}</td>
+            <td>
+              <input type="number" min="0" value="${paidAmt}" onchange="updateCustomFeeAmount('${s.id}', this.value)" style="width:76px; padding:5px 7px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px;" />
+            </td>
+            <td>${statusHtml}</td>
+            <td>
+              <div class="status-group" style="flex-wrap:wrap;">
+                <button type="button" class="btn-outline btn-sm" onclick="setStudentFeePaid('${s.id}', true)">Paid</button>
+                <button type="button" class="btn-outline btn-sm" onclick="setStudentFeePaid('${s.id}', false)">Pending</button>
+                ${waBtnHtml}
+              </div>
+            </td>
+          `;
+        }
         tbody.appendChild(tr);
       });
 
       document.getElementById('feeCollectedTotal').textContent = `₹${totalCollected}`;
       document.getElementById('feePendingTotal').textContent = `₹${totalPending}`;
-      document.getElementById('feePaidCount').textContent = `${paidCount} / ${list.length}`;
-      document.getElementById('feePendingCount').textContent = `${list.length - paidCount}`;
+      document.getElementById('feePaidCount').textContent = `${paidCount} / ${applicableCount}`;
+      document.getElementById('feePendingCount').textContent = `${applicableCount - paidCount}`;
+
+      renderAdminOverallFeeSummary();
     }
 
     /* CSV BULK IMPORT */
@@ -2069,8 +2521,7 @@
         'admissionNo,name,class,division,gender,rollNo,parentName,phone,house,place,bloodGroup',
         '5529,ABDUL MAHIR,7,C,Male,1,MUHAMMED,9946600561,PARAPPARA HOUSE,CHUNDAPALLI,B+',
         '5522,ABEELA. C,7,C,Female,2,HARIS BABU. C,8943631910,CHULLI HOUSE,KIZHATTUR,A+'
-      ].join('
-');
+      ].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2104,12 +2555,10 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        const text = ev.target.result.replace(/^﻿/, '');
-        const lines = text.split(/
-?
-/).filter(l => l.trim().length > 0);
+        const text = ev.target.result.replace(/^\uFEFF/, '');
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
         if (lines.length < 2) {
-          showToast('CSV ഫയലിൽ ഡാറ്റ കണ്ടെത്താനായില്ല');
+          showToast('No student records found in CSV');
           return;
         }
         const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
@@ -2175,7 +2624,7 @@
           `;
           tbody.appendChild(tr);
         });
-        document.getElementById('csvSummaryText').textContent = `${rows.length} കുട്ടികളുടെ വിവരങ്ങൾ വായിച്ചെടുത്തു:`;
+        document.getElementById('csvSummaryText').textContent = `Parsed ${rows.length} student records:`;
         document.getElementById('csvPreviewArea').style.display = 'block';
       };
       reader.readAsText(file, 'UTF-8');
@@ -2204,10 +2653,12 @@
       renderStudentList();
       renderAttendanceView();
       renderIdCards();
+      renderMdmsSummary();
+      renderFeeCollection();
       document.getElementById('csvPreviewArea').style.display = 'none';
       document.getElementById('csvFileInput').value = '';
       state.parsedCsvRows = [];
-      showToast('CSV ഡാറ്റ ഡാറ്റാബേസിലേക്ക് വിജയകരമായി ഇമ്പോർട്ട് ചെയ്തു');
+      showToast('CSV data imported to database');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
