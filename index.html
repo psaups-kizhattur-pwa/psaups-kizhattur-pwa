@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PSAUP SCHOOL KIZHATTUR - Student & Attendance Manager</title>
+  <title>PSAUP SCHOOL KIZHATTUR - Complete School Manager</title>
 
   <!-- PWA & Mobile Web App Meta Tags -->
   <meta name="theme-color" content="#0f294a" />
@@ -22,16 +22,8 @@
       theme: {
         extend: {
           colors: {
-            navy: {
-              900: '#09192f',
-              800: '#0f294a',
-              700: '#163a66',
-            },
-            gold: {
-              400: '#f3c652',
-              500: '#eab308',
-              600: '#ca8a04',
-            }
+            navy: { 900: '#09192f', 800: '#0f294a', 700: '#163a66' },
+            gold: { 400: '#f3c652', 500: '#eab308', 600: '#ca8a04' }
           }
         }
       }
@@ -47,15 +39,8 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getFirestore,
-      collection,
-      doc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot,
-      writeBatch,
-      enableIndexedDbPersistence
+      getFirestore, collection, doc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, writeBatch, enableIndexedDbPersistence
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -72,14 +57,7 @@
     enableIndexedDbPersistence(db).catch(() => {});
 
     window.__FIREBASE_BRIDGE__ = {
-      db,
-      collection,
-      doc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot,
-      writeBatch
+      db, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch
     };
     window.dispatchEvent(new Event("firebase-bridge-ready"));
   </script>
@@ -102,21 +80,41 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo, useRef } = React;
 
-    const DIVISIONS = [
-      "5A", "5B", "5C", "5D", "5E",
-      "6A", "6B", "6C", "6D",
-      "7A", "7B", "7C", "7D"
+    const DIVISIONS = ["5A", "5B", "5C", "5D", "5E", "6A", "6B", "6C", "6D", "7A", "7B", "7C", "7D"];
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const EXAM_TYPES = ["Class Test 1", "Class Test 2", "First Term (Onam)", "Second Term (Christmas)", "Annual Exam"];
+    const EXAM_SUBJECTS = ["Malayalam", "English", "Mathematics", "Basic Science", "Social Science", "Hindi/Arabic/Sanskrit", "IT/Art/PE"];
+
+    const DEFAULT_MON_THU_PERIODS = [
+      { id: 1, name: "Period 1", start: "10:15", end: "11:00" },
+      { id: 2, name: "Period 2", start: "11:00", end: "11:45" },
+      { id: 3, name: "Period 3", start: "12:00", end: "12:45" },
+      { id: 4, name: "Period 4", start: "12:45", end: "13:30" },
+      { id: 5, name: "Period 5", start: "14:15", end: "14:55" },
+      { id: 6, name: "Period 6", start: "14:55", end: "15:35" },
+      { id: 7, name: "Period 7", start: "15:35", end: "16:15" }
     ];
 
-    const DEFAULT_PERIODS = [
-      { id: 1, name: "Period 1", start: "10:00", end: "10:45", subject: "Malayalam / English" },
-      { id: 2, name: "Period 2", start: "10:45", end: "11:30", subject: "Mathematics" },
-      { id: 3, name: "Period 3", start: "11:45", end: "12:30", subject: "Basic Science" },
-      { id: 4, name: "Period 4", start: "12:30", end: "13:15", subject: "Social Science" },
-      { id: 5, name: "Period 5", start: "14:00", end: "14:40", subject: "Hindi / Arabic / Sanskrit" },
-      { id: 6, name: "Period 6", start: "14:40", end: "15:20", subject: "IT / Work Experience" },
-      { id: 7, name: "Period 7", start: "15:20", end: "16:00", subject: "Art / Physical Education" }
+    const DEFAULT_FRIDAY_PERIODS = [
+      { id: 1, name: "Period 1", start: "09:30", end: "10:15" },
+      { id: 2, name: "Period 2", start: "10:15", end: "11:00" },
+      { id: 3, name: "Period 3", start: "11:15", end: "12:00" },
+      { id: 4, name: "Period 4", start: "12:00", end: "12:45" },
+      { id: 5, name: "Period 5", start: "14:15", end: "14:55" },
+      { id: 6, name: "Period 6", start: "14:55", end: "15:35" },
+      { id: 7, name: "Period 7", start: "15:35", end: "16:15" }
     ];
+
+    function buildDefaultTimetables() {
+      const tt = {};
+      DIVISIONS.forEach((div) => {
+        tt[div] = {};
+        DAYS.forEach((day) => {
+          tt[div][day] = EXAM_SUBJECTS.map((subj, idx) => ({ periodId: idx + 1, subject: subj, teacher: "" }));
+        });
+      });
+      return tt;
+    }
 
     const DEFAULT_SETTINGS = {
       schoolName: "PSAUP SCHOOL KIZHATTUR",
@@ -126,6 +124,7 @@
       adminPassword: "",
       headTeacherPassword: "",
       adminRecoveryMobile: "",
+      saturdayWorking: false,
       teacherPins: {
         "5A": "1051", "5B": "1052", "5C": "1053", "5D": "1054", "5E": "1055",
         "6A": "1061", "6B": "1062", "6C": "1063", "6D": "1064",
@@ -136,99 +135,39 @@
         "6A": "Class Teacher 6A", "6B": "Class Teacher 6B", "6C": "Class Teacher 6C", "6D": "Class Teacher 6D",
         "7A": "Class Teacher 7A", "7B": "Class Teacher 7B", "7C": "Class Teacher 7C", "7D": "Class Teacher 7D"
       },
-      periods: DEFAULT_PERIODS
+      bellSchedules: { monThu: DEFAULT_MON_THU_PERIODS, friday: DEFAULT_FRIDAY_PERIODS },
+      timetables: buildDefaultTimetables(),
+      notices: [],
+      substitutions: [],
+      calendarEvents: []
     };
 
     const SAMPLE_STUDENTS = [
-      {
-        id: "STU-101",
-        admissionNo: "ADM-2026-001",
-        rollNo: "1",
-        name: "Aadhil Rahman K",
-        division: "5A",
-        photoUrl: "",
-        sampoornaId: "PEN-900101",
-        dob: "2015-06-14",
-        bloodGroup: "B+",
-        parentName: "Abdul Rahman K",
-        phone: "9847000001",
-        emergencyPhone: "9847000011",
-        address: "Kizhattur, Malappuram",
-        examGrades: "A+ in Maths, A in Science",
-        scholarship: "LSS Candidate",
-        learningSupport: "Strong numeracy; encourages peer reading.",
-        mdmDefault: true,
-        transport: "School Bus - Route 1",
-        clubs: "Eco Club, Football",
-        healthNotes: "None"
-      },
-      {
-        id: "STU-102",
-        admissionNo: "ADM-2026-002",
-        rollNo: "2",
-        name: "Diya Nair P",
-        division: "6A",
-        photoUrl: "",
-        sampoornaId: "PEN-900102",
-        dob: "2014-09-22",
-        bloodGroup: "O+",
-        parentName: "Pradeep Nair",
-        phone: "9847000002",
-        emergencyPhone: "9847000012",
-        address: "Melattur, Malappuram",
-        examGrades: "A+ All Subjects",
-        scholarship: "USS Aspirant",
-        learningSupport: "Active in quiz & literary clubs.",
-        mdmDefault: true,
-        transport: "Walking / Parent Drop",
-        clubs: "JRC, Science Club",
-        healthNotes: "Mild dust allergy"
-      },
-      {
-        id: "STU-103",
-        admissionNo: "ADM-2026-003",
-        rollNo: "1",
-        name: "Muhammed Sinan T",
-        division: "7A",
-        photoUrl: "",
-        sampoornaId: "PEN-900103",
-        dob: "2013-03-11",
-        bloodGroup: "A+",
-        parentName: "Tariq T",
-        phone: "9847000003",
-        emergencyPhone: "9847000013",
-        address: "Kizhattur East, Malappuram",
-        examGrades: "A in Social Science, B+ in English",
-        scholarship: "None",
-        learningSupport: "Needs extra practice in English grammar.",
-        mdmDefault: true,
-        transport: "School Bus - Route 2",
-        clubs: "Scouts & Guides, Eco Club",
-        healthNotes: "Wears spectacles"
-      },
-      {
-        id: "STU-104",
-        admissionNo: "ADM-2026-004",
-        rollNo: "1",
-        name: "Ananya Krishnan M",
-        division: "7D",
-        photoUrl: "",
-        sampoornaId: "PEN-900104",
-        dob: "2013-11-05",
-        bloodGroup: "AB+",
-        parentName: "Krishnan M",
-        phone: "9847000004",
-        emergencyPhone: "9847000014",
-        address: "Kizhattur, Malappuram",
-        examGrades: "A+ in Science & Maths",
-        scholarship: "USS Aspirant",
-        learningSupport: "Leads group science projects.",
-        mdmDefault: true,
-        transport: "Walking / Parent Drop",
-        clubs: "Eco Club, NGC",
-        healthNotes: "None"
-      }
+      { id: "STU-101", admissionNo: "ADM-2026-001", rollNo: "1", name: "Aadhil Rahman K", division: "5A", photoUrl: "", sampoornaId: "PEN-900101", dob: "2015-06-14", bloodGroup: "B+", parentName: "Abdul Rahman K", phone: "9847000001", emergencyPhone: "9847000011", address: "Kizhattur", scholarship: "LSS Candidate", mdmDefault: true, transport: "School Bus", clubs: "Eco Club, Football", healthNotes: "None" },
+      { id: "STU-102", admissionNo: "ADM-2026-002", rollNo: "2", name: "Diya Nair P", division: "6A", photoUrl: "", sampoornaId: "PEN-900102", dob: "2014-09-22", bloodGroup: "O+", parentName: "Pradeep Nair", phone: "9847000002", emergencyPhone: "9847000012", address: "Melattur", scholarship: "USS Aspirant", mdmDefault: true, transport: "Walking", clubs: "JRC, Science Club", healthNotes: "None" },
+      { id: "STU-103", admissionNo: "ADM-2026-003", rollNo: "1", name: "Muhammed Sinan T", division: "7A", photoUrl: "", sampoornaId: "PEN-900103", dob: "2013-03-11", bloodGroup: "A+", parentName: "Tariq T", phone: "9847000003", emergencyPhone: "9847000013", address: "Kizhattur East", scholarship: "None", mdmDefault: true, transport: "School Bus", clubs: "Scouts & Guides, Eco Club", healthNotes: "None" },
+      { id: "STU-104", admissionNo: "ADM-2026-004", rollNo: "1", name: "Ananya Krishnan M", division: "7D", photoUrl: "", sampoornaId: "PEN-900104", dob: "2013-11-05", bloodGroup: "AB+", parentName: "Krishnan M", phone: "9847000004", emergencyPhone: "9847000014", address: "Kizhattur", scholarship: "USS Aspirant", mdmDefault: true, transport: "Walking", clubs: "Eco Club, NGC", healthNotes: "None" }
     ];
+
+    function getISTInfo(dateObj = new Date()) {
+      const dateStr = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "2-digit", month: "short", year: "numeric" }).format(dateObj);
+      const timeStr = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).format(dateObj);
+      const isoDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(dateObj);
+      const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", weekday: "long" }).format(dateObj);
+      const hour24 = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(dateObj));
+      const minute = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", minute: "2-digit" }).format(dateObj));
+      return { dateStr, timeStr, isoDate, weekday, totalMinutes: hour24 * 60 + minute };
+    }
+
+    const toMinutes = (hhmm) => {
+      const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+      return (h || 0) * 60 + (m || 0);
+    };
+
+    const format12h = (hhmm) => {
+      const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+      return `${h % 12 || 12}:${String(m || 0).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+    };
 
     function playSchoolBell() {
       try {
@@ -252,14 +191,7 @@
 
     function SchoolCrest({ schoolName = "PSAUP SCHOOL KIZHATTUR", sinceYear = "1968", customLogoUrl = "", size = 56 }) {
       if (customLogoUrl) {
-        return (
-          <img
-            src={customLogoUrl}
-            alt={schoolName}
-            style={{ width: size, height: size }}
-            className="rounded-full object-cover border-2 border-gold-400 shadow-md bg-white shrink-0"
-          />
-        );
+        return <img src={customLogoUrl} alt={schoolName} style={{ width: size, height: size }} className="rounded-full object-cover border-2 border-gold-400 shadow-md bg-white shrink-0" />;
       }
       return (
         <svg width={size} height={size} viewBox="0 0 120 120" className="shrink-0 drop-shadow" aria-label={schoolName}>
@@ -267,13 +199,8 @@
           <circle cx="60" cy="60" r="47" fill="none" stroke="#f3c652" strokeWidth="1.5" strokeDasharray="3 2" />
           <path d="M34 74 L60 32 L86 74 Z" fill="#163a66" stroke="#f3c652" strokeWidth="2.5" />
           <rect x="44" y="64" width="32" height="16" rx="2" fill="#f3c652" />
-          <path d="M48 76 Q54 72 60 76 Q66 72 72 76" fill="none" stroke="#0f294a" strokeWidth="2" />
-          <text x="60" y="24" textAnchor="middle" fill="#f3c652" fontSize="8.5" fontWeight="800" letterSpacing="1">
-            PSAUP KIZHATTUR
-          </text>
-          <text x="60" y="96" textAnchor="middle" fill="#ffffff" fontSize="8" fontWeight="700" letterSpacing="1.2">
-            EST. {sinceYear}
-          </text>
+          <text x="60" y="24" textAnchor="middle" fill="#f3c652" fontSize="8.5" fontWeight="800" letterSpacing="1">PSAUP KIZHATTUR</text>
+          <text x="60" y="96" textAnchor="middle" fill="#ffffff" fontSize="8" fontWeight="700" letterSpacing="1.2">EST. {sinceYear}</text>
         </svg>
       );
     }
@@ -281,127 +208,86 @@
     function applyPwaIcons(customLogoUrl, schoolName) {
       const renderPng = (px) => {
         const canvas = document.createElement("canvas");
-        canvas.width = px;
-        canvas.height = px;
+        canvas.width = px; canvas.height = px;
         const ctx = canvas.getContext("2d");
-
-        const drawCrestCanvas = () => {
+        const drawCrest = () => {
           ctx.clearRect(0, 0, px, px);
-          ctx.beginPath();
-          ctx.arc(px / 2, px / 2, px * 0.47, 0, Math.PI * 2);
-          ctx.fillStyle = "#0f294a";
-          ctx.fill();
-          ctx.lineWidth = Math.max(2, px * 0.035);
-          ctx.strokeStyle = "#f3c652";
-          ctx.stroke();
-
-          ctx.fillStyle = "#f3c652";
-          ctx.font = `bold ${Math.max(9, Math.round(px * 0.13))}px sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("PSAUP", px / 2, px * 0.46);
-
-          ctx.fillStyle = "#ffffff";
-          ctx.font = `bold ${Math.max(8, Math.round(px * 0.09))}px sans-serif`;
+          ctx.beginPath(); ctx.arc(px / 2, px / 2, px * 0.47, 0, Math.PI * 2);
+          ctx.fillStyle = "#0f294a"; ctx.fill();
+          ctx.lineWidth = Math.max(2, px * 0.035); ctx.strokeStyle = "#f3c652"; ctx.stroke();
+          ctx.fillStyle = "#f3c652"; ctx.font = `bold ${Math.max(9, Math.round(px * 0.13))}px sans-serif`;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("PSAUP", px / 2, px * 0.46);
+          ctx.fillStyle = "#ffffff"; ctx.font = `bold ${Math.max(8, Math.round(px * 0.09))}px sans-serif`;
           ctx.fillText("1968", px / 2, px * 0.64);
           return canvas.toDataURL("image/png");
         };
-
         if (customLogoUrl) {
-          const img = new Image();
-          img.crossOrigin = "anonymous";
+          const img = new Image(); img.crossOrigin = "anonymous";
           img.onload = () => {
-            ctx.clearRect(0, 0, px, px);
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(px / 2, px / 2, px * 0.48, 0, Math.PI * 2);
-            ctx.clip();
-            ctx.drawImage(img, 0, 0, px, px);
-            ctx.restore();
+            ctx.clearRect(0, 0, px, px); ctx.save();
+            ctx.beginPath(); ctx.arc(px / 2, px / 2, px * 0.48, 0, Math.PI * 2); ctx.clip();
+            ctx.drawImage(img, 0, 0, px, px); ctx.restore();
             const url = canvas.toDataURL("image/png");
-            if (px === 180) {
-              const el = document.getElementById("dynamic-apple-icon");
-              if (el) el.href = url;
-            }
-            if (px === 192) {
-              const el = document.getElementById("dynamic-favicon");
-              if (el) el.href = url;
-            }
+            if (px === 180) { const el = document.getElementById("dynamic-apple-icon"); if (el) el.href = url; }
+            if (px === 192) { const el = document.getElementById("dynamic-favicon"); if (el) el.href = url; }
           };
-          img.onerror = () => {};
           img.src = customLogoUrl;
         }
-        return drawCrestCanvas();
+        return drawCrest();
       };
-
-      const icon180 = renderPng(180);
-      const icon192 = renderPng(192);
-      const icon512 = renderPng(512);
-
-      const appleEl = document.getElementById("dynamic-apple-icon");
-      if (appleEl) appleEl.href = icon180;
-
-      const favEl = document.getElementById("dynamic-favicon");
-      if (favEl) favEl.href = icon192;
-
-      const manifestObj = {
-        name: schoolName || "PSAUP SCHOOL KIZHATTUR",
-        short_name: "PSAUP School",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#0f294a",
-        theme_color: "#0f294a",
-        icons: [
-          { src: icon192, sizes: "192x192", type: "image/png" },
-          { src: icon512, sizes: "512x512", type: "image/png" }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      const manifestEl = document.getElementById("dynamic-manifest");
-      if (manifestEl) manifestEl.href = URL.createObjectURL(blob);
+      const i180 = renderPng(180), i192 = renderPng(192), i512 = renderPng(512);
+      const a = document.getElementById("dynamic-apple-icon"); if (a) a.href = i180;
+      const f = document.getElementById("dynamic-favicon"); if (f) f.href = i192;
+      const m = document.getElementById("dynamic-manifest");
+      if (m) {
+        const blob = new Blob([JSON.stringify({
+          name: schoolName || "PSAUP SCHOOL KIZHATTUR", short_name: "PSAUP School", start_url: "./",
+          display: "standalone", background_color: "#0f294a", theme_color: "#0f294a",
+          icons: [{ src: i192, sizes: "192x192", type: "image/png" }, { src: i512, sizes: "512x512", type: "image/png" }]
+        })], { type: "application/manifest+json" });
+        m.href = URL.createObjectURL(blob);
+      }
     }
 
-    const todayISO = () => new Date().toISOString().slice(0, 10);
-    const toMinutes = (hhmm) => {
-      const [h, m] = String(hhmm || "00:00").split(":").map(Number);
-      return (h || 0) * 60 + (m || 0);
-    };
+    function mergeSettings(prev, incoming) {
+      const defaultTT = buildDefaultTimetables();
+      const mergedTT = { ...defaultTT };
+      DIVISIONS.forEach((div) => {
+        mergedTT[div] = { ...defaultTT[div], ...(prev?.timetables?.[div] || {}), ...(incoming?.timetables?.[div] || {}) };
+      });
+      return {
+        ...DEFAULT_SETTINGS, ...prev, ...incoming,
+        teacherPins: { ...DEFAULT_SETTINGS.teacherPins, ...(prev?.teacherPins || {}), ...(incoming?.teacherPins || {}) },
+        classTeachers: { ...DEFAULT_SETTINGS.classTeachers, ...(prev?.classTeachers || {}), ...(incoming?.classTeachers || {}) },
+        bellSchedules: {
+          monThu: incoming?.bellSchedules?.monThu || prev?.bellSchedules?.monThu || DEFAULT_MON_THU_PERIODS,
+          friday: incoming?.bellSchedules?.friday || prev?.bellSchedules?.friday || DEFAULT_FRIDAY_PERIODS
+        },
+        timetables: mergedTT,
+        notices: Array.isArray(incoming?.notices) ? incoming.notices : (prev?.notices || []),
+        substitutions: Array.isArray(incoming?.substitutions) ? incoming.substitutions : (prev?.substitutions || []),
+        calendarEvents: Array.isArray(incoming?.calendarEvents) ? incoming.calendarEvents : (prev?.calendarEvents || [])
+      };
+    }
 
     function App() {
       const [fbReady, setFbReady] = useState(Boolean(window.__FIREBASE_BRIDGE__));
       const [syncStatus, setSyncStatus] = useState("Connecting...");
+      const [istNow, setIstNow] = useState(() => getISTInfo(new Date()));
+
       const [settings, setSettings] = useState(() => {
-        try {
-          const saved = JSON.parse(localStorage.getItem("psaup_settings_cache") || "null");
-          return saved
-            ? {
-                ...DEFAULT_SETTINGS,
-                ...saved,
-                teacherPins: { ...DEFAULT_SETTINGS.teacherPins, ...(saved.teacherPins || {}) },
-                classTeachers: { ...DEFAULT_SETTINGS.classTeachers, ...(saved.classTeachers || {}) },
-                periods: Array.isArray(saved.periods) && saved.periods.length ? saved.periods : DEFAULT_PERIODS
-              }
-            : DEFAULT_SETTINGS;
-        } catch {
-          return DEFAULT_SETTINGS;
-        }
+        try { const s = JSON.parse(localStorage.getItem("psaup_settings_cache") || "null"); return s ? mergeSettings(DEFAULT_SETTINGS, s) : DEFAULT_SETTINGS; }
+        catch { return DEFAULT_SETTINGS; }
       });
-
       const [students, setStudents] = useState(() => {
-        try {
-          const saved = JSON.parse(localStorage.getItem("psaup_students_cache") || "null");
-          return Array.isArray(saved) && saved.length ? saved : SAMPLE_STUDENTS;
-        } catch {
-          return SAMPLE_STUDENTS;
-        }
+        try { const s = JSON.parse(localStorage.getItem("psaup_students_cache") || "null"); return Array.isArray(s) && s.length ? s : SAMPLE_STUDENTS; }
+        catch { return SAMPLE_STUDENTS; }
       });
-
       const [attendanceMap, setAttendanceMap] = useState(() => {
-        try {
-          return JSON.parse(localStorage.getItem("psaup_attendance_cache") || "{}") || {};
-        } catch {
-          return {};
-        }
+        try { return JSON.parse(localStorage.getItem("psaup_attendance_cache") || "{}") || {}; } catch { return {}; }
+      });
+      const [examsMap, setExamsMap] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("psaup_exams_cache") || "{}") || {}; } catch { return {}; }
       });
 
       const [session, setSession] = useState(null);
@@ -422,44 +308,40 @@
       const tapTimestampsRef = useRef([]);
 
       const [deferredPrompt, setDeferredPrompt] = useState(null);
-      const [showIosGuide, setShowIosGuide] = useState(false);
       const [installDismissed, setInstallDismissed] = useState(false);
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
 
       const [activeView, setActiveView] = useState("attendance");
-      const [selectedDate, setSelectedDate] = useState(todayISO());
+      const [selectedDate, setSelectedDate] = useState(() => getISTInfo(new Date()).isoDate);
+      const [selectedMonth, setSelectedMonth] = useState(() => getISTInfo(new Date()).isoDate.slice(0, 7));
       const [searchQuery, setSearchQuery] = useState("");
       const [filterDiv, setFilterDiv] = useState("ALL");
+      const [clubFilter, setClubFilter] = useState("ALL");
       const [selectedStudentProfile, setSelectedStudentProfile] = useState(null);
 
-      // Period Bell & Notification State
+      // Exams & Marks State
+      const [selectedExam, setSelectedExam] = useState(EXAM_TYPES[0]);
+      const [maxMarkPerSubj, setMaxMarkPerSubj] = useState(50);
+      const [printProgressStudent, setPrintProgressStudent] = useState(null);
+
+      // Notices, Substitutions & Calendar Form States
+      const [noticeText, setNoticeText] = useState("");
+      const [subForm, setSubForm] = useState({ date: getISTInfo(new Date()).isoDate, division: "5A", period: "Period 1", absentTeacher: "", subTeacher: "" });
+      const [calForm, setCalForm] = useState({ date: getISTInfo(new Date()).isoDate, title: "", type: "Event" });
+
+      // Timetable states
+      const [ttViewDiv, setTtViewDiv] = useState("5A");
+      const [ttViewDay, setTtViewDay] = useState(() => { const wd = getISTInfo(new Date()).weekday; return DAYS.includes(wd) ? wd : "Monday"; });
+      const [ttEditDiv, setTtEditDiv] = useState("5A");
+      const [ttEditDay, setTtEditDay] = useState("Monday");
       const [bellEnabled, setBellEnabled] = useState(true);
       const [activePeriodBanner, setActivePeriodBanner] = useState(null);
-      const [nowClock, setNowClock] = useState(new Date());
       const lastNotifiedPeriodRef = useRef("");
 
       const emptyStudentForm = {
-        id: "",
-        admissionNo: "",
-        rollNo: "",
-        name: "",
-        division: "5A",
-        photoUrl: "",
-        sampoornaId: "",
-        dob: "",
-        bloodGroup: "",
-        parentName: "",
-        phone: "",
-        emergencyPhone: "",
-        address: "",
-        examGrades: "",
-        scholarship: "None",
-        learningSupport: "",
-        mdmDefault: true,
-        transport: "",
-        clubs: "",
-        healthNotes: ""
+        id: "", admissionNo: "", rollNo: "", name: "", division: "5A", photoUrl: "", sampoornaId: "",
+        dob: "", bloodGroup: "", parentName: "", phone: "", emergencyPhone: "", address: "",
+        scholarship: "None", mdmDefault: true, transport: "", clubs: "", healthNotes: ""
       };
       const [studentForm, setStudentForm] = useState(emptyStudentForm);
       const [csvText, setCsvText] = useState("");
@@ -467,30 +349,22 @@
       const [settingsDraft, setSettingsDraft] = useState(settings);
       const [newTeacherPinInput, setNewTeacherPinInput] = useState("");
 
-      const notify = (msg) => {
-        setToastMsg(msg);
-        setTimeout(() => setToastMsg(""), 3500);
-      };
+      const notify = (msg) => { setToastMsg(msg); setTimeout(() => setToastMsg(""), 3500); };
+
+      useEffect(() => {
+        const interval = setInterval(() => setIstNow(getISTInfo(new Date())), 1000);
+        return () => clearInterval(interval);
+      }, []);
 
       useEffect(() => {
         applyPwaIcons(settings.customLogoUrl, settings.schoolName);
         setSettingsDraft(settings);
-        try {
-          localStorage.setItem("psaup_settings_cache", JSON.stringify(settings));
-        } catch {}
+        try { localStorage.setItem("psaup_settings_cache", JSON.stringify(settings)); } catch {}
       }, [settings]);
 
-      useEffect(() => {
-        try {
-          localStorage.setItem("psaup_students_cache", JSON.stringify(students));
-        } catch {}
-      }, [students]);
-
-      useEffect(() => {
-        try {
-          localStorage.setItem("psaup_attendance_cache", JSON.stringify(attendanceMap));
-        } catch {}
-      }, [attendanceMap]);
+      useEffect(() => { try { localStorage.setItem("psaup_students_cache", JSON.stringify(students)); } catch {} }, [students]);
+      useEffect(() => { try { localStorage.setItem("psaup_attendance_cache", JSON.stringify(attendanceMap)); } catch {} }, [attendanceMap]);
+      useEffect(() => { try { localStorage.setItem("psaup_exams_cache", JSON.stringify(examsMap)); } catch {} }, [examsMap]);
 
       useEffect(() => {
         const onReady = () => setFbReady(true);
@@ -499,131 +373,118 @@
       }, []);
 
       useEffect(() => {
-        const handler = (e) => {
-          e.preventDefault();
-          setDeferredPrompt(e);
-        };
+        const handler = (e) => { e.preventDefault(); setDeferredPrompt(e); };
         window.addEventListener("beforeinstallprompt", handler);
         return () => window.removeEventListener("beforeinstallprompt", handler);
       }, []);
 
-      // Real-time Period Checker (every 15 seconds)
-      const triggerPeriodNotification = (periodObj, divLabel) => {
-        setActivePeriodBanner({
-          title: `${periodObj.name} Started (${periodObj.start} – ${periodObj.end})`,
-          body: `${divLabel ? `Class ${divLabel} • ` : ""}${periodObj.subject}`
-        });
-        playSchoolBell();
-        if ("Notification" in window && Notification.permission === "granted") {
-          try {
-            new Notification(`${settings.schoolName}: ${periodObj.name}`, {
-              body: `${divLabel ? `Class ${divLabel} • ` : ""}${periodObj.subject} (${periodObj.start} - ${periodObj.end})`
-            });
-          } catch {}
+      const persistSettings = async (nextSettings) => {
+        setSettings(nextSettings);
+        if (window.__FIREBASE_BRIDGE__) {
+          const { db, doc, setDoc } = window.__FIREBASE_BRIDGE__;
+          setSyncStatus("Syncing...");
+          await setDoc(doc(db, "school_settings", "main"), nextSettings, { merge: true })
+            .then(() => setSyncStatus("Cloud Synced"))
+            .catch(() => setSyncStatus("Offline Mode"));
         }
-      };
-
-      useEffect(() => {
-        const tick = () => {
-          const now = new Date();
-          setNowClock(now);
-          if (!session || !bellEnabled) return;
-          const currentMins = now.getHours() * 60 + now.getMinutes();
-          const periods = settings.periods || DEFAULT_PERIODS;
-          const matched = periods.find((p) => currentMins === toMinutes(p.start));
-          if (matched) {
-            const key = `${todayISO()}_${matched.id}`;
-            if (lastNotifiedPeriodRef.current !== key) {
-              lastNotifiedPeriodRef.current = key;
-              triggerPeriodNotification(matched, session.role === "teacher" ? session.division : "");
-            }
-          }
-        };
-        tick();
-        const timer = setInterval(tick, 15000);
-        return () => clearInterval(timer);
-      }, [session, bellEnabled, settings.periods, settings.schoolName]);
-
-      const currentRunningPeriod = useMemo(() => {
-        const mins = nowClock.getHours() * 60 + nowClock.getMinutes();
-        return (settings.periods || DEFAULT_PERIODS).find(
-          (p) => mins >= toMinutes(p.start) && mins < toMinutes(p.end)
-        );
-      }, [nowClock, settings.periods]);
-
-      const requestNotificationPermission = async () => {
-        if (!("Notification" in window)) {
-          notify("Browser notifications not supported on this device.");
-          return;
-        }
-        const perm = await Notification.requestPermission();
-        if (perm === "granted") notify("Period notifications enabled.");
-        else notify("Notification permission denied.");
       };
 
       // Firestore Real-time Listeners
       useEffect(() => {
-        if (!fbReady || !window.__FIREBASE_BRIDGE__) {
-          setSyncStatus(navigator.onLine ? "Local Mode" : "Offline Mode");
-          return;
-        }
+        if (!fbReady || !window.__FIREBASE_BRIDGE__) { setSyncStatus(navigator.onLine ? "Local Mode" : "Offline Mode"); return; }
         const { db, collection, doc, setDoc, onSnapshot } = window.__FIREBASE_BRIDGE__;
         setSyncStatus("Syncing...");
 
-        const unsubSettings = onSnapshot(
-          doc(db, "school_settings", "main"),
-          (snap) => {
-            if (snap.exists()) {
-              const data = snap.data();
-              setSettings((prev) => ({
-                ...DEFAULT_SETTINGS,
-                ...prev,
-                ...data,
-                teacherPins: { ...DEFAULT_SETTINGS.teacherPins, ...(data.teacherPins || {}) },
-                classTeachers: { ...DEFAULT_SETTINGS.classTeachers, ...(data.classTeachers || {}) },
-                periods: Array.isArray(data.periods) && data.periods.length ? data.periods : DEFAULT_PERIODS
-              }));
-            } else {
-              setDoc(doc(db, "school_settings", "main"), DEFAULT_SETTINGS).catch(() => {});
-            }
-            setSyncStatus("Cloud Synced");
-          },
-          () => setSyncStatus("Offline Mode")
-        );
+        const u1 = onSnapshot(doc(db, "school_settings", "main"), (snap) => {
+          if (snap.exists()) setSettings((prev) => mergeSettings(prev, snap.data()));
+          else setDoc(doc(db, "school_settings", "main"), DEFAULT_SETTINGS).catch(() => {});
+          setSyncStatus("Cloud Synced");
+        }, () => setSyncStatus("Offline Mode"));
 
-        const unsubStudents = onSnapshot(
-          collection(db, "students"),
-          (snap) => {
-            const list = [];
-            snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-            if (list.length > 0) {
-              list.sort((a, b) => String(a.division).localeCompare(String(b.division)) || (Number(a.rollNo) || 999) - (Number(b.rollNo) || 999));
-              setStudents(list);
-            }
-            setSyncStatus("Cloud Synced");
-          },
-          () => setSyncStatus("Offline Mode")
-        );
+        const u2 = onSnapshot(collection(db, "students"), (snap) => {
+          const list = []; snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+          if (list.length) {
+            list.sort((a, b) => String(a.division).localeCompare(String(b.division)) || (Number(a.rollNo) || 999) - (Number(b.rollNo) || 999));
+            setStudents(list);
+          }
+          setSyncStatus("Cloud Synced");
+        }, () => setSyncStatus("Offline Mode"));
 
-        const unsubAtt = onSnapshot(
-          collection(db, "attendance"),
-          (snap) => {
-            const nextMap = {};
-            snap.forEach((d) => {
-              nextMap[d.id] = d.data();
-            });
-            setAttendanceMap(nextMap);
-            setSyncStatus("Cloud Synced");
-          },
-          () => setSyncStatus("Offline Mode")
-        );
+        const u3 = onSnapshot(collection(db, "attendance"), (snap) => {
+          const next = {}; snap.forEach((d) => { next[d.id] = d.data(); });
+          setAttendanceMap(next); setSyncStatus("Cloud Synced");
+        }, () => setSyncStatus("Offline Mode"));
 
-        return () => {
-          unsubSettings();
-          unsubStudents();
-          unsubAtt();
-        };
+        const u4 = onSnapshot(collection(db, "exams"), (snap) => {
+          const next = {}; snap.forEach((d) => { next[d.id] = d.data(); });
+          setExamsMap(next); setSyncStatus("Cloud Synced");
+        }, () => setSyncStatus("Offline Mode"));
+
+        return () => { u1(); u2(); u3(); u4(); };
       }, [fbReady]);
+
+      const isSchoolDayToday = useMemo(() => {
+        if (istNow.weekday === "Sunday") return false;
+        if (istNow.weekday === "Saturday") return Boolean(settings.saturdayWorking);
+        return true;
+      }, [istNow.weekday, settings.saturdayWorking]);
+
+      const todayBellSchedule = useMemo(() => {
+        return istNow.weekday === "Friday"
+          ? (settings.bellSchedules?.friday || DEFAULT_FRIDAY_PERIODS)
+          : (settings.bellSchedules?.monThu || DEFAULT_MON_THU_PERIODS);
+      }, [istNow.weekday, settings.bellSchedules]);
+
+      const currentRunningPeriod = useMemo(() => {
+        if (!isSchoolDayToday) return null;
+        return todayBellSchedule.find((p) => istNow.totalMinutes >= toMinutes(p.start) && istNow.totalMinutes < toMinutes(p.end)) || null;
+      }, [istNow.totalMinutes, todayBellSchedule, isSchoolDayToday]);
+
+      const triggerPeriodNotification = (periodObj, divLabel) => {
+        const dayKey = DAYS.includes(istNow.weekday) ? istNow.weekday : "Monday";
+        const slot = settings.timetables?.[divLabel]?.[dayKey]?.find((s) => s.periodId === periodObj.id);
+        setActivePeriodBanner({
+          title: `${periodObj.name} Started (${format12h(periodObj.start)} – ${format12h(periodObj.end)})`,
+          body: `${divLabel ? `Class ${divLabel} • ` : ""}${slot?.subject || "Class Period"}${slot?.teacher ? ` • ${slot.teacher}` : ""}`
+        });
+        playSchoolBell();
+        if ("Notification" in window && Notification.permission === "granted") {
+          try { new Notification(`${settings.schoolName}: ${periodObj.name}`, { body: `${divLabel} - ${slot?.subject || ""}` }); } catch {}
+        }
+      };
+
+      useEffect(() => {
+        if (!session || !bellEnabled || !isSchoolDayToday) return;
+        const matched = todayBellSchedule.find((p) => istNow.totalMinutes === toMinutes(p.start));
+        if (matched) {
+          const key = `${istNow.isoDate}_${matched.id}`;
+          if (lastNotifiedPeriodRef.current !== key) {
+            lastNotifiedPeriodRef.current = key;
+            triggerPeriodNotification(matched, session.role === "teacher" ? session.division : ttViewDiv);
+          }
+        }
+      }, [istNow.totalMinutes, istNow.isoDate, session, bellEnabled, isSchoolDayToday, todayBellSchedule]);
+
+      // Long Absentee Detection (3+ consecutive recorded absent/leave days)
+      const longAbsentees = useMemo(() => {
+        const byStudent = {};
+        Object.values(attendanceMap).forEach((rec) => {
+          if (!rec.studentId || !rec.date) return;
+          if (!byStudent[rec.studentId]) byStudent[rec.studentId] = [];
+          byStudent[rec.studentId].push(rec);
+        });
+        const flagged = [];
+        students.forEach((st) => {
+          const recs = (byStudent[st.id] || []).sort((a, b) => b.date.localeCompare(a.date));
+          let streak = 0;
+          for (const r of recs) {
+            if (r.status === "A" || r.status === "L") streak += 1;
+            else break;
+          }
+          if (streak >= 3) flagged.push({ student: st, streak });
+        });
+        return flagged;
+      }, [attendanceMap, students]);
 
       const handleLogoSecretTap = () => {
         const now = Date.now();
@@ -632,279 +493,243 @@
         tapTimestampsRef.current = recent;
         if (recent.length >= 5) {
           tapTimestampsRef.current = [];
-          setLoginError("");
-          setAdminPassInput("");
-          setShowOtpReset(false);
-          setOtpMessage("");
-          setShowAdminModal(true);
-        }
-      };
-
-      const handleInstallClick = async () => {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          setDeferredPrompt(null);
-        } else if (isIos) {
-          setShowIosGuide(true);
-        } else {
-          notify("Use browser menu (⋮) -> Install App / Add to Home Screen.");
+          setLoginError(""); setAdminPassInput(""); setShowOtpReset(false); setOtpMessage(""); setShowAdminModal(true);
         }
       };
 
       const handleTeacherLogin = (e) => {
         e.preventDefault();
-        const expectedPin = settings.teacherPins?.[selectedDiv] || "";
-        if (!expectedPin) {
-          setLoginError("PIN not configured for this class. Contact Administrator.");
-          return;
-        }
-        if (pinInput.trim() === expectedPin) {
+        if (pinInput.trim() && pinInput.trim() === (settings.teacherPins?.[selectedDiv] || "")) {
           setSession({ role: "teacher", division: selectedDiv });
-          setActiveView("attendance");
-          setFilterDiv(selectedDiv);
-          setPinInput("");
-          setLoginError("");
-        } else {
-          setLoginError("Invalid Class PIN.");
-        }
+          setActiveView("attendance"); setFilterDiv(selectedDiv); setTtViewDiv(selectedDiv); setPinInput(""); setLoginError("");
+        } else setLoginError("Invalid Class PIN.");
       };
 
       const handleHeadLogin = (e) => {
         e.preventDefault();
-        const expectedPass = settings.headTeacherPassword || "";
-        if (!expectedPass) {
-          setLoginError("Head Teacher password not set. Contact Administrator.");
-          return;
-        }
-        if (headPassInput === expectedPass) {
-          setSession({ role: "head" });
-          setActiveView("monitor");
-          setHeadPassInput("");
-          setLoginError("");
-        } else {
-          setLoginError("Invalid Head Teacher password.");
-        }
+        if (headPassInput && headPassInput === (settings.headTeacherPassword || "")) {
+          setSession({ role: "head" }); setActiveView("monitor"); setHeadPassInput(""); setLoginError("");
+        } else setLoginError("Invalid Head Teacher password.");
       };
 
       const handleAdminLogin = (e) => {
         e.preventDefault();
-        const expectedAdminPass = settings.adminPassword || "";
-        if (!expectedAdminPass) {
-          setLoginError("Admin password not set yet. Use Mobile OTP reset below.");
-          return;
-        }
-        if (adminPassInput === expectedAdminPass) {
-          setShowAdminModal(false);
-          setSession({ role: "admin" });
-          setActiveView("students");
-          setAdminPassInput("");
-          setLoginError("");
-        } else {
-          setLoginError("Invalid Administrator password.");
-        }
+        if (adminPassInput && adminPassInput === (settings.adminPassword || "")) {
+          setShowAdminModal(false); setSession({ role: "admin" }); setActiveView("students"); setAdminPassInput(""); setLoginError("");
+        } else setLoginError("Invalid Administrator password.");
       };
 
       const handleSendOtp = () => {
-        const registeredMobile = (settings.adminRecoveryMobile || "").replace(/\D/g, "");
-        const enteredMobile = otpMobileInput.replace(/\D/g, "");
-        if (!registeredMobile || enteredMobile !== registeredMobile) {
-          setOtpMessage("Registered recovery mobile number does not match.");
-          return;
-        }
+        const reg = (settings.adminRecoveryMobile || "").replace(/\D/g, "");
+        if (!reg || otpMobileInput.replace(/\D/g, "") !== reg) { setOtpMessage("Registered mobile does not match."); return; }
         const code = String(Math.floor(100000 + Math.random() * 900000));
-        setGeneratedOtp(code);
-        setOtpMessage(`OTP sent to registered mobile: ${code}`);
+        setGeneratedOtp(code); setOtpMessage(`OTP: ${code}`);
       };
 
       const handleConfirmOtpReset = async (e) => {
         e.preventDefault();
-        if (!generatedOtp || otpCodeInput.trim() !== generatedOtp) {
-          setOtpMessage("Invalid OTP code.");
-          return;
-        }
-        if (newAdminPassInput.trim().length < 4) {
-          setOtpMessage("Enter a new password (min 4 characters).");
-          return;
-        }
-        const updated = { ...settings, adminPassword: newAdminPassInput.trim() };
-        setSettings(updated);
-        if (window.__FIREBASE_BRIDGE__) {
-          const { db, doc, setDoc } = window.__FIREBASE_BRIDGE__;
-          await setDoc(doc(db, "school_settings", "main"), updated, { merge: true }).catch(() => {});
-        }
-        setShowOtpReset(false);
-        setShowAdminModal(false);
-        setSession({ role: "admin" });
-        setActiveView("settings");
-        setOtpCodeInput("");
-        setNewAdminPassInput("");
-        setGeneratedOtp("");
-        notify("Administrator password updated.");
+        if (!generatedOtp || otpCodeInput.trim() !== generatedOtp) { setOtpMessage("Invalid OTP."); return; }
+        if (newAdminPassInput.trim().length < 4) { setOtpMessage("Min 4 characters."); return; }
+        await persistSettings({ ...settings, adminPassword: newAdminPassInput.trim() });
+        setShowOtpReset(false); setShowAdminModal(false); setSession({ role: "admin" }); setActiveView("settings");
+        notify("Admin password updated.");
       };
 
-      const handleLogout = () => {
-        setSession(null);
-        setPinInput("");
-        setHeadPassInput("");
-        setAdminPassInput("");
-        setSelectedStudentProfile(null);
-        setActivePeriodBanner(null);
-      };
-
-      const getAttendanceRecord = (dateStr, studentId, fallbackMdm = true) => {
-        const docId = `${dateStr}__${studentId}`;
-        return attendanceMap[docId] || {
-          id: docId,
-          date: dateStr,
-          studentId,
-          status: "P",
-          mdm: fallbackMdm
-        };
-      };
+      const getAttendanceRecord = (dateStr, studentId, fallbackMdm = true) =>
+        attendanceMap[`${dateStr}__${studentId}`] || { id: `${dateStr}__${studentId}`, date: dateStr, studentId, status: "P", mdm: fallbackMdm };
 
       const saveAttendanceRecord = async (dateStr, student, patch) => {
         const docId = `${dateStr}__${student.id}`;
-        const existing = attendanceMap[docId] || {
-          id: docId,
-          date: dateStr,
-          studentId: student.id,
-          division: student.division,
-          status: "P",
-          mdm: student.mdmDefault !== false
-        };
+        const existing = attendanceMap[docId] || { id: docId, date: dateStr, studentId: student.id, division: student.division, status: "P", mdm: student.mdmDefault !== false };
         const nextRec = { ...existing, ...patch, id: docId, date: dateStr, studentId: student.id, division: student.division };
         setAttendanceMap((prev) => ({ ...prev, [docId]: nextRec }));
-
         if (window.__FIREBASE_BRIDGE__) {
           const { db, doc, setDoc } = window.__FIREBASE_BRIDGE__;
-          setSyncStatus("Syncing...");
-          await setDoc(doc(db, "attendance", docId), nextRec, { merge: true })
-            .then(() => setSyncStatus("Cloud Synced"))
-            .catch(() => setSyncStatus("Offline Mode"));
+          await setDoc(doc(db, "attendance", docId), nextRec, { merge: true }).catch(() => {});
         }
       };
 
       const markAllPresent = async (divStudents, dateStr) => {
         if (!divStudents.length) return;
         const nextMap = { ...attendanceMap };
-        const batchWrites = [];
+        const writes = [];
         divStudents.forEach((st) => {
           const docId = `${dateStr}__${st.id}`;
-          const rec = {
-            id: docId,
-            date: dateStr,
-            studentId: st.id,
-            division: st.division,
-            status: "P",
-            mdm: st.mdmDefault !== false
-          };
-          nextMap[docId] = rec;
-          batchWrites.push(rec);
+          const rec = { id: docId, date: dateStr, studentId: st.id, division: st.division, status: "P", mdm: st.mdmDefault !== false };
+          nextMap[docId] = rec; writes.push(rec);
         });
         setAttendanceMap(nextMap);
-
         if (window.__FIREBASE_BRIDGE__) {
           const { db, doc, writeBatch } = window.__FIREBASE_BRIDGE__;
-          setSyncStatus("Syncing...");
           const batch = writeBatch(db);
-          batchWrites.forEach((r) => batch.set(doc(db, "attendance", r.id), r, { merge: true }));
-          await batch.commit().then(() => setSyncStatus("Cloud Synced")).catch(() => setSyncStatus("Offline Mode"));
+          writes.forEach((r) => batch.set(doc(db, "attendance", r.id), r, { merge: true }));
+          await batch.commit().catch(() => {});
         }
-        notify(`Marked all ${divStudents.length} students Present for ${dateStr}.`);
+        notify(`Marked all ${divStudents.length} Present.`);
       };
 
-      const handleSaveStudent = async (e) => {
-        e.preventDefault();
-        if (!studentForm.name.trim() || !studentForm.division) return;
-        const id = studentForm.id || `STU-${Date.now()}`;
-        const payload = {
-          ...studentForm,
-          id,
-          name: studentForm.name.trim(),
-          admissionNo: studentForm.admissionNo.trim(),
-          rollNo: studentForm.rollNo.trim()
-        };
-
-        setStudents((prev) => {
-          const idx = prev.findIndex((s) => s.id === id);
-          if (idx >= 0) {
-            const copy = [...prev];
-            copy[idx] = payload;
-            return copy;
-          }
-          return [...prev, payload];
-        });
-
+      // Save Exam Mark
+      const saveExamMark = async (student, examName, subject, value) => {
+        const docId = `${examName.replace(/\s+/g, "_")}__${student.id}`;
+        const existing = examsMap[docId] || { id: docId, examName, studentId: student.id, division: student.division, maxMark: maxMarkPerSubj, marks: {} };
+        const nextRec = { ...existing, maxMark: maxMarkPerSubj, marks: { ...(existing.marks || {}), [subject]: value } };
+        setExamsMap((prev) => ({ ...prev, [docId]: nextRec }));
         if (window.__FIREBASE_BRIDGE__) {
           const { db, doc, setDoc } = window.__FIREBASE_BRIDGE__;
-          setSyncStatus("Syncing...");
-          await setDoc(doc(db, "students", id), payload, { merge: true })
-            .then(() => setSyncStatus("Cloud Synced"))
-            .catch(() => setSyncStatus("Offline Mode"));
+          await setDoc(doc(db, "exams", docId), nextRec, { merge: true }).catch(() => {});
         }
+      };
 
+      // WhatsApp Absent Alert (Malayalam + English)
+      const sendWhatsAppAbsent = (st, status) => {
+        const cleanPhone = (st.phone || "").replace(/\D/g, "");
+        const target = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+        const statusMl = status === "L" ? "അവധിയിലാണ് (Leave)" : "ഹാജരായിട്ടില്ല (Absent)";
+        const text = encodeURIComponent(
+          `*${settings.schoolName}*\nപ്രിയ രക്ഷിതാവേ,\nനിങ്ങളുടെ കുട്ടി *${st.name}* (Class ${st.division}) ഇന്ന് (${selectedDate}) സ്കൂളിൽ ${statusMl} എന്ന് അറിയിക്കുന്നു.`
+        );
+        window.open(`https://wa.me/${target}?text=${text}`, "_blank");
+      };
+
+      // WhatsApp Exam Progress Report (Malayalam + English)
+      const sendWhatsAppExamReport = (st, examName) => {
+        const cleanPhone = (st.phone || "").replace(/\D/g, "");
+        const target = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+        const docId = `${examName.replace(/\s+/g, "_")}__${st.id}`;
+        const rec = examsMap[docId] || { marks: {}, maxMark: maxMarkPerSubj };
+        let total = 0; let count = 0;
+        const lines = EXAM_SUBJECTS.map((subj) => {
+          const val = rec.marks?.[subj];
+          if (val !== undefined && val !== "") {
+            const num = Number(val);
+            if (!isNaN(num)) { total += num; count += 1; }
+            return `• ${subj}: *${val}* / ${rec.maxMark || maxMarkPerSubj}`;
+          }
+          return null;
+        }).filter(Boolean);
+
+        const maxTotal = count * (rec.maxMark || maxMarkPerSubj);
+        const pct = maxTotal > 0 ? ((total / maxTotal) * 100).toFixed(1) : "0";
+        const msg = `*${settings.schoolName}*\n📊 *${examName} - പ്രോഗ്രസ് റിപ്പോർട്ട്*\nകുട്ടി: *${st.name}* (Class ${st.division})\n\n${lines.length ? lines.join("\n") : "മാർക്കുകൾ രേഖപ്പെടുത്തിയിട്ടില്ല."}\n\n*ആകെ മാർക്ക്:* ${total} / ${maxTotal} (${pct}%)`;
+        window.open(`https://wa.me/${target}?text=${encodeURIComponent(msg)}`, "_blank");
+      };
+
+      // Monthly Summary & CSV Export
+      const activeDivision = session?.role === "teacher" ? session.division : filterDiv;
+      const divisionStudents = useMemo(() => {
+        return students
+          .filter((s) => (activeDivision === "ALL" ? true : s.division === activeDivision))
+          .filter((s) => {
+            if (clubFilter !== "ALL" && !(s.clubs || "").toLowerCase().includes(clubFilter.toLowerCase())) return false;
+            if (!searchQuery.trim()) return true;
+            const q = searchQuery.toLowerCase();
+            return (s.name || "").toLowerCase().includes(q) || (s.admissionNo || "").toLowerCase().includes(q) || (s.division || "").toLowerCase().includes(q);
+          });
+      }, [students, activeDivision, searchQuery, clubFilter]);
+
+      const monthlyReport = useMemo(() => {
+        const monthDates = new Set();
+        Object.values(attendanceMap).forEach((r) => {
+          if (r.date && r.date.startsWith(selectedMonth)) monthDates.add(r.date);
+        });
+        const totalWorkingDays = monthDates.size;
+        const rows = divisionStudents.map((st) => {
+          let p = 0, a = 0, l = 0, mdm = 0;
+          monthDates.forEach((d) => {
+            const rec = attendanceMap[`${d}__${st.id}`];
+            if (rec) {
+              if (rec.status === "A") a += 1;
+              else if (rec.status === "L") l += 1;
+              else { p += 1; if (rec.mdm) mdm += 1; }
+            }
+          });
+          const pct = totalWorkingDays > 0 ? ((p / totalWorkingDays) * 100).toFixed(1) : "0.0";
+          return { student: st, p, a, l, mdm, pct };
+        });
+        return { totalWorkingDays, rows };
+      }, [attendanceMap, divisionStudents, selectedMonth]);
+
+      const exportMonthlyCSV = () => {
+        const header = ["RollNo", "Name", "Division", "WorkingDays", "Present", "Absent", "Leave", "Attendance%", "MDM_Count"];
+        const lines = [header.join(",")];
+        monthlyReport.rows.forEach((r, idx) => {
+          lines.push([r.student.rollNo || idx + 1, `"${r.student.name}"`, r.student.division, monthlyReport.totalWorkingDays, r.p, r.a, r.l, `${r.pct}%`, r.mdm].join(","));
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `PSAUP_Monthly_${selectedMonth}_${activeDivision}.csv`; a.click();
+        notify("Monthly Excel/CSV downloaded.");
+      };
+
+      // Year-End Class Promotion (Admin)
+      const handleYearEndPromotion = async () => {
+        if (!window.confirm("Promote all Class 5 students to Class 6, and Class 6 to Class 7? (Class 7 students will be marked 'Graduated')")) return;
+        const promoted = students.map((st) => {
+          if (st.division.startsWith("5")) return { ...st, division: "6" + (["A","B","C","D"].includes(st.division[1]) ? st.division[1] : "D") };
+          if (st.division.startsWith("6")) return { ...st, division: "7" + st.division[1] };
+          if (st.division.startsWith("7")) return { ...st, division: "Graduated" };
+          return st;
+        });
+        setStudents(promoted);
+        if (window.__FIREBASE_BRIDGE__) {
+          const { db, doc, writeBatch } = window.__FIREBASE_BRIDGE__;
+          const batch = writeBatch(db);
+          promoted.forEach((st) => batch.set(doc(db, "students", st.id), st, { merge: true }));
+          await batch.commit().catch(() => {});
+        }
+        notify("Year-End Class Promotion completed.");
+      };
+
+      // Full JSON Data Backup (Admin)
+      const handleDownloadBackup = () => {
+        const backup = { exportedAt: new Date().toISOString(), settings, students, attendance: attendanceMap, exams: examsMap };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `PSAUP_Backup_${istNow.isoDate}.json`; a.click();
+        notify("Full school backup downloaded.");
+      };
+
+      // Student CRUD
+      const handleSaveStudent = async (e) => {
+        e.preventDefault();
+        if (!studentForm.name.trim()) return;
+        const id = studentForm.id || `STU-${Date.now()}`;
+        const payload = { ...studentForm, id, name: studentForm.name.trim() };
+        setStudents((prev) => {
+          const idx = prev.findIndex((s) => s.id === id);
+          if (idx >= 0) { const c = [...prev]; c[idx] = payload; return c; }
+          return [...prev, payload];
+        });
+        if (window.__FIREBASE_BRIDGE__) {
+          const { db, doc, setDoc } = window.__FIREBASE_BRIDGE__;
+          await setDoc(doc(db, "students", id), payload, { merge: true }).catch(() => {});
+        }
         setStudentForm(emptyStudentForm);
-        notify("Student profile saved.");
+        notify("Student saved.");
       };
 
       const handleDeleteStudent = async (st) => {
-        if (!window.confirm(`Delete profile of ${st.name}?`)) return;
+        if (!window.confirm(`Delete ${st.name}?`)) return;
         setStudents((prev) => prev.filter((item) => item.id !== st.id));
         if (window.__FIREBASE_BRIDGE__) {
           const { db, doc, deleteDoc } = window.__FIREBASE_BRIDGE__;
           await deleteDoc(doc(db, "students", st.id)).catch(() => {});
         }
-        notify("Student removed.");
-      };
-
-      const handlePhotoUpload = (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => setStudentForm((prev) => ({ ...prev, photoUrl: reader.result }));
-        reader.readAsDataURL(file);
-      };
-
-      const handleLogoFileUpload = (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => setSettingsDraft((prev) => ({ ...prev, customLogoUrl: reader.result }));
-        reader.readAsDataURL(file);
+        notify("Student deleted.");
       };
 
       const handleBulkCsvImport = async () => {
-        const lines = csvText
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-        if (!lines.length) return;
+        const lines = csvText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
         const imported = [];
         lines.forEach((line, idx) => {
           const cols = line.split(",").map((c) => c.trim());
           if (!cols[0] || cols[0].toLowerCase() === "name") return;
           const div = DIVISIONS.includes((cols[1] || "").toUpperCase()) ? cols[1].toUpperCase() : "5A";
-          imported.push({
-            id: `STU-CSV-${Date.now()}-${idx}`,
-            name: cols[0],
-            division: div,
-            rollNo: cols[2] || String(idx + 1),
-            admissionNo: cols[3] || "",
-            parentName: cols[4] || "",
-            phone: cols[5] || "",
-            bloodGroup: cols[6] || "",
-            mdmDefault: true,
-            scholarship: "None",
-            photoUrl: ""
-          });
+          imported.push({ id: `STU-CSV-${Date.now()}-${idx}`, name: cols[0], division: div, rollNo: cols[2] || String(idx + 1), admissionNo: cols[3] || "", parentName: cols[4] || "", phone: cols[5] || "", bloodGroup: cols[6] || "", mdmDefault: true, scholarship: "None", photoUrl: "" });
         });
-
-        if (!imported.length) {
-          notify("No valid rows found in CSV.");
-          return;
-        }
-
+        if (!imported.length) return;
         setStudents((prev) => [...prev, ...imported]);
         if (window.__FIREBASE_BRIDGE__) {
           const { db, doc, writeBatch } = window.__FIREBASE_BRIDGE__;
@@ -912,412 +737,122 @@
           imported.forEach((st) => batch.set(doc(db, "students", st.id), st, { merge: true }));
           await batch.commit().catch(() => {});
         }
-        setCsvText("");
-        notify(`Imported ${imported.length} students.`);
+        setCsvText(""); notify(`Imported ${imported.length} students.`);
       };
-
-      const handleSaveSettings = async (e) => {
-        e.preventDefault();
-        setSettings(settingsDraft);
-        if (window.__FIREBASE_BRIDGE__) {
-          const { db, doc, setDoc } = window.__FIREBASE_BRIDGE__;
-          setSyncStatus("Syncing...");
-          await setDoc(doc(db, "school_settings", "main"), settingsDraft, { merge: true })
-            .then(() => setSyncStatus("Cloud Synced"))
-            .catch(() => setSyncStatus("Offline Mode"));
-        }
-        notify("School, timetable & access settings saved.");
-      };
-
-      const handleTeacherSelfPinChange = async (e) => {
-        e.preventDefault();
-        if (!session || session.role !== "teacher" || newTeacherPinInput.trim().length < 4) {
-          notify("PIN must be at least 4 characters.");
-          return;
-        }
-        const div = session.division;
-        const updated = {
-          ...settings,
-          teacherPins: { ...settings.teacherPins, [div]: newTeacherPinInput.trim() }
-        };
-        setSettings(updated);
-        if (window.__FIREBASE_BRIDGE__) {
-          const { db, doc, setDoc } = window.__FIREBASE_BRIDGE__;
-          await setDoc(doc(db, "school_settings", "main"), updated, { merge: true }).catch(() => {});
-        }
-        setNewTeacherPinInput("");
-        notify(`PIN updated for Class ${div}.`);
-      };
-
-      const activeDivision = session?.role === "teacher" ? session.division : filterDiv;
-      const activeClassTeacherName =
-        activeDivision !== "ALL"
-          ? settings.classTeachers?.[activeDivision] || `Class Teacher ${activeDivision}`
-          : "All Class Teachers";
-
-      const divisionStudents = useMemo(() => {
-        return students
-          .filter((s) => (activeDivision === "ALL" ? true : s.division === activeDivision))
-          .filter((s) => {
-            if (!searchQuery.trim()) return true;
-            const q = searchQuery.toLowerCase();
-            return (
-              (s.name || "").toLowerCase().includes(q) ||
-              (s.admissionNo || "").toLowerCase().includes(q) ||
-              (s.sampoornaId || "").toLowerCase().includes(q) ||
-              (s.division || "").toLowerCase().includes(q)
-            );
-          });
-      }, [students, activeDivision, searchQuery]);
-
-      const classStatsToday = useMemo(() => {
-        let present = 0;
-        let absent = 0;
-        let leave = 0;
-        let mdm = 0;
-        divisionStudents.forEach((st) => {
-          const rec = getAttendanceRecord(selectedDate, st.id, st.mdmDefault !== false);
-          if (rec.status === "A") absent += 1;
-          else if (rec.status === "L") leave += 1;
-          else {
-            present += 1;
-            if (rec.mdm) mdm += 1;
-          }
-        });
-        return { total: divisionStudents.length, present, absent, leave, mdm };
-      }, [divisionStudents, attendanceMap, selectedDate]);
 
       const monitorSummary = useMemo(() => {
         const perDiv = DIVISIONS.map((div) => {
           const list = students.filter((s) => s.division === div);
-          let present = 0;
-          let absent = 0;
-          let leave = 0;
-          let mdm = 0;
+          let present = 0, absent = 0, leave = 0, mdm = 0;
           list.forEach((st) => {
             const rec = getAttendanceRecord(selectedDate, st.id, st.mdmDefault !== false);
             if (rec.status === "A") absent += 1;
             else if (rec.status === "L") leave += 1;
-            else {
-              present += 1;
-              if (rec.mdm) mdm += 1;
-            }
+            else { present += 1; if (rec.mdm) mdm += 1; }
           });
-          return {
-            div,
-            teacher: settings.classTeachers?.[div] || `Class Teacher ${div}`,
-            total: list.length,
-            present,
-            absent,
-            leave,
-            mdm
-          };
+          return { div, teacher: settings.classTeachers?.[div] || `Teacher ${div}`, total: list.length, present, absent, leave, mdm };
         });
-
-        const totals = perDiv.reduce(
-          (acc, row) => ({
-            total: acc.total + row.total,
-            present: acc.present + row.present,
-            absent: acc.absent + row.absent,
-            leave: acc.leave + row.leave,
-            mdm: acc.mdm + row.mdm
-          }),
-          { total: 0, present: 0, absent: 0, leave: 0, mdm: 0 }
-        );
-
+        const totals = perDiv.reduce((acc, r) => ({ total: acc.total + r.total, present: acc.present + r.present, absent: acc.absent + r.absent, leave: acc.leave + r.leave, mdm: acc.mdm + r.mdm }), { total: 0, present: 0, absent: 0, leave: 0, mdm: 0 });
         const absentees = [];
         students.forEach((st) => {
           const rec = getAttendanceRecord(selectedDate, st.id, st.mdmDefault !== false);
-          if (rec.status === "A" || rec.status === "L") {
-            absentees.push({ student: st, status: rec.status });
-          }
+          if (rec.status === "A" || rec.status === "L") absentees.push({ student: st, status: rec.status });
         });
-
         return { perDiv, totals, absentees };
       }, [students, attendanceMap, selectedDate, settings.classTeachers]);
-
-      const sendWhatsAppAlert = (st, status) => {
-        const cleanPhone = (st.phone || "").replace(/\D/g, "");
-        const target = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-        const label = status === "L" ? "on Leave" : "Absent";
-        const text = encodeURIComponent(
-          `${settings.schoolName}: Dear Parent, ${st.name} (${st.division}) is marked ${label} on ${selectedDate}.`
-        );
-        window.open(`https://wa.me/${target}?text=${text}`, "_blank");
-      };
 
       // ==================== LOGIN SCREEN ====================
       if (!session) {
         return (
           <div className="min-h-screen bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 flex flex-col justify-between p-4">
+            <div className="max-w-md w-full mx-auto mb-3 bg-white/10 backdrop-blur border border-white/15 rounded-xl px-4 py-2 flex items-center justify-between text-xs text-white">
+              <span>📅 {istNow.dateStr}</span>
+              <span className="font-mono font-bold text-gold-400">🕒 {istNow.timeStr} IST</span>
+            </div>
+
             <div className="max-w-md w-full mx-auto my-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-gold-400/40">
-              <div className="bg-navy-900 text-white p-6 text-center relative">
+              <div className="bg-navy-900 text-white p-6 text-center">
                 <div className="flex justify-center mb-3">
-                  <button
-                    type="button"
-                    onClick={handleLogoSecretTap}
-                    className="rounded-full focus:outline-none active:scale-95 transition-transform"
-                    title={settings.schoolName}
-                  >
-                    <SchoolCrest
-                      schoolName={settings.schoolName}
-                      sinceYear={settings.establishedYear}
-                      customLogoUrl={settings.customLogoUrl}
-                      size={74}
-                    />
+                  <button type="button" onClick={handleLogoSecretTap} className="rounded-full active:scale-95 transition-transform">
+                    <SchoolCrest schoolName={settings.schoolName} sinceYear={settings.establishedYear} customLogoUrl={settings.customLogoUrl} size={74} />
                   </button>
                 </div>
                 <h1 className="text-lg font-bold tracking-wide text-gold-400">{settings.schoolName}</h1>
-                <p className="text-xs text-slate-300 mt-1">
-                  Est. {settings.establishedYear} • Academic Year {settings.academicYear}
-                </p>
-                <span className="inline-block mt-2 text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200">
-                  {syncStatus}
-                </span>
+                <p className="text-xs text-slate-300 mt-1">Est. {settings.establishedYear} • {settings.academicYear}</p>
+                <span className="inline-block mt-2 text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200">{syncStatus}</span>
               </div>
 
               <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
-                <button
-                  type="button"
-                  onClick={() => { setLoginTab("teacher"); setLoginError(""); }}
-                  className={`py-3 text-sm font-semibold transition-colors ${
-                    loginTab === "teacher"
-                      ? "bg-white text-navy-800 border-b-2 border-navy-800"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  Class Teacher
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setLoginTab("head"); setLoginError(""); }}
-                  className={`py-3 text-sm font-semibold transition-colors ${
-                    loginTab === "head"
-                      ? "bg-white text-navy-800 border-b-2 border-navy-800"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  Head Teacher
-                </button>
+                <button type="button" onClick={() => { setLoginTab("teacher"); setLoginError(""); }} className={`py-3 text-sm font-semibold ${loginTab === "teacher" ? "bg-white text-navy-800 border-b-2 border-navy-800" : "text-slate-500"}`}>Class Teacher</button>
+                <button type="button" onClick={() => { setLoginTab("head"); setLoginError(""); }} className={`py-3 text-sm font-semibold ${loginTab === "head" ? "bg-white text-navy-800 border-b-2 border-navy-800" : "text-slate-500"}`}>Head Teacher</button>
               </div>
 
               <div className="p-6">
-                {loginError && (
-                  <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-                    {loginError}
-                  </div>
-                )}
-
+                {loginError && <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs">{loginError}</div>}
                 {loginTab === "teacher" ? (
                   <form onSubmit={handleTeacherLogin} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">Select Class Division</label>
-                      <select
-                        value={selectedDiv}
-                        onChange={(e) => setSelectedDiv(e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-navy-800 outline-none"
-                      >
-                        {DIVISIONS.map((d) => (
-                          <option key={d} value={d}>Class {d}</option>
-                        ))}
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">Class Division</label>
+                      <select value={selectedDiv} onChange={(e) => setSelectedDiv(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
+                        {DIVISIONS.map((d) => <option key={d} value={d}>Class {d}</option>)}
                       </select>
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">Class PIN</label>
-                      <input
-                        type="password"
-                        inputMode="numeric"
-                        value={pinInput}
-                        onChange={(e) => setPinInput(e.target.value)}
-                        placeholder="Enter PIN"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-navy-800 outline-none"
-                        required
-                      />
+                      <input type="password" inputMode="numeric" value={pinInput} onChange={(e) => setPinInput(e.target.value)} placeholder="Enter PIN" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm" required />
                     </div>
-                    <button
-                      type="submit"
-                      className="w-full py-2.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white font-semibold text-sm shadow transition"
-                    >
-                      Sign In as Class Teacher
-                    </button>
+                    <button type="submit" className="w-full py-2.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white font-semibold text-sm">Sign In</button>
                   </form>
                 ) : (
                   <form onSubmit={handleHeadLogin} className="space-y-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-700 mb-1">Head Teacher Passcode</label>
-                      <input
-                        type="password"
-                        value={headPassInput}
-                        onChange={(e) => setHeadPassInput(e.target.value)}
-                        placeholder="Enter Passcode"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-navy-800 outline-none"
-                        required
-                      />
+                      <input type="password" value={headPassInput} onChange={(e) => setHeadPassInput(e.target.value)} placeholder="Enter Passcode" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm" required />
                     </div>
-                    <button
-                      type="submit"
-                      className="w-full py-2.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white font-semibold text-sm shadow transition"
-                    >
-                      Open School Monitor
-                    </button>
+                    <button type="submit" className="w-full py-2.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-white font-semibold text-sm">Open School Monitor</button>
                   </form>
                 )}
 
                 {!isStandalone && !installDismissed && (
                   <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={handleInstallClick}
-                      className="flex-1 py-2 px-3 rounded-lg bg-gold-400/20 hover:bg-gold-400/30 text-navy-900 font-semibold text-xs border border-gold-500/40 transition"
-                    >
-                      Install App on Device
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setInstallDismissed(true)}
-                      className="text-xs text-slate-400 hover:text-slate-600 px-2 py-1"
-                    >
-                      Dismiss
-                    </button>
+                    <button type="button" onClick={async () => { if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; setDeferredPrompt(null); } else notify("Use Browser Menu -> Add to Home Screen"); }} className="flex-1 py-2 px-3 rounded-lg bg-gold-400/20 text-navy-900 font-semibold text-xs border border-gold-500/40">Install App</button>
+                    <button type="button" onClick={() => setInstallDismissed(true)} className="text-xs text-slate-400 px-2">Dismiss</button>
                   </div>
                 )}
               </div>
             </div>
 
-            <p className="text-center text-[11px] text-slate-300/80 mt-4">
-              {settings.schoolName} • Student & Attendance Portal
-            </p>
+            <p className="text-center text-[11px] text-slate-300/80 mt-4">{settings.schoolName} • Mon–Thu 10:15–4:15 | Fri 9:30–4:15</p>
 
-            {/* Secret Administrator Login Modal */}
             {showAdminModal && (
               <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-                <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+                <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
                   <div className="flex items-center justify-between mb-4">
                     <h2 className="text-base font-bold text-navy-900">Administrator Access</h2>
-                    <button
-                      type="button"
-                      onClick={() => setShowAdminModal(false)}
-                      className="text-slate-400 hover:text-slate-700 text-lg font-bold"
-                    >
-                      ×
-                    </button>
+                    <button type="button" onClick={() => setShowAdminModal(false)} className="text-slate-400 text-lg font-bold">×</button>
                   </div>
-
                   {!showOtpReset ? (
                     <form onSubmit={handleAdminLogin} className="space-y-4">
-                      {loginError && (
-                        <div className="p-2.5 rounded bg-red-50 text-red-700 text-xs">{loginError}</div>
-                      )}
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Admin Password</label>
-                        <input
-                          type="password"
-                          value={adminPassInput}
-                          onChange={(e) => setAdminPassInput(e.target.value)}
-                          placeholder="Enter Admin Password"
-                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-navy-800 outline-none"
-                          required
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        className="w-full py-2.5 rounded-lg bg-navy-900 text-white text-sm font-semibold hover:bg-navy-800"
-                      >
-                        Login as Administrator
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { setShowOtpReset(true); setOtpMessage(""); }}
-                        className="w-full text-xs text-navy-700 hover:underline font-medium pt-1"
-                      >
-                        Forgot Password? Reset via Mobile OTP
-                      </button>
+                      {loginError && <div className="p-2.5 rounded bg-red-50 text-red-700 text-xs">{loginError}</div>}
+                      <input type="password" value={adminPassInput} onChange={(e) => setAdminPassInput(e.target.value)} placeholder="Admin Password" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" required />
+                      <button type="submit" className="w-full py-2.5 rounded-lg bg-navy-900 text-white text-sm font-semibold">Login</button>
+                      <button type="button" onClick={() => { setShowOtpReset(true); setOtpMessage(""); }} className="w-full text-xs text-navy-700 hover:underline">Reset via Mobile OTP</button>
                     </form>
                   ) : (
                     <form onSubmit={handleConfirmOtpReset} className="space-y-3">
-                      {otpMessage && (
-                        <div className="p-2.5 rounded bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-                          {otpMessage}
-                        </div>
-                      )}
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Registered Recovery Mobile</label>
-                        <div className="flex gap-2">
-                          <input
-                            type="tel"
-                            value={otpMobileInput}
-                            onChange={(e) => setOtpMobileInput(e.target.value)}
-                            placeholder="10-digit mobile"
-                            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={handleSendOtp}
-                            className="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold"
-                          >
-                            Send OTP
-                          </button>
-                        </div>
+                      {otpMessage && <div className="p-2 rounded bg-amber-50 text-amber-900 text-xs">{otpMessage}</div>}
+                      <div className="flex gap-2">
+                        <input type="tel" value={otpMobileInput} onChange={(e) => setOtpMobileInput(e.target.value)} placeholder="Recovery Mobile" className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                        <button type="button" onClick={handleSendOtp} className="px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold">OTP</button>
                       </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">OTP Code</label>
-                        <input
-                          type="text"
-                          value={otpCodeInput}
-                          onChange={(e) => setOtpCodeInput(e.target.value)}
-                          placeholder="6-digit OTP"
-                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none"
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">New Admin Password</label>
-                        <input
-                          type="password"
-                          value={newAdminPassInput}
-                          onChange={(e) => setNewAdminPassInput(e.target.value)}
-                          placeholder="New password"
-                          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none"
-                          required
-                        />
-                      </div>
-                      <div className="flex gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setShowOtpReset(false)}
-                          className="flex-1 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700"
-                        >
-                          Back
-                        </button>
-                        <button
-                          type="submit"
-                          className="flex-1 py-2 rounded-lg bg-navy-900 text-white text-xs font-semibold"
-                        >
-                          Reset Password
-                        </button>
+                      <input type="text" value={otpCodeInput} onChange={(e) => setOtpCodeInput(e.target.value)} placeholder="6-digit OTP" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" required />
+                      <input type="password" value={newAdminPassInput} onChange={(e) => setNewAdminPassInput(e.target.value)} placeholder="New Admin Password" className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" required />
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setShowOtpReset(false)} className="flex-1 py-2 rounded-lg border text-xs">Back</button>
+                        <button type="submit" className="flex-1 py-2 rounded-lg bg-navy-900 text-white text-xs font-semibold">Reset</button>
                       </div>
                     </form>
                   )}
-                </div>
-              </div>
-            )}
-
-            {showIosGuide && (
-              <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-                <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-                  <h3 className="text-base font-bold text-navy-900 mb-2">Install on iPhone (Safari)</h3>
-                  <ol className="list-decimal list-inside text-xs text-slate-700 space-y-2 mb-4">
-                    <li>Open this link in <strong>Safari</strong>.</li>
-                    <li>Tap the <strong>Share</strong> icon at the bottom of the screen.</li>
-                    <li>Select <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
-                  </ol>
-                  <button
-                    type="button"
-                    onClick={() => setShowIosGuide(false)}
-                    className="w-full py-2 rounded-lg bg-navy-800 text-white text-xs font-semibold"
-                  >
-                    Got It
-                  </button>
                 </div>
               </div>
             )}
@@ -1330,90 +865,64 @@
         session.role === "teacher"
           ? [
               { id: "attendance", label: "Attendance & MDM" },
-              { id: "students", label: "Class Directory" },
+              { id: "exams", label: "Exams & Marks" },
+              { id: "students", label: "Students & Clubs" },
               { id: "timetable", label: "Timetable & Bell" },
-              { id: "report", label: "A4 Print Sheet" },
+              { id: "hub", label: "Notices & Calendar" },
+              { id: "report", label: "Monthly & A4 Print" },
               { id: "settings", label: "My PIN" }
             ]
           : session.role === "head"
           ? [
               { id: "monitor", label: "School Monitor" },
-              { id: "students", label: "Student Profiles" },
+              { id: "exams", label: "Exams & Marks" },
+              { id: "students", label: "Students & Clubs" },
               { id: "timetable", label: "Timetable & Bell" },
-              { id: "report", label: "A4 Print Sheet" }
+              { id: "hub", label: "Notices, Sub & Calendar" },
+              { id: "report", label: "Monthly & A4 Print" }
             ]
           : [
-              { id: "students", label: "Students & Profiles" },
+              { id: "students", label: "Students & Clubs" },
               { id: "attendance", label: "Attendance & MDM" },
+              { id: "exams", label: "Exams & Marks" },
               { id: "monitor", label: "School Monitor" },
               { id: "timetable", label: "Timetable & Bell" },
-              { id: "report", label: "Reports & A4 Print" },
-              { id: "settings", label: "Settings & PINs" }
+              { id: "hub", label: "Notices, Sub & Calendar" },
+              { id: "report", label: "Monthly & A4 Print" },
+              { id: "settings", label: "Settings & Backup" }
             ];
+
+      const viewTimetableBell = ttViewDay === "Friday" ? (settings.bellSchedules?.friday || DEFAULT_FRIDAY_PERIODS) : (settings.bellSchedules?.monThu || DEFAULT_MON_THU_PERIODS);
+      const viewTimetableSlots = settings.timetables?.[session.role === "teacher" ? session.division : ttViewDiv]?.[ttViewDay] || [];
 
       return (
         <div className="min-h-screen flex flex-col bg-slate-100">
-          {/* Top Navigation Header */}
           <header className="bg-navy-900 text-white shadow-md no-print sticky top-0 z-30">
-            <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <SchoolCrest
-                  schoolName={settings.schoolName}
-                  sinceYear={settings.establishedYear}
-                  customLogoUrl={settings.customLogoUrl}
-                  size={44}
-                />
-                <div>
-                  <div className="font-bold text-sm sm:text-base text-gold-400 leading-tight">
-                    {settings.schoolName}
-                  </div>
-                  <div className="text-[11px] text-slate-300 flex flex-wrap items-center gap-2">
-                    <span>
-                      {session.role === "admin"
-                        ? "Administrator"
-                        : session.role === "head"
-                        ? "Head Teacher"
-                        : `Class ${session.division} • ${settings.classTeachers?.[session.division] || `Class Teacher ${session.division}`}`}
-                    </span>
-                    <span className="px-1.5 py-0.2 rounded bg-white/10 text-[10px]">{syncStatus}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {!isStandalone && !installDismissed && (
-                  <button
-                    type="button"
-                    onClick={handleInstallClick}
-                    className="px-3 py-1.5 rounded-lg bg-gold-400/20 hover:bg-gold-400/30 text-gold-400 text-xs font-semibold border border-gold-400/40"
-                  >
-                    Install App
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white"
-                >
-                  Logout
-                </button>
+            <div className="bg-black/25 border-b border-white/10">
+              <div className="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span className="text-slate-200 font-medium">📅 {istNow.dateStr}</span>
+                <span className="font-mono font-bold text-gold-400 bg-white/10 px-2 py-0.5 rounded">🕒 {istNow.timeStr} IST</span>
               </div>
             </div>
 
-            {/* Sub-navigation Tabs */}
+            <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <SchoolCrest schoolName={settings.schoolName} sinceYear={settings.establishedYear} customLogoUrl={settings.customLogoUrl} size={44} />
+                <div>
+                  <div className="font-bold text-sm sm:text-base text-gold-400 leading-tight">{settings.schoolName}</div>
+                  <div className="text-[11px] text-slate-300 flex items-center gap-2">
+                    <span>{session.role === "admin" ? "Administrator" : session.role === "head" ? "Head Teacher" : `Class ${session.division} • ${settings.classTeachers?.[session.division] || ""}`}</span>
+                    <span className="px-1.5 rounded bg-white/10 text-[10px]">{syncStatus}</span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" onClick={() => setSession(null)} className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">Logout</button>
+            </div>
+
             <div className="bg-navy-800 border-t border-white/10">
               <div className="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto">
                 {availableTabs.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setActiveView(t.id)}
-                    className={`px-4 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition ${
-                      activeView === t.id
-                        ? "border-gold-400 text-gold-400 bg-navy-900/40"
-                        : "border-transparent text-slate-300 hover:text-white"
-                    }`}
-                  >
+                  <button key={t.id} type="button" onClick={() => setActiveView(t.id)} className={`px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 transition ${activeView === t.id ? "border-gold-400 text-gold-400 bg-navy-900/40" : "border-transparent text-slate-300 hover:text-white"}`}>
                     {t.label}
                   </button>
                 ))}
@@ -1421,7 +930,6 @@
             </div>
           </header>
 
-          {/* Active Period Notification Banner */}
           {activePeriodBanner && (
             <div className="max-w-7xl w-full mx-auto px-4 pt-3 no-print">
               <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-950 px-4 py-3 rounded-lg shadow flex items-center justify-between gap-3">
@@ -1429,133 +937,99 @@
                   <div className="text-xs font-bold">🔔 {activePeriodBanner.title}</div>
                   <div className="text-xs text-amber-800">{activePeriodBanner.body}</div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActivePeriodBanner(null)}
-                  className="text-xs font-bold px-2.5 py-1 rounded bg-amber-200 hover:bg-amber-300"
-                >
-                  Dismiss
-                </button>
+                <button type="button" onClick={() => setActivePeriodBanner(null)} className="text-xs font-bold px-2.5 py-1 rounded bg-amber-200">Dismiss</button>
               </div>
             </div>
           )}
 
           {toastMsg && (
             <div className="max-w-7xl w-full mx-auto px-4 pt-3 no-print">
-              <div className="bg-navy-900 text-gold-400 text-xs font-medium px-4 py-2.5 rounded-lg shadow">
-                {toastMsg}
-              </div>
+              <div className="bg-navy-900 text-gold-400 text-xs font-medium px-4 py-2.5 rounded-lg shadow">{toastMsg}</div>
             </div>
           )}
 
           <main className="flex-1 max-w-7xl w-full mx-auto p-4 space-y-5">
-            {/* CLASS DASHBOARD HEADER CARD (Shows Class Teacher Name Prominently) */}
-            {(session.role === "teacher" || activeDivision !== "ALL") && activeView !== "monitor" && activeView !== "settings" && (
-              <div className="bg-gradient-to-r from-navy-900 to-navy-700 text-white rounded-xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <div className="text-[11px] uppercase tracking-wider text-gold-400 font-bold">
-                    Class {activeDivision} Dashboard
-                  </div>
-                  <div className="text-base sm:text-lg font-extrabold mt-0.5">
-                    Class Teacher: {activeClassTeacherName}
-                  </div>
-                  <div className="text-xs text-slate-200 mt-1">
-                    {currentRunningPeriod
-                      ? `Now Running: ${currentRunningPeriod.name} (${currentRunningPeriod.start}–${currentRunningPeriod.end}) • ${currentRunningPeriod.subject}`
-                      : `Current Time: ${nowClock.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2 text-center">
-                  <div className="bg-white/10 rounded-lg px-3 py-1.5 min-w-[68px]">
-                    <div className="text-[10px] text-slate-300">Strength</div>
-                    <div className="text-sm font-bold">{classStatsToday.total}</div>
-                  </div>
-                  <div className="bg-emerald-500/20 border border-emerald-400/30 rounded-lg px-3 py-1.5 min-w-[68px]">
-                    <div className="text-[10px] text-emerald-200">Present</div>
-                    <div className="text-sm font-bold text-emerald-300">{classStatsToday.present}</div>
-                  </div>
-                  <div className="bg-rose-500/20 border border-rose-400/30 rounded-lg px-3 py-1.5 min-w-[68px]">
-                    <div className="text-[10px] text-rose-200">Absent/L</div>
-                    <div className="text-sm font-bold text-rose-300">{classStatsToday.absent + classStatsToday.leave}</div>
-                  </div>
-                  <div className="bg-gold-400/20 border border-gold-400/30 rounded-lg px-3 py-1.5 min-w-[68px]">
-                    <div className="text-[10px] text-gold-400">MDM</div>
-                    <div className="text-sm font-bold text-gold-400">{classStatsToday.mdm}</div>
-                  </div>
+            {/* LONG ABSENTEE ALERT BANNER (3+ Consecutive Days) */}
+            {longAbsentees.filter((x) => session.role !== "teacher" || x.student.division === session.division).length > 0 && (
+              <div className="bg-rose-50 border border-rose-200 rounded-xl p-3.5 no-print">
+                <div className="text-xs font-bold text-rose-900 mb-1.5">⚠️ Long Absentee Alert (3+ Consecutive Days)</div>
+                <div className="flex flex-wrap gap-2">
+                  {longAbsentees.filter((x) => session.role !== "teacher" || x.student.division === session.division).map(({ student: st, streak }) => (
+                    <span key={st.id} className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs text-rose-900">
+                      <strong>{st.name}</strong> ({st.division}) — {streak} days
+                      {st.phone && <button type="button" onClick={() => sendWhatsAppAbsent(st, "A")} className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-semibold">WhatsApp</button>}
+                    </span>
+                  ))}
                 </div>
               </div>
             )}
 
-            {/* ==================== TIMETABLE & PERIOD BELL ==================== */}
-            {activeView === "timetable" && (
+            {/* ==================== EXAMS & MARKS + WHATSAPP PROGRESS REPORT ==================== */}
+            {activeView === "exams" && (
               <div className="space-y-4">
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-base font-bold text-navy-900">Timetable & Real-Time Period Bell</h2>
-                    <p className="text-xs text-slate-500">
-                      Automatic bell sound & notification when each period starts.
-                    </p>
+                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-500">Exam Name</label>
+                      <select value={selectedExam} onChange={(e) => setSelectedExam(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-navy-900">
+                        {EXAM_TYPES.map((ex) => <option key={ex} value={ex}>{ex}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-500">Max Mark / Subject</label>
+                      <input type="number" value={maxMarkPerSubj} onChange={(e) => setMaxMarkPerSubj(Number(e.target.value) || 50)} className="w-24 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold" />
+                    </div>
+                    {session.role !== "teacher" && (
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-500">Division</label>
+                        <select value={filterDiv} onChange={(e) => setFilterDiv(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium">
+                          <option value="ALL">All Divisions</option>
+                          {DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}
+                        </select>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setBellEnabled((v) => !v)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                        bellEnabled
-                          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                          : "bg-slate-100 text-slate-600 border-slate-200"
-                      }`}
-                    >
-                      Bell Alerts: {bellEnabled ? "ON" : "OFF"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={requestNotificationPermission}
-                      className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold"
-                    >
-                      Enable Browser Alerts
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        triggerPeriodNotification(
-                          currentRunningPeriod || (settings.periods || DEFAULT_PERIODS)[0],
-                          session.role === "teacher" ? session.division : activeDivision !== "ALL" ? activeDivision : "5A"
-                        )
-                      }
-                      className="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-900 text-gold-400 text-xs font-semibold"
-                    >
-                      🔔 Test Period Alert
-                    </button>
-                  </div>
+                  <div className="text-xs text-slate-500">Marks auto-save to Firebase. Tap WhatsApp to send report to parent.</div>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto no-print">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                        <th className="py-3 px-4 font-semibold">Period</th>
-                        <th className="py-3 px-4 font-semibold">Time</th>
-                        <th className="py-3 px-4 font-semibold">Subject / Activity</th>
-                        <th className="py-3 px-4 font-semibold">Status</th>
+                        <th className="py-2.5 px-3 font-semibold sticky left-0 bg-slate-50">Student</th>
+                        {EXAM_SUBJECTS.map((subj) => <th key={subj} className="py-2.5 px-2 font-semibold">{subj.split("/")[0]}</th>)}
+                        <th className="py-2.5 px-3 font-semibold">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {(settings.periods || DEFAULT_PERIODS).map((p) => {
-                        const isNow = currentRunningPeriod && currentRunningPeriod.id === p.id;
+                      {divisionStudents.map((st) => {
+                        const docId = `${selectedExam.replace(/\s+/g, "_")}__${st.id}`;
+                        const marks = examsMap[docId]?.marks || {};
                         return (
-                          <tr key={p.id} className={isNow ? "bg-gold-400/15" : "hover:bg-slate-50"}>
-                            <td className="py-3 px-4 font-bold text-navy-900">{p.name}</td>
-                            <td className="py-3 px-4 font-mono text-slate-700">{p.start} – {p.end}</td>
-                            <td className="py-3 px-4 text-slate-800 font-medium">{p.subject}</td>
-                            <td className="py-3 px-4">
-                              {isNow ? (
-                                <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">
-                                  Running Now
-                                </span>
-                              ) : (
-                                <span className="text-slate-400 text-[11px]">Scheduled</span>
+                          <tr key={st.id} className="hover:bg-slate-50">
+                            <td className="py-2 px-3 font-bold text-navy-900 sticky left-0 bg-white whitespace-nowrap">
+                              {st.name} <span className="text-[10px] text-slate-500">({st.division})</span>
+                            </td>
+                            {EXAM_SUBJECTS.map((subj) => (
+                              <td key={subj} className="py-2 px-1.5">
+                                <input
+                                  type="text"
+                                  value={marks[subj] ?? ""}
+                                  onChange={(e) => saveExamMark(st, selectedExam, subj, e.target.value)}
+                                  placeholder="-"
+                                  className="w-14 rounded border border-slate-300 px-2 py-1 text-center text-xs"
+                                />
+                              </td>
+                            ))}
+                            <td className="py-2 px-3 whitespace-nowrap flex gap-1.5">
+                              {st.phone && (
+                                <button type="button" onClick={() => sendWhatsAppExamReport(st, selectedExam)} className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">
+                                  WhatsApp
+                                </button>
                               )}
+                              <button type="button" onClick={() => { setPrintProgressStudent(st); setTimeout(() => window.print(), 200); }} className="px-2.5 py-1 rounded bg-navy-800 text-gold-400 text-[11px] font-semibold">
+                                A4 Card
+                              </button>
                             </td>
                           </tr>
                         );
@@ -1563,116 +1037,165 @@
                     </tbody>
                   </table>
                 </div>
+
+                {/* Printable A4 Progress Card */}
+                {printProgressStudent && (
+                  <div className="bg-white rounded-xl p-6 border-2 border-navy-900 space-y-4">
+                    <div className="flex items-center justify-between border-b-2 border-navy-900 pb-3">
+                      <div className="flex items-center gap-3">
+                        <SchoolCrest schoolName={settings.schoolName} sinceYear={settings.establishedYear} customLogoUrl={settings.customLogoUrl} size={50} />
+                        <div>
+                          <h2 className="text-base font-extrabold text-navy-900">{settings.schoolName}</h2>
+                          <p className="text-xs text-slate-600">Progress Report • {selectedExam} • Academic Year {settings.academicYear}</p>
+                        </div>
+                      </div>
+                      <button type="button" onClick={() => setPrintProgressStudent(null)} className="no-print text-xs text-slate-500 underline">Close Preview</button>
+                    </div>
+                    <div className="grid grid-cols-2 text-xs gap-2">
+                      <div><strong>Student:</strong> {printProgressStudent.name}</div>
+                      <div><strong>Class:</strong> {printProgressStudent.division} (Roll {printProgressStudent.rollNo || "-"})</div>
+                      <div><strong>Admission No:</strong> {printProgressStudent.admissionNo || "-"}</div>
+                      <div><strong>Parent:</strong> {printProgressStudent.parentName || "-"}</div>
+                    </div>
+                    <table className="w-full text-left border-collapse text-xs border border-slate-300">
+                      <thead>
+                        <tr className="bg-slate-100 border-b border-slate-300">
+                          <th className="p-2 border-r">Subject</th>
+                          <th className="p-2 border-r text-center">Marks Obtained</th>
+                          <th className="p-2 text-center">Max Marks</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {EXAM_SUBJECTS.map((subj) => {
+                          const rec = examsMap[`${selectedExam.replace(/\s+/g, "_")}__${printProgressStudent.id}`] || {};
+                          return (
+                            <tr key={subj}>
+                              <td className="p-2 border-r font-medium">{subj}</td>
+                              <td className="p-2 border-r text-center font-bold">{rec.marks?.[subj] ?? "-"}</td>
+                              <td className="p-2 text-center">{rec.maxMark || maxMarkPerSubj}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                    <div className="pt-8 flex justify-between text-xs font-semibold text-slate-700">
+                      <span>Class Teacher Signature</span>
+                      <span>Parent Signature</span>
+                      <span>Head Teacher Signature</span>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
-            {/* ==================== HEAD TEACHER / ADMIN MONITOR ==================== */}
-            {activeView === "monitor" && (session.role === "head" || session.role === "admin") && (
-              <div className="space-y-5">
-                <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
-                  <div>
-                    <h2 className="text-base font-bold text-navy-900">School-Wide Daily Monitor</h2>
-                    <p className="text-xs text-slate-500">Classes 5A–5E, 6A–6D, 7A–7D • Real-time Attendance & Mid-day Meal</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <label className="text-xs font-semibold text-slate-600">Date:</label>
-                    <input
-                      type="date"
-                      value={selectedDate}
-                      onChange={(e) => setSelectedDate(e.target.value)}
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-                    <div className="text-xs text-slate-500 font-medium">Total Enrolled</div>
-                    <div className="text-2xl font-bold text-navy-900 mt-1">{monitorSummary.totals.total}</div>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-                    <div className="text-xs text-emerald-700 font-medium">Present Today</div>
-                    <div className="text-2xl font-bold text-emerald-700 mt-1">{monitorSummary.totals.present}</div>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-                    <div className="text-xs text-rose-700 font-medium">Absent / Leave</div>
-                    <div className="text-2xl font-bold text-rose-700 mt-1">
-                      {monitorSummary.totals.absent + monitorSummary.totals.leave}
-                    </div>
-                  </div>
-                  <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-                    <div className="text-xs text-amber-700 font-medium">Mid-day Meal (MDM)</div>
-                    <div className="text-2xl font-bold text-amber-700 mt-1">{monitorSummary.totals.mdm}</div>
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
-                    <thead>
-                      <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                        <th className="py-3 px-4 font-semibold">Class</th>
-                        <th className="py-3 px-4 font-semibold">Class Teacher</th>
-                        <th className="py-3 px-4 font-semibold text-right">Strength</th>
-                        <th className="py-3 px-4 font-semibold text-right">Present</th>
-                        <th className="py-3 px-4 font-semibold text-right">Absent</th>
-                        <th className="py-3 px-4 font-semibold text-right">Leave</th>
-                        <th className="py-3 px-4 font-semibold text-right">MDM</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {monitorSummary.perDiv.map((row) => (
-                        <tr key={row.div} className="hover:bg-slate-50/70">
-                          <td className="py-2.5 px-4 font-bold text-navy-900">{row.div}</td>
-                          <td className="py-2.5 px-4 text-slate-700 font-medium">{row.teacher}</td>
-                          <td className="py-2.5 px-4 text-right font-medium">{row.total}</td>
-                          <td className="py-2.5 px-4 text-right text-emerald-700 font-semibold">{row.present}</td>
-                          <td className="py-2.5 px-4 text-right text-rose-700 font-semibold">{row.absent}</td>
-                          <td className="py-2.5 px-4 text-right text-amber-700 font-semibold">{row.leave}</td>
-                          <td className="py-2.5 px-4 text-right text-navy-800 font-semibold">{row.mdm}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-                  <h3 className="text-sm font-bold text-navy-900 mb-3">
-                    Absent / Leave List ({monitorSummary.absentees.length})
-                  </h3>
-                  {monitorSummary.absentees.length === 0 ? (
-                    <p className="text-xs text-slate-500">No absentees or leave entries recorded for {selectedDate}.</p>
-                  ) : (
-                    <div className="divide-y divide-slate-100">
-                      {monitorSummary.absentees.map(({ student: st, status }) => (
-                        <div key={st.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <div>
-                            <span className="font-bold text-navy-900">{st.name}</span>{" "}
-                            <span className="px-2 py-0.5 rounded bg-slate-100 font-semibold">{st.division}</span>{" "}
-                            <span className="ml-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">
-                              {status === "L" ? "Leave" : "Absent"}
-                            </span>
-                            {st.parentName && <span className="text-slate-500 ml-2">Parent: {st.parentName}</span>}
-                          </div>
-                          <div className="flex items-center gap-2 no-print">
-                            {st.phone && (
-                              <>
-                                <a href={`tel:${st.phone}`} className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">
-                                  Call
-                                </a>
-                                <button
-                                  type="button"
-                                  onClick={() => sendWhatsAppAlert(st, status)}
-                                  className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
-                                >
-                                  WhatsApp
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      ))}
+            {/* ==================== STAFF NOTICE BOARD, SUBSTITUTION & ACADEMIC CALENDAR ==================== */}
+            {activeView === "hub" && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                {/* Staff Notice Board */}
+                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                  <h3 className="text-sm font-bold text-navy-900">📢 Staff Notice Board</h3>
+                  {(session.role === "admin" || session.role === "head") && (
+                    <div className="flex gap-2">
+                      <input type="text" value={noticeText} onChange={(e) => setNoticeText(e.target.value)} placeholder="Write circular or meeting notice..." className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                      <button type="button" onClick={async () => {
+                        if (!noticeText.trim()) return;
+                        const next = [{ id: Date.now(), date: istNow.isoDate, text: noticeText.trim(), by: session.role === "head" ? "Head Teacher" : "Admin" }, ...(settings.notices || [])];
+                        await persistSettings({ ...settings, notices: next });
+                        setNoticeText(""); notify("Notice posted.");
+                      }} className="px-3 py-1.5 rounded-lg bg-navy-800 text-gold-400 text-xs font-semibold">Post</button>
                     </div>
                   )}
+                  <div className="space-y-2 max-h-72 overflow-y-auto">
+                    {(settings.notices || []).length === 0 ? <p className="text-xs text-slate-400">No notices yet.</p> : settings.notices.map((n) => (
+                      <div key={n.id} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                        <div className="text-slate-800 font-medium">{n.text}</div>
+                        <div className="text-[10px] text-slate-500 mt-1 flex justify-between">
+                          <span>{n.by} • {n.date}</span>
+                          {(session.role === "admin" || session.role === "head") && (
+                            <button type="button" onClick={() => persistSettings({ ...settings, notices: settings.notices.filter((x) => x.id !== n.id) })} className="text-rose-600">Delete</button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Substitution / Arrangement Manager */}
+                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                  <h3 className="text-sm font-bold text-navy-900">🔄 Substitution / Arrangements</h3>
+                  {(session.role === "admin" || session.role === "head") && (
+                    <div className="space-y-2 text-xs">
+                      <div className="grid grid-cols-2 gap-2">
+                        <input type="date" value={subForm.date} onChange={(e) => setSubForm({ ...subForm, date: e.target.value })} className="rounded border border-slate-300 px-2 py-1" />
+                        <select value={subForm.division} onChange={(e) => setSubForm({ ...subForm, division: e.target.value })} className="rounded border border-slate-300 px-2 py-1">
+                          {DIVISIONS.map((d) => <option key={d} value={d}>Class {d}</option>)}
+                        </select>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input type="text" value={subForm.period} onChange={(e) => setSubForm({ ...subForm, period: e.target.value })} placeholder="Period (e.g. Period 3)" className="rounded border border-slate-300 px-2 py-1" />
+                        <input type="text" value={subForm.subTeacher} onChange={(e) => setSubForm({ ...subForm, subTeacher: e.target.value })} placeholder="Substitute Teacher" className="rounded border border-slate-300 px-2 py-1" />
+                      </div>
+                      <button type="button" onClick={async () => {
+                        if (!subForm.subTeacher.trim()) return;
+                        const next = [{ id: Date.now(), ...subForm }, ...(settings.substitutions || [])];
+                        await persistSettings({ ...settings, substitutions: next });
+                        setSubForm({ ...subForm, subTeacher: "" }); notify("Substitution assigned.");
+                      }} className="w-full py-1.5 rounded-lg bg-navy-800 text-white text-xs font-semibold">Assign Arrangement</button>
+                    </div>
+                  )}
+                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                    {(settings.substitutions || []).length === 0 ? <p className="text-xs text-slate-400">No substitutions scheduled.</p> : settings.substitutions.map((s) => (
+                      <div key={s.id} className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs flex justify-between items-center">
+                        <div>
+                          <div className="font-bold text-navy-900">Class {s.division} • {s.period}</div>
+                          <div className="text-slate-700">Teacher: <strong>{s.subTeacher}</strong> ({s.date})</div>
+                        </div>
+                        {(session.role === "admin" || session.role === "head") && (
+                          <button type="button" onClick={() => persistSettings({ ...settings, substitutions: settings.substitutions.filter((x) => x.id !== s.id) })} className="text-rose-600 text-[11px]">×</button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Academic Calendar */}
+                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+                  <h3 className="text-sm font-bold text-navy-900">🗓️ Academic Calendar</h3>
+                  {(session.role === "admin" || session.role === "head") && (
+                    <div className="space-y-2 text-xs">
+                      <div className="grid grid-cols-2 gap-2">
+                        <input type="date" value={calForm.date} onChange={(e) => setCalForm({ ...calForm, date: e.target.value })} className="rounded border border-slate-300 px-2 py-1" />
+                        <select value={calForm.type} onChange={(e) => setCalForm({ ...calForm, type: e.target.value })} className="rounded border border-slate-300 px-2 py-1">
+                          <option value="Event">School Event</option>
+                          <option value="Exam">Exam</option>
+                          <option value="Holiday">Holiday</option>
+                          <option value="Working Sat">Working Saturday</option>
+                        </select>
+                      </div>
+                      <div className="flex gap-2">
+                        <input type="text" value={calForm.title} onChange={(e) => setCalForm({ ...calForm, title: e.target.value })} placeholder="Event / Holiday Title" className="flex-1 rounded border border-slate-300 px-2 py-1" />
+                        <button type="button" onClick={async () => {
+                          if (!calForm.title.trim()) return;
+                          const next = [{ id: Date.now(), ...calForm }, ...(settings.calendarEvents || [])].sort((a, b) => a.date.localeCompare(b.date));
+                          await persistSettings({ ...settings, calendarEvents: next });
+                          setCalForm({ ...calForm, title: "" }); notify("Calendar updated.");
+                        }} className="px-3 py-1 rounded bg-navy-800 text-white font-semibold">Add</button>
+                      </div>
+                    </div>
+                  )}
+                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                    {(settings.calendarEvents || []).length === 0 ? <p className="text-xs text-slate-400">No upcoming events added.</p> : settings.calendarEvents.map((ev) => (
+                      <div key={ev.id} className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs flex justify-between items-center">
+                        <div>
+                          <span className="font-bold text-navy-900">{ev.date}</span> • <span className="px-1.5 py-0.5 rounded bg-navy-800/10 text-navy-900 text-[10px] font-semibold">{ev.type}</span>
+                          <div className="text-slate-700 mt-0.5">{ev.title}</div>
+                        </div>
+                        {(session.role === "admin" || session.role === "head") && (
+                          <button type="button" onClick={() => persistSettings({ ...settings, calendarEvents: settings.calendarEvents.filter((x) => x.id !== ev.id) })} className="text-rose-600">×</button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -1682,215 +1205,173 @@
               <div className="space-y-4">
                 <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
                   <div className="flex flex-wrap items-center gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-500">Date</label>
-                      <input
-                        type="date"
-                        value={selectedDate}
-                        onChange={(e) => setSelectedDate(e.target.value)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium"
-                      />
-                    </div>
+                    <input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium" />
                     {session.role !== "teacher" && (
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-500">Division</label>
-                        <select
-                          value={filterDiv}
-                          onChange={(e) => setFilterDiv(e.target.value)}
-                          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium"
-                        >
-                          <option value="ALL">All Divisions</option>
-                          {DIVISIONS.map((d) => (
-                            <option key={d} value={d}>{d}</option>
-                          ))}
-                        </select>
-                      </div>
+                      <select value={filterDiv} onChange={(e) => setFilterDiv(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium">
+                        <option value="ALL">All Divisions</option>
+                        {DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}
+                      </select>
                     )}
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => markAllPresent(divisionStudents, selectedDate)}
-                    className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm"
-                  >
-                    Mark All Present
-                  </button>
+                  <button type="button" onClick={() => markAllPresent(divisionStudents, selectedDate)} className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Mark All Present</button>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                  <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-navy-900">
-                      Class {activeDivision} • {activeClassTeacherName} • {divisionStudents.length} Students
-                    </span>
-                    <span className="text-slate-500">Toggle P / A / L and Mid-day Meal (MDM)</span>
-                  </div>
-
-                  {divisionStudents.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-slate-500">
-                      No students found for this selection.
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-slate-100">
-                      {divisionStudents.map((st, idx) => {
-                        const rec = getAttendanceRecord(selectedDate, st.id, st.mdmDefault !== false);
-                        return (
-                          <div key={st.id} className="p-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/60">
-                            <div className="flex items-center gap-3 min-w-[200px]">
-                              <span className="text-xs font-bold text-slate-400 w-6">{st.rollNo || idx + 1}</span>
-                              {st.photoUrl ? (
-                                <img src={st.photoUrl} alt={st.name} className="w-9 h-9 rounded-full object-cover border border-slate-200" />
-                              ) : (
-                                <div className="w-9 h-9 rounded-full bg-navy-800 text-gold-400 text-xs font-bold flex items-center justify-center">
-                                  {(st.name || "S").charAt(0).toUpperCase()}
-                                </div>
-                              )}
-                              <div>
-                                <button
-                                  type="button"
-                                  onClick={() => setSelectedStudentProfile(st)}
-                                  className="text-sm font-bold text-navy-900 hover:underline text-left"
-                                >
-                                  {st.name}
-                                </button>
-                                <div className="text-[11px] text-slate-500">
-                                  {st.division} {st.admissionNo ? `• ${st.admissionNo}` : ""}
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-2">
-                              {["P", "A", "L"].map((code) => {
-                                const active = rec.status === code;
-                                const activeStyle =
-                                  code === "P"
-                                    ? "bg-emerald-600 text-white border-emerald-600"
-                                    : code === "A"
-                                    ? "bg-rose-600 text-white border-rose-600"
-                                    : "bg-amber-500 text-white border-amber-500";
-                                return (
-                                  <button
-                                    key={code}
-                                    type="button"
-                                    onClick={() => saveAttendanceRecord(selectedDate, st, { status: code })}
-                                    className={`w-9 h-8 rounded-lg text-xs font-bold border transition ${
-                                      active ? activeStyle : "bg-white text-slate-700 border-slate-300"
-                                    }`}
-                                  >
-                                    {code}
-                                  </button>
-                                );
-                              })}
-
-                              <button
-                                type="button"
-                                onClick={() => saveAttendanceRecord(selectedDate, st, { mdm: !rec.mdm })}
-                                className={`px-3 h-8 rounded-lg text-xs font-semibold border transition ${
-                                  rec.mdm
-                                    ? "bg-navy-800 text-gold-400 border-navy-800"
-                                    : "bg-slate-100 text-slate-500 border-slate-200"
-                                }`}
-                              >
-                                MDM: {rec.mdm ? "Yes" : "No"}
-                              </button>
-
-                              {(rec.status === "A" || rec.status === "L") && st.phone && (
-                                <button
-                                  type="button"
-                                  onClick={() => sendWhatsAppAlert(st, rec.status)}
-                                  className="px-2.5 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold"
-                                >
-                                  WhatsApp
-                                </button>
-                              )}
-                            </div>
+                <div className="bg-white rounded-xl border border-slate-200 shadow-sm divide-y divide-slate-100">
+                  {divisionStudents.map((st, idx) => {
+                    const rec = getAttendanceRecord(selectedDate, st.id, st.mdmDefault !== false);
+                    return (
+                      <div key={st.id} className="p-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50">
+                        <div className="flex items-center gap-3">
+                          <span className="text-xs font-bold text-slate-400 w-5">{st.rollNo || idx + 1}</span>
+                          <div>
+                            <button type="button" onClick={() => setSelectedStudentProfile(st)} className="text-sm font-bold text-navy-900 hover:underline">{st.name}</button>
+                            <div className="text-[11px] text-slate-500">{st.division} • {st.admissionNo || ""}</div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {["P", "A", "L"].map((code) => (
+                            <button key={code} type="button" onClick={() => saveAttendanceRecord(selectedDate, st, { status: code })} className={`w-9 h-8 rounded-lg text-xs font-bold border ${rec.status === code ? (code === "P" ? "bg-emerald-600 text-white" : code === "A" ? "bg-rose-600 text-white" : "bg-amber-500 text-white") : "bg-white text-slate-700 border-slate-300"}`}>{code}</button>
+                          ))}
+                          <button type="button" onClick={() => saveAttendanceRecord(selectedDate, st, { mdm: !rec.mdm })} className={`px-3 h-8 rounded-lg text-xs font-semibold border ${rec.mdm ? "bg-navy-800 text-gold-400" : "bg-slate-100 text-slate-500"}`}>MDM: {rec.mdm ? "Yes" : "No"}</button>
+                          {(rec.status === "A" || rec.status === "L") && st.phone && (
+                            <button type="button" onClick={() => sendWhatsAppAbsent(st, rec.status)} className="px-2.5 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">WhatsApp</button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
-            {/* ==================== STUDENT PROFILES & ADMIN EDITOR ==================== */}
-            {activeView === "students" && (
-              <div className="space-y-6">
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search student name, admission no, Sampoorna ID..."
-                    className="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-navy-800"
-                  />
-                  {session.role !== "teacher" && (
-                    <select
-                      value={filterDiv}
-                      onChange={(e) => setFilterDiv(e.target.value)}
-                      className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium"
-                    >
-                      <option value="ALL">All Divisions</option>
-                      {DIVISIONS.map((d) => (
-                        <option key={d} value={d}>{d}</option>
+            {/* ==================== SCHOOL MONITOR (HEAD / ADMIN) ==================== */}
+            {activeView === "monitor" && (session.role === "head" || session.role === "admin") && (
+              <div className="space-y-4">
+                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-base font-bold text-navy-900">School-Wide Daily Monitor</h2>
+                  <input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium" />
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="bg-white rounded-xl p-4 border"><div className="text-xs text-slate-500">Total</div><div className="text-2xl font-bold text-navy-900">{monitorSummary.totals.total}</div></div>
+                  <div className="bg-white rounded-xl p-4 border"><div className="text-xs text-emerald-700">Present</div><div className="text-2xl font-bold text-emerald-700">{monitorSummary.totals.present}</div></div>
+                  <div className="bg-white rounded-xl p-4 border"><div className="text-xs text-rose-700">Absent / Leave</div><div className="text-2xl font-bold text-rose-700">{monitorSummary.totals.absent + monitorSummary.totals.leave}</div></div>
+                  <div className="bg-white rounded-xl p-4 border"><div className="text-xs text-amber-700">Mid-day Meal</div><div className="text-2xl font-bold text-amber-700">{monitorSummary.totals.mdm}</div></div>
+                </div>
+                <div className="bg-white rounded-xl border overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 border-b">
+                      <tr><th className="p-3">Class</th><th className="p-3">Teacher</th><th className="p-3 text-right">Total</th><th className="p-3 text-right">P</th><th className="p-3 text-right">A</th><th className="p-3 text-right">L</th><th className="p-3 text-right">MDM</th></tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {monitorSummary.perDiv.map((r) => (
+                        <tr key={r.div}><td className="p-2.5 font-bold">{r.div}</td><td className="p-2.5">{r.teacher}</td><td className="p-2.5 text-right">{r.total}</td><td className="p-2.5 text-right text-emerald-700 font-bold">{r.present}</td><td className="p-2.5 text-right text-rose-700 font-bold">{r.absent}</td><td className="p-2.5 text-right text-amber-700 font-bold">{r.leave}</td><td className="p-2.5 text-right font-bold">{r.mdm}</td></tr>
                       ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="bg-white rounded-xl p-4 border">
+                  <h3 className="text-sm font-bold text-navy-900 mb-2">Absent / Leave List ({monitorSummary.absentees.length})</h3>
+                  {monitorSummary.absentees.map(({ student: st, status }) => (
+                    <div key={st.id} className="py-2 border-b last:border-0 flex justify-between items-center text-xs">
+                      <span><strong>{st.name}</strong> ({st.division}) — {status === "L" ? "Leave" : "Absent"}</span>
+                      {st.phone && (
+                        <div className="flex gap-2">
+                          <a href={`tel:${st.phone}`} className="px-2.5 py-1 rounded bg-slate-100 font-semibold">Call</a>
+                          <button type="button" onClick={() => sendWhatsAppAbsent(st, status)} className="px-2.5 py-1 rounded bg-emerald-600 text-white font-semibold">WhatsApp</button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ==================== TIMETABLE & BELL ==================== */}
+            {activeView === "timetable" && (
+              <div className="space-y-4">
+                <div className="bg-white rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-bold text-navy-900">Class Timetable & Bell Alerts</h2>
+                    <p className="text-xs text-slate-500">Mon–Thu: 10:15 AM – 4:15 PM • Fri: 9:30 AM – 4:15 PM • Working Sat: {settings.saturdayWorking ? "ON" : "OFF"}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => setBellEnabled((v) => !v)} className="px-3 py-1.5 rounded-lg border text-xs font-semibold">Bell: {bellEnabled ? "ON" : "OFF"}</button>
+                    <button type="button" onClick={() => triggerPeriodNotification(currentRunningPeriod || viewTimetableBell[0], session.role === "teacher" ? session.division : ttViewDiv)} className="px-3 py-1.5 rounded-lg bg-navy-800 text-gold-400 text-xs font-semibold">🔔 Test Bell</button>
+                  </div>
+                </div>
+                <div className="bg-white rounded-xl p-4 border flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    {session.role !== "teacher" && (
+                      <select value={ttViewDiv} onChange={(e) => setTtViewDiv(e.target.value)} className="rounded border px-2.5 py-1 text-xs font-bold">
+                        {DIVISIONS.map((d) => <option key={d} value={d}>Class {d}</option>)}
+                      </select>
+                    )}
+                    {DAYS.map((day) => (
+                      <button key={day} type="button" onClick={() => setTtViewDay(day)} className={`px-2.5 py-1 rounded text-xs font-semibold ${ttViewDay === day ? "bg-navy-800 text-gold-400" : "bg-slate-100 text-slate-700"}`}>{day.slice(0, 3)}</button>
+                    ))}
+                  </div>
+                </div>
+                <div className="bg-white rounded-xl border overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 border-b"><tr><th className="p-3">Period</th><th className="p-3">Time</th><th className="p-3">Subject</th><th className="p-3">Teacher</th></tr></thead>
+                    <tbody className="divide-y">
+                      {viewTimetableBell.map((p) => {
+                        const slot = viewTimetableSlots.find((s) => s.periodId === p.id) || {};
+                        const isNow = ttViewDay === istNow.weekday && currentRunningPeriod?.id === p.id;
+                        return (
+                          <tr key={p.id} className={isNow ? "bg-gold-400/20 font-bold" : ""}>
+                            <td className="p-3">{p.name}</td>
+                            <td className="p-3 font-mono">{format12h(p.start)} – {format12h(p.end)}</td>
+                            <td className="p-3">{slot.subject || "-"}</td>
+                            <td className="p-3 text-slate-600">{slot.teacher || "-"}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* ==================== STUDENTS & CLUB TRACKER ==================== */}
+            {activeView === "students" && (
+              <div className="space-y-5">
+                <div className="bg-white rounded-xl p-4 border flex flex-wrap gap-3 no-print">
+                  <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search student name, admission no..." className="flex-1 min-w-[200px] rounded-lg border px-3 py-2 text-xs" />
+                  <select value={clubFilter} onChange={(e) => setClubFilter(e.target.value)} className="rounded-lg border px-3 py-2 text-xs font-medium">
+                    <option value="ALL">All Clubs / Fairs</option>
+                    <option value="Eco Club">Eco Club</option>
+                    <option value="JRC">JRC</option>
+                    <option value="Scouts">Scouts & Guides</option>
+                    <option value="Science">Science Club</option>
+                    <option value="Football">Football / Sports</option>
+                  </select>
+                  {session.role !== "teacher" && (
+                    <select value={filterDiv} onChange={(e) => setFilterDiv(e.target.value)} className="rounded-lg border px-3 py-2 text-xs font-medium">
+                      <option value="ALL">All Divisions</option>
+                      {DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}
                     </select>
                   )}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {divisionStudents.map((st) => (
-                    <div key={st.id} className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        {st.photoUrl ? (
-                          <img src={st.photoUrl} alt={st.name} className="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0" />
-                        ) : (
-                          <div className="w-12 h-12 rounded-full bg-navy-800 text-gold-400 font-bold flex items-center justify-center shrink-0">
-                            {(st.name || "S").charAt(0).toUpperCase()}
-                          </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-sm text-navy-900 truncate">{st.name}</div>
-                          <div className="text-xs text-slate-600">
-                            Class {st.division} • Roll {st.rollNo || "-"} • {st.bloodGroup || "BG -"}
-                          </div>
-                          {st.scholarship && st.scholarship !== "None" && (
-                            <span className="inline-block mt-1 px-2 py-0.5 rounded bg-gold-400/25 text-navy-900 text-[10px] font-bold">
-                              {st.scholarship}
-                            </span>
-                          )}
+                    <div key={st.id} className="bg-white rounded-xl p-4 border shadow-sm space-y-2 text-xs">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <div className="font-bold text-sm text-navy-900">{st.name}</div>
+                          <div className="text-slate-500">Class {st.division} • Roll {st.rollNo || "-"} • {st.bloodGroup || "-"}</div>
                         </div>
+                        {st.scholarship && st.scholarship !== "None" && <span className="px-2 py-0.5 rounded bg-gold-400/25 text-navy-900 text-[10px] font-bold">{st.scholarship}</span>}
                       </div>
-
-                      <div className="text-xs text-slate-600 space-y-1 border-t border-slate-100 pt-2">
-                        {st.parentName && <div>Parent: <span className="font-medium text-slate-800">{st.parentName}</span></div>}
-                        {st.clubs && <div>Clubs: <span className="text-slate-800">{st.clubs}</span></div>}
-                        {st.transport && <div>Travel: <span className="text-slate-800">{st.transport}</span></div>}
-                      </div>
-
-                      <div className="flex items-center justify-between gap-2 pt-1 no-print">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedStudentProfile(st)}
-                          className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold"
-                        >
-                          View Profile
-                        </button>
+                      <div className="text-slate-600">Parent: {st.parentName || "-"} ({st.phone || "-"})</div>
+                      {st.clubs && <div className="text-navy-800 font-medium">Clubs: {st.clubs}</div>}
+                      <div className="flex justify-between pt-2 border-t no-print">
+                        <button type="button" onClick={() => setSelectedStudentProfile(st)} className="text-navy-800 font-semibold underline">Profile</button>
                         {session.role === "admin" && (
-                          <div className="flex gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => { setStudentForm({ ...emptyStudentForm, ...st }); window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }}
-                              className="px-2.5 py-1.5 rounded-lg bg-navy-800 text-white text-xs font-semibold"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteStudent(st)}
-                              className="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"
-                            >
-                              Delete
-                            </button>
+                          <div className="flex gap-2">
+                            <button type="button" onClick={() => setStudentForm({ ...emptyStudentForm, ...st })} className="text-blue-700 font-semibold">Edit</button>
+                            <button type="button" onClick={() => handleDeleteStudent(st)} className="text-rose-600 font-semibold">Delete</button>
                           </div>
                         )}
                       </div>
@@ -1899,360 +1380,193 @@
                 </div>
 
                 {session.role === "admin" && (
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <form onSubmit={handleSaveStudent} className="lg:col-span-2 bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4 no-print">
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-bold text-navy-900">
-                          {studentForm.id ? "Edit Student Profile" : "Add New Student Profile"}
-                        </h3>
-                        {studentForm.id && (
-                          <button type="button" onClick={() => setStudentForm(emptyStudentForm)} className="text-xs text-slate-500 underline">
-                            Cancel Edit
-                          </button>
-                        )}
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 no-print">
+                    <form onSubmit={handleSaveStudent} className="lg:col-span-2 bg-white rounded-xl p-5 border space-y-3 text-xs">
+                      <h3 className="text-sm font-bold text-navy-900">{studentForm.id ? "Edit Student" : "Add New Student"}</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" placeholder="Student Name *" value={studentForm.name} onChange={(e) => setStudentForm({ ...studentForm, name: e.target.value })} className="rounded border px-2.5 py-2" required />
+                        <select value={studentForm.division} onChange={(e) => setStudentForm({ ...studentForm, division: e.target.value })} className="rounded border px-2.5 py-2">{DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}</select>
+                        <input type="text" placeholder="Roll No" value={studentForm.rollNo} onChange={(e) => setStudentForm({ ...studentForm, rollNo: e.target.value })} className="rounded border px-2.5 py-2" />
+                        <input type="text" placeholder="Admission No" value={studentForm.admissionNo} onChange={(e) => setStudentForm({ ...studentForm, admissionNo: e.target.value })} className="rounded border px-2.5 py-2" />
+                        <input type="text" placeholder="Parent Name" value={studentForm.parentName} onChange={(e) => setStudentForm({ ...studentForm, parentName: e.target.value })} className="rounded border px-2.5 py-2" />
+                        <input type="tel" placeholder="WhatsApp Phone" value={studentForm.phone} onChange={(e) => setStudentForm({ ...studentForm, phone: e.target.value })} className="rounded border px-2.5 py-2" />
+                        <input type="text" placeholder="Clubs (Eco Club, JRC...)" value={studentForm.clubs} onChange={(e) => setStudentForm({ ...studentForm, clubs: e.target.value })} className="rounded border px-2.5 py-2" />
+                        <input type="text" placeholder="Blood Group" value={studentForm.bloodGroup} onChange={(e) => setStudentForm({ ...studentForm, bloodGroup: e.target.value })} className="rounded border px-2.5 py-2" />
+                        <select value={studentForm.scholarship} onChange={(e) => setStudentForm({ ...studentForm, scholarship: e.target.value })} className="rounded border px-2.5 py-2">
+                          <option value="None">No Scholarship</option><option value="LSS Candidate">LSS Candidate</option><option value="USS Aspirant">USS Aspirant</option>
+                        </select>
                       </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Student Name *</label>
-                          <input type="text" value={studentForm.name} onChange={(e) => setStudentForm({ ...studentForm, name: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" required />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Division *</label>
-                          <select value={studentForm.division} onChange={(e) => setStudentForm({ ...studentForm, division: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2">
-                            {DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Roll No</label>
-                          <input type="text" value={studentForm.rollNo} onChange={(e) => setStudentForm({ ...studentForm, rollNo: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Admission No</label>
-                          <input type="text" value={studentForm.admissionNo} onChange={(e) => setStudentForm({ ...studentForm, admissionNo: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Sampoorna ID / PEN</label>
-                          <input type="text" value={studentForm.sampoornaId} onChange={(e) => setStudentForm({ ...studentForm, sampoornaId: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Date of Birth</label>
-                          <input type="date" value={studentForm.dob} onChange={(e) => setStudentForm({ ...studentForm, dob: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Blood Group</label>
-                          <input type="text" value={studentForm.bloodGroup} onChange={(e) => setStudentForm({ ...studentForm, bloodGroup: e.target.value })} placeholder="O+, A+, B+..." className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Parent Name</label>
-                          <input type="text" value={studentForm.parentName} onChange={(e) => setStudentForm({ ...studentForm, parentName: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Parent / WhatsApp Phone</label>
-                          <input type="tel" value={studentForm.phone} onChange={(e) => setStudentForm({ ...studentForm, phone: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Emergency Phone</label>
-                          <input type="tel" value={studentForm.emergencyPhone} onChange={(e) => setStudentForm({ ...studentForm, emergencyPhone: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Scholarship Status</label>
-                          <select value={studentForm.scholarship} onChange={(e) => setStudentForm({ ...studentForm, scholarship: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2">
-                            <option value="None">None</option>
-                            <option value="LSS Candidate">LSS Candidate</option>
-                            <option value="USS Aspirant">USS Aspirant</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Photo</label>
-                          <input type="file" accept="image/*" onChange={handlePhotoUpload} className="w-full text-[11px]" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Clubs (JRC, Scouts, Eco)</label>
-                          <input type="text" value={studentForm.clubs} onChange={(e) => setStudentForm({ ...studentForm, clubs: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Transport / Travel</label>
-                          <input type="text" value={studentForm.transport} onChange={(e) => setStudentForm({ ...studentForm, transport: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Special Health Notes</label>
-                          <input type="text" value={studentForm.healthNotes} onChange={(e) => setStudentForm({ ...studentForm, healthNotes: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Exam Grades / Progress</label>
-                          <input type="text" value={studentForm.examGrades} onChange={(e) => setStudentForm({ ...studentForm, examGrades: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                        <div>
-                          <label className="block font-semibold text-slate-700 mb-1">Learning Support Notes</label>
-                          <input type="text" value={studentForm.learningSupport} onChange={(e) => setStudentForm({ ...studentForm, learningSupport: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2">
-                        <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                          <input type="checkbox" checked={studentForm.mdmDefault} onChange={(e) => setStudentForm({ ...studentForm, mdmDefault: e.target.checked })} />
-                          Default Mid-day Meal (MDM) Eligible
-                        </label>
-                        <button type="submit" className="px-5 py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold shadow">
-                          Save Student
-                        </button>
-                      </div>
+                      <button type="submit" className="px-5 py-2 rounded-lg bg-navy-800 text-white font-semibold">Save Student</button>
                     </form>
-
-                    <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-3 no-print">
+                    <div className="bg-white rounded-xl p-5 border space-y-2 text-xs">
                       <h3 className="text-sm font-bold text-navy-900">Bulk CSV Upload</h3>
-                      <p className="text-[11px] text-slate-500">
-                        Format per line: <code className="bg-slate-100 px-1 rounded">Name,Division,RollNo,AdmNo,Parent,Phone,BloodGroup</code>
-                      </p>
-                      <textarea
-                        rows={7}
-                        value={csvText}
-                        onChange={(e) => setCsvText(e.target.value)}
-                        placeholder={"Aarav K,7D,1,ADM-701,Suresh K,9847000101,O+\nMeera P,5E,2,ADM-502,Rajan P,9847000102,B+"}
-                        className="w-full rounded-lg border border-slate-300 p-2.5 text-xs font-mono"
-                      />
-                      <button type="button" onClick={handleBulkCsvImport} className="w-full py-2 rounded-lg bg-navy-800 hover:bg-navy-900 text-white text-xs font-semibold">
-                        Import CSV Rows
-                      </button>
+                      <textarea rows={5} value={csvText} onChange={(e) => setCsvText(e.target.value)} placeholder="Name,Division,RollNo,AdmNo,Parent,Phone,BloodGroup" className="w-full rounded border p-2 font-mono" />
+                      <button type="button" onClick={handleBulkCsvImport} className="w-full py-2 rounded-lg bg-navy-800 text-white font-semibold">Import CSV</button>
                     </div>
                   </div>
                 )}
               </div>
             )}
 
-            {/* ==================== A4 PRINT REPORT ==================== */}
+            {/* ==================== MONTHLY REPORT & A4 PRINT ==================== */}
             {activeView === "report" && (
-              <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <div className="bg-white rounded-xl p-6 border space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3 no-print">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input type="month" value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)} className="rounded-lg border px-3 py-1.5 text-xs font-semibold" />
                     {session.role !== "teacher" && (
-                      <select value={filterDiv} onChange={(e) => setFilterDiv(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium">
+                      <select value={filterDiv} onChange={(e) => setFilterDiv(e.target.value)} className="rounded-lg border px-3 py-1.5 text-xs">
                         <option value="ALL">All Divisions</option>
                         {DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}
                       </select>
                     )}
-                    <input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium" />
                   </div>
-                  <button type="button" onClick={() => window.print()} className="px-4 py-2 rounded-lg bg-navy-900 text-gold-400 text-xs font-bold shadow">
-                    Print A4 Sheet
-                  </button>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={exportMonthlyCSV} className="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Export Excel (CSV)</button>
+                    <button type="button" onClick={() => window.print()} className="px-3.5 py-2 rounded-lg bg-navy-900 text-gold-400 text-xs font-bold">Print A4 Sheet</button>
+                  </div>
                 </div>
 
-                <div className="border-b-2 border-navy-900 pb-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <SchoolCrest schoolName={settings.schoolName} sinceYear={settings.establishedYear} customLogoUrl={settings.customLogoUrl} size={48} />
-                    <div>
-                      <h2 className="text-base font-extrabold text-navy-900">{settings.schoolName}</h2>
-                      <p className="text-xs text-slate-600">
-                        Attendance & MDM Sheet • Class: {activeDivision} • Teacher: {activeClassTeacherName} • Date: {selectedDate}
-                      </p>
-                    </div>
+                <div className="border-b-2 border-navy-900 pb-3 flex items-center gap-3">
+                  <SchoolCrest schoolName={settings.schoolName} sinceYear={settings.establishedYear} customLogoUrl={settings.customLogoUrl} size={46} />
+                  <div>
+                    <h2 className="text-base font-extrabold text-navy-900">{settings.schoolName}</h2>
+                    <p className="text-xs text-slate-600">Monthly Attendance & MDM Summary • Month: {selectedMonth} • Working Days Recorded: {monthlyReport.totalWorkingDays}</p>
                   </div>
                 </div>
 
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-300 text-slate-700">
-                      <th className="py-2 px-2">Roll</th>
-                      <th className="py-2 px-2">Student Name</th>
-                      <th className="py-2 px-2">Class</th>
-                      <th className="py-2 px-2">Status</th>
-                      <th className="py-2 px-2">MDM</th>
+                    <tr className="border-b border-slate-300">
+                      <th className="py-2">Roll</th><th className="py-2">Name</th><th className="py-2">Class</th>
+                      <th className="py-2 text-right">Present</th><th className="py-2 text-right">Absent</th><th className="py-2 text-right">Leave</th>
+                      <th className="py-2 text-right">Att %</th><th className="py-2 text-right">MDM</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {divisionStudents.map((st, idx) => {
-                      const rec = getAttendanceRecord(selectedDate, st.id, st.mdmDefault !== false);
-                      return (
-                        <tr key={st.id}>
-                          <td className="py-1.5 px-2">{st.rollNo || idx + 1}</td>
-                          <td className="py-1.5 px-2 font-medium">{st.name}</td>
-                          <td className="py-1.5 px-2">{st.division}</td>
-                          <td className="py-1.5 px-2 font-bold">{rec.status}</td>
-                          <td className="py-1.5 px-2">{rec.mdm ? "Yes" : "No"}</td>
-                        </tr>
-                      );
-                    })}
+                  <tbody className="divide-y">
+                    {monthlyReport.rows.map((r, idx) => (
+                      <tr key={r.student.id}>
+                        <td className="py-1.5">{r.student.rollNo || idx + 1}</td>
+                        <td className="py-1.5 font-medium">{r.student.name}</td>
+                        <td className="py-1.5">{r.student.division}</td>
+                        <td className="py-1.5 text-right">{r.p}</td>
+                        <td className="py-1.5 text-right">{r.a}</td>
+                        <td className="py-1.5 text-right">{r.l}</td>
+                        <td className="py-1.5 text-right font-bold">{r.pct}%</td>
+                        <td className="py-1.5 text-right font-bold">{r.mdm}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
             )}
 
-            {/* ==================== SETTINGS & PIN MANAGEMENT ==================== */}
+            {/* ==================== SETTINGS, PROMOTION & BACKUP ==================== */}
             {activeView === "settings" && session.role === "teacher" && (
-              <form onSubmit={handleTeacherSelfPinChange} className="max-w-md bg-white rounded-xl p-6 border border-slate-200 shadow-sm space-y-4">
+              <form onSubmit={async (e) => {
+                e.preventDefault();
+                if (newTeacherPinInput.trim().length < 4) return;
+                await persistSettings({ ...settings, teacherPins: { ...settings.teacherPins, [session.division]: newTeacherPinInput.trim() } });
+                setNewTeacherPinInput(""); notify("PIN updated.");
+              }} className="max-w-md bg-white rounded-xl p-6 border space-y-4">
                 <h3 className="text-sm font-bold text-navy-900">Change Class {session.division} PIN</h3>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">New PIN (4+ digits)</label>
-                  <input
-                    type="password"
-                    inputMode="numeric"
-                    value={newTeacherPinInput}
-                    onChange={(e) => setNewTeacherPinInput(e.target.value)}
-                    placeholder="Enter new PIN"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                    required
-                  />
-                </div>
-                <button type="submit" className="px-4 py-2 rounded-lg bg-navy-800 text-white text-xs font-semibold">
-                  Update PIN
-                </button>
+                <input type="password" inputMode="numeric" value={newTeacherPinInput} onChange={(e) => setNewTeacherPinInput(e.target.value)} placeholder="New PIN (4+ digits)" className="w-full rounded-lg border px-3 py-2 text-sm" required />
+                <button type="submit" className="px-4 py-2 rounded-lg bg-navy-800 text-white text-xs font-semibold">Update PIN</button>
               </form>
             )}
 
             {activeView === "settings" && session.role === "admin" && (
-              <form onSubmit={handleSaveSettings} className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm space-y-6">
-                <h3 className="text-base font-bold text-navy-900">School, Timetable & Access Configuration</h3>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">School Name</label>
-                    <input type="text" value={settingsDraft.schoolName} onChange={(e) => setSettingsDraft({ ...settingsDraft, schoolName: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Academic Year</label>
-                    <input type="text" value={settingsDraft.academicYear} onChange={(e) => setSettingsDraft({ ...settingsDraft, academicYear: e.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Custom Crest / Logo</label>
-                    <input type="file" accept="image/*" onChange={handleLogoFileUpload} className="w-full text-[11px]" />
+              <form onSubmit={async (e) => { e.preventDefault(); await persistSettings(settingsDraft); notify("All settings saved."); }} className="bg-white rounded-xl p-6 border space-y-6 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-base font-bold text-navy-900">School Configuration, Promotion & Backup</h3>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={handleDownloadBackup} className="px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold">⬇️ Download Backup</button>
+                    <button type="button" onClick={handleYearEndPromotion} className="px-3 py-2 rounded-lg bg-amber-500 text-white font-semibold">🎓 Year-End Promotion</button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pt-2 border-t border-slate-100">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div><label className="block font-semibold mb-1">School Name</label><input type="text" value={settingsDraft.schoolName} onChange={(e) => setSettingsDraft({ ...settingsDraft, schoolName: e.target.value })} className="w-full rounded border px-3 py-2" /></div>
+                  <div><label className="block font-semibold mb-1">Academic Year</label><input type="text" value={settingsDraft.academicYear} onChange={(e) => setSettingsDraft({ ...settingsDraft, academicYear: e.target.value })} className="w-full rounded border px-3 py-2" /></div>
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Administrator Password</label>
-                    <input type="password" value={settingsDraft.adminPassword} onChange={(e) => setSettingsDraft({ ...settingsDraft, adminPassword: e.target.value })} placeholder="Set Admin Password" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Head Teacher Passcode</label>
-                    <input type="password" value={settingsDraft.headTeacherPassword} onChange={(e) => setSettingsDraft({ ...settingsDraft, headTeacherPassword: e.target.value })} placeholder="Set Head Teacher Passcode" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Admin OTP Recovery Mobile</label>
-                    <input type="tel" value={settingsDraft.adminRecoveryMobile} onChange={(e) => setSettingsDraft({ ...settingsDraft, adminRecoveryMobile: e.target.value })} placeholder="10-digit mobile" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                    <label className="block font-semibold mb-1">Upload School Logo</label>
+                    <input type="file" accept="image/*" onChange={(e) => {
+                      const f = e.target.files?.[0]; if (!f) return;
+                      const r = new FileReader(); r.onload = () => setSettingsDraft({ ...settingsDraft, customLogoUrl: r.result }); r.readAsDataURL(f);
+                    }} className="w-full text-[11px]" />
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100">
-                  <h4 className="text-xs font-bold text-navy-900 mb-3">Class Teachers & Division PINs (5A–7D)</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t">
+                  <div><label className="block font-semibold mb-1">Admin Password</label><input type="password" value={settingsDraft.adminPassword} onChange={(e) => setSettingsDraft({ ...settingsDraft, adminPassword: e.target.value })} className="w-full rounded border px-3 py-2" /></div>
+                  <div><label className="block font-semibold mb-1">Head Teacher Passcode</label><input type="password" value={settingsDraft.headTeacherPassword} onChange={(e) => setSettingsDraft({ ...settingsDraft, headTeacherPassword: e.target.value })} className="w-full rounded border px-3 py-2" /></div>
+                  <div><label className="block font-semibold mb-1">Admin Recovery Mobile</label><input type="tel" value={settingsDraft.adminRecoveryMobile} onChange={(e) => setSettingsDraft({ ...settingsDraft, adminRecoveryMobile: e.target.value })} className="w-full rounded border px-3 py-2" /></div>
+                </div>
+
+                <div className="pt-2 border-t flex items-center justify-between">
+                  <span className="font-bold text-navy-900">Saturday Working Day (10:15 AM – 4:15 PM)</span>
+                  <label className="flex items-center gap-2 font-bold">
+                    <input type="checkbox" checked={Boolean(settingsDraft.saturdayWorking)} onChange={(e) => setSettingsDraft({ ...settingsDraft, saturdayWorking: e.target.checked })} />
+                    {settingsDraft.saturdayWorking ? "Working Day" : "Holiday"}
+                  </label>
+                </div>
+
+                <div className="pt-2 border-t">
+                  <h4 className="font-bold text-navy-900 mb-2">Class Teachers & PINs (5A–7D)</h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {DIVISIONS.map((div) => (
-                      <div key={div} className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
-                        <div className="font-bold text-navy-900">Class {div}</div>
-                        <input
-                          type="text"
-                          value={settingsDraft.classTeachers?.[div] || ""}
-                          onChange={(e) => setSettingsDraft({ ...settingsDraft, classTeachers: { ...settingsDraft.classTeachers, [div]: e.target.value } })}
-                          placeholder="Teacher Name"
-                          className="w-full rounded border border-slate-300 px-2.5 py-1.5 bg-white"
-                        />
-                        <input
-                          type="text"
-                          value={settingsDraft.teacherPins?.[div] || ""}
-                          onChange={(e) => setSettingsDraft({ ...settingsDraft, teacherPins: { ...settingsDraft.teacherPins, [div]: e.target.value } })}
-                          placeholder="Class PIN"
-                          className="w-full rounded border border-slate-300 px-2.5 py-1.5 bg-white"
-                        />
+                      <div key={div} className="p-2.5 rounded bg-slate-50 border space-y-1.5">
+                        <div className="font-bold">Class {div}</div>
+                        <input type="text" value={settingsDraft.classTeachers?.[div] || ""} onChange={(e) => setSettingsDraft({ ...settingsDraft, classTeachers: { ...settingsDraft.classTeachers, [div]: e.target.value } })} placeholder="Teacher Name" className="w-full rounded border px-2 py-1 bg-white" />
+                        <input type="text" value={settingsDraft.teacherPins?.[div] || ""} onChange={(e) => setSettingsDraft({ ...settingsDraft, teacherPins: { ...settingsDraft.teacherPins, [div]: e.target.value } })} placeholder="PIN" className="w-full rounded border px-2 py-1 bg-white" />
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100">
-                  <h4 className="text-xs font-bold text-navy-900 mb-3">Bell Timetable Schedule</h4>
-                  <div className="space-y-2 text-xs">
-                    {(settingsDraft.periods || DEFAULT_PERIODS).map((p, idx) => (
-                      <div key={p.id} className="grid grid-cols-1 sm:grid-cols-4 gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                        <input
-                          type="text"
-                          value={p.name}
-                          onChange={(e) => {
-                            const next = [...(settingsDraft.periods || DEFAULT_PERIODS)];
-                            next[idx] = { ...next[idx], name: e.target.value };
-                            setSettingsDraft({ ...settingsDraft, periods: next });
-                          }}
-                          className="rounded border border-slate-300 px-2 py-1 bg-white font-semibold"
-                        />
-                        <input
-                          type="time"
-                          value={p.start}
-                          onChange={(e) => {
-                            const next = [...(settingsDraft.periods || DEFAULT_PERIODS)];
-                            next[idx] = { ...next[idx], start: e.target.value };
-                            setSettingsDraft({ ...settingsDraft, periods: next });
-                          }}
-                          className="rounded border border-slate-300 px-2 py-1 bg-white"
-                        />
-                        <input
-                          type="time"
-                          value={p.end}
-                          onChange={(e) => {
-                            const next = [...(settingsDraft.periods || DEFAULT_PERIODS)];
-                            next[idx] = { ...next[idx], end: e.target.value };
-                            setSettingsDraft({ ...settingsDraft, periods: next });
-                          }}
-                          className="rounded border border-slate-300 px-2 py-1 bg-white"
-                        />
-                        <input
-                          type="text"
-                          value={p.subject}
-                          onChange={(e) => {
-                            const next = [...(settingsDraft.periods || DEFAULT_PERIODS)];
-                            next[idx] = { ...next[idx], subject: e.target.value };
-                            setSettingsDraft({ ...settingsDraft, periods: next });
-                          }}
-                          className="rounded border border-slate-300 px-2 py-1 bg-white"
-                        />
-                      </div>
-                    ))}
+                <div className="pt-2 border-t space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-bold text-navy-900">Edit Class Timetable (5A–7D)</h4>
+                    <div className="flex gap-2">
+                      <select value={ttEditDiv} onChange={(e) => setTtEditDiv(e.target.value)} className="rounded border px-2 py-1 font-bold">{DIVISIONS.map((d) => <option key={d} value={d}>{d}</option>)}</select>
+                      <select value={ttEditDay} onChange={(e) => setTtEditDay(e.target.value)} className="rounded border px-2 py-1">{DAYS.map((d) => <option key={d} value={d}>{d}</option>)}</select>
+                    </div>
                   </div>
+                  {(settingsDraft.timetables?.[ttEditDiv]?.[ttEditDay] || []).map((slot, idx) => (
+                    <div key={slot.periodId} className="grid grid-cols-3 gap-2">
+                      <span className="py-1 font-bold">Period {slot.periodId}</span>
+                      <input type="text" value={slot.subject} onChange={(e) => {
+                        const next = [...settingsDraft.timetables[ttEditDiv][ttEditDay]];
+                        next[idx] = { ...next[idx], subject: e.target.value };
+                        setSettingsDraft({ ...settingsDraft, timetables: { ...settingsDraft.timetables, [ttEditDiv]: { ...settingsDraft.timetables[ttEditDiv], [ttEditDay]: next } } });
+                      }} className="rounded border px-2 py-1" />
+                      <input type="text" value={slot.teacher || ""} onChange={(e) => {
+                        const next = [...settingsDraft.timetables[ttEditDiv][ttEditDay]];
+                        next[idx] = { ...next[idx], teacher: e.target.value };
+                        setSettingsDraft({ ...settingsDraft, timetables: { ...settingsDraft.timetables, [ttEditDiv]: { ...settingsDraft.timetables[ttEditDiv], [ttEditDay]: next } } });
+                      }} placeholder="Teacher" className="rounded border px-2 py-1" />
+                    </div>
+                  ))}
                 </div>
 
-                <button type="submit" className="px-6 py-2.5 rounded-lg bg-navy-900 text-gold-400 text-xs font-bold shadow">
-                  Save All Settings
-                </button>
+                <button type="submit" className="px-6 py-2.5 rounded-lg bg-navy-900 text-gold-400 font-bold">Save All Settings</button>
               </form>
             )}
           </main>
 
-          {/* Student Profile Detail Modal */}
           {selectedStudentProfile && (
             <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-              <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-3 text-xs max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-2 text-xs">
+                <div className="flex justify-between items-center border-b pb-2">
                   <h3 className="text-base font-bold text-navy-900">{selectedStudentProfile.name}</h3>
-                  <button type="button" onClick={() => setSelectedStudentProfile(null)} className="text-slate-400 hover:text-slate-700 text-lg font-bold">
-                    ×
-                  </button>
+                  <button type="button" onClick={() => setSelectedStudentProfile(null)} className="text-lg font-bold">×</button>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-slate-700">
-                  <div><strong>Class:</strong> {selectedStudentProfile.division}</div>
-                  <div><strong>Roll No:</strong> {selectedStudentProfile.rollNo || "-"}</div>
-                  <div><strong>Admission No:</strong> {selectedStudentProfile.admissionNo || "-"}</div>
-                  <div><strong>Sampoorna ID/PEN:</strong> {selectedStudentProfile.sampoornaId || "-"}</div>
-                  <div><strong>DOB:</strong> {selectedStudentProfile.dob || "-"}</div>
-                  <div><strong>Blood Group:</strong> {selectedStudentProfile.bloodGroup || "-"}</div>
-                  <div><strong>Parent:</strong> {selectedStudentProfile.parentName || "-"}</div>
-                  <div><strong>Phone:</strong> {selectedStudentProfile.phone || "-"}</div>
-                  <div><strong>Emergency:</strong> {selectedStudentProfile.emergencyPhone || "-"}</div>
-                  <div><strong>Scholarship:</strong> {selectedStudentProfile.scholarship || "None"}</div>
-                  <div><strong>Clubs:</strong> {selectedStudentProfile.clubs || "-"}</div>
-                  <div><strong>Travel:</strong> {selectedStudentProfile.transport || "-"}</div>
-                </div>
-                <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                  <div><strong>Exam Grades:</strong> {selectedStudentProfile.examGrades || "-"}</div>
-                  <div><strong>Learning Support:</strong> {selectedStudentProfile.learningSupport || "-"}</div>
-                  <div><strong>Health Notes:</strong> {selectedStudentProfile.healthNotes || "-"}</div>
-                  <div><strong>Address:</strong> {selectedStudentProfile.address || "-"}</div>
-                </div>
-                <button type="button" onClick={() => setSelectedStudentProfile(null)} className="w-full py-2 rounded-lg bg-navy-800 text-white font-semibold mt-2">
-                  Close
-                </button>
+                <div><strong>Class:</strong> {selectedStudentProfile.division} • <strong>Roll:</strong> {selectedStudentProfile.rollNo || "-"}</div>
+                <div><strong>Admission No:</strong> {selectedStudentProfile.admissionNo || "-"} • <strong>Blood:</strong> {selectedStudentProfile.bloodGroup || "-"}</div>
+                <div><strong>Parent:</strong> {selectedStudentProfile.parentName || "-"} ({selectedStudentProfile.phone || "-"})</div>
+                <div><strong>Clubs:</strong> {selectedStudentProfile.clubs || "-"}</div>
+                <div><strong>Scholarship:</strong> {selectedStudentProfile.scholarship || "None"}</div>
+                <button type="button" onClick={() => setSelectedStudentProfile(null)} className="w-full py-2 mt-2 rounded-lg bg-navy-800 text-white font-semibold">Close</button>
               </div>
             </div>
           )}
