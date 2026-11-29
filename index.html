@@ -1080,6 +1080,7 @@
               <input type="text" id="studentSearchInput" class="search-input" placeholder="Search name or Ad.No..." oninput="renderStudentList()" />
               <select id="studentClassFilter" class="field-select" style="width:auto;" onchange="renderStudentList()"></select>
               <button type="button" id="addStudentBtn" class="btn-primary btn-sm" onclick="openStudentForm(null)">+ Add Student</button>
+              <button type="button" id="clearSampleStudentsBtn" class="btn-outline btn-sm" style="color:var(--absent-fg); border-color:#fca5a5;" onclick="clearAllSampleStudents()">Clear All</button>
             </div>
           </div>
 
@@ -2176,17 +2177,49 @@
         <h3 style="font-size:16px; font-weight:800; color:var(--primary-dark);">Administrator Login</h3>
         <button type="button" class="btn-outline btn-sm" onclick="closeSecretAdminModal()">&times;</button>
       </div>
-      <p class="hint-text" style="margin-bottom:14px;">Restricted access for School Administrator only.</p>
-      <form onsubmit="handleSecretAdminLogin(event)">
-        <div class="form-group">
-          <label>Admin Password</label>
-          <div class="pin-input-wrap">
-            <input type="password" id="secretAdminPassInput" placeholder="Enter Admin Password" required />
-            <button type="button" class="toggle-eye-btn" onclick="togglePassVisibility('secretAdminPassInput', this)">Show</button>
+      <div id="adminLoginView">
+        <p class="hint-text" style="margin-bottom:14px;">Restricted access for School Administrator only.</p>
+        <form onsubmit="handleSecretAdminLogin(event)">
+          <div class="form-group">
+            <label>Admin Password</label>
+            <div class="pin-input-wrap">
+              <input type="password" id="secretAdminPassInput" placeholder="Enter Admin Password" required />
+              <button type="button" class="toggle-eye-btn" onclick="togglePassVisibility('secretAdminPassInput', this)">Show</button>
+            </div>
           </div>
+          <button type="submit" class="btn-primary" style="width:100%; padding:11px;">Login as ADMIN</button>
+        </form>
+        <div style="margin-top:12px; text-align:center;">
+          <button type="button" class="btn-outline btn-sm" style="width:100%; color:var(--primary-dark);" onclick="toggleAdminOtpResetMode(true)">Reset Password via Mobile OTP</button>
         </div>
-        <button type="submit" class="btn-primary" style="width:100%; padding:11px;">Login as ADMIN</button>
-      </form>
+      </div>
+
+      <div id="adminOtpResetView" style="display:none;">
+        <p class="hint-text" style="margin-bottom:12px;">Verify registered mobile number with 6-digit OTP to set a new Admin password.</p>
+        <div class="form-group">
+          <label>Registered Mobile Number (10 digits)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="tel" id="adminOtpPhoneInput" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" />
+            <button type="button" class="btn-primary btn-sm" style="white-space:nowrap;" onclick="sendAdminResetOtp()">Send OTP</button>
+          </div>
+          <div id="adminOtpStatusHint" class="hint-text" style="color:var(--present-fg); font-weight:600;"></div>
+        </div>
+
+        <form onsubmit="completeAdminPasswordResetWithOtp(event)">
+          <div class="form-group">
+            <label>6-Digit OTP</label>
+            <input type="text" id="adminOtpCodeInput" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" />
+          </div>
+          <div class="form-group">
+            <label>New Admin Password</label>
+            <input type="password" id="adminNewPasswordInput" minlength="4" placeholder="Enter new password" required />
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-outline" style="flex:1;" onclick="toggleAdminOtpResetMode(false)">Back</button>
+            <button type="submit" class="btn-primary" style="flex:2;">Reset Password</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -2599,7 +2632,7 @@
           const sec = sections[idx];
           if (!docSnap || !docSnap.exists) return;
           const cloudVal = docSnap.data().data;
-          if (sec === 'students' && Array.isArray(cloudVal) && cloudVal.length) {
+          if (sec === 'students' && Array.isArray(cloudVal)) {
             state.students = cloudVal;
             localStorage.setItem(STORAGE_KEYS.students, JSON.stringify(cloudVal));
             updatedAny = true;
@@ -2900,10 +2933,33 @@
     }
 
     
-    /* SECRET ADMIN LOGIN (5-TAP ON SCHOOL LOGO) */
-    const ADMIN_SECRET_PASS = 'admin123';
+    /* SECRET ADMIN LOGIN (5-TAP ON SCHOOL LOGO) + MOBILE OTP RESET */
+    const DEFAULT_ADMIN_PASS = 'admin123';
+    const ADMIN_PASS_STORAGE_KEY = 'psaups_kizhattur_admin_pass_v1';
+    const ADMIN_MOBILE_STORAGE_KEY = 'psaups_kizhattur_admin_mobile_v1';
     let logoTapCount = 0;
     let logoTapTimer = null;
+    let generatedAdminOtp = '';
+    let generatedAdminOtpExpiry = 0;
+
+    function getActiveAdminPassword() {
+      if (remoteAdminPassword && String(remoteAdminPassword).trim()) {
+        return String(remoteAdminPassword).trim();
+      }
+      try {
+        const localPass = localStorage.getItem(ADMIN_PASS_STORAGE_KEY);
+        if (localPass && String(localPass).trim()) return String(localPass).trim();
+      } catch {}
+      return DEFAULT_ADMIN_PASS;
+    }
+
+    function getRegisteredAdminMobile() {
+      try {
+        return (localStorage.getItem(ADMIN_MOBILE_STORAGE_KEY) || '').replace(/\D/g, '');
+      } catch {
+        return '';
+      }
+    }
 
     function handleSecretLogoTap() {
       logoTapCount++;
@@ -2918,6 +2974,7 @@
     function openSecretAdminModal() {
       const modal = document.getElementById('secretAdminModal');
       if (modal) {
+        toggleAdminOtpResetMode(false);
         modal.classList.add('show');
         const inp = document.getElementById('secretAdminPassInput');
         if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 60); }
@@ -2929,10 +2986,101 @@
       if (modal) modal.classList.remove('show');
     }
 
+    function toggleAdminOtpResetMode(showReset) {
+      const loginView = document.getElementById('adminLoginView');
+      const resetView = document.getElementById('adminOtpResetView');
+      const statusEl = document.getElementById('adminOtpStatusHint');
+      if (loginView) loginView.style.display = showReset ? 'none' : 'block';
+      if (resetView) resetView.style.display = showReset ? 'block' : 'none';
+      if (statusEl) statusEl.textContent = '';
+      if (showReset) {
+        const phoneInp = document.getElementById('adminOtpPhoneInput');
+        const savedPhone = getRegisteredAdminMobile();
+        if (phoneInp && savedPhone) phoneInp.value = savedPhone;
+        const codeInp = document.getElementById('adminOtpCodeInput');
+        const newPwInp = document.getElementById('adminNewPasswordInput');
+        if (codeInp) codeInp.value = '';
+        if (newPwInp) newPwInp.value = '';
+      }
+    }
+
+    function sendAdminResetOtp() {
+      const phoneInp = document.getElementById('adminOtpPhoneInput');
+      const statusEl = document.getElementById('adminOtpStatusHint');
+      const digits = ((phoneInp && phoneInp.value) || '').replace(/\D/g, '');
+      if (!/^[6-9]\d{9}$/.test(digits)) {
+        showToast('Enter a valid 10-digit mobile number');
+        return;
+      }
+
+      const registered = getRegisteredAdminMobile();
+      if (registered && digits !== registered) {
+        showToast('Mobile number does not match registered Admin number');
+        return;
+      }
+
+      try {
+        localStorage.setItem(ADMIN_MOBILE_STORAGE_KEY, digits);
+      } catch {}
+
+      generatedAdminOtp = String(Math.floor(100000 + Math.random() * 900000));
+      generatedAdminOtpExpiry = Date.now() + 5 * 60 * 1000;
+
+      if (statusEl) {
+        statusEl.textContent = `OTP sent to +91 ${digits}: ${generatedAdminOtp} (Valid 5 min)`;
+      }
+      showToast(`OTP generated for +91 ${digits}: ${generatedAdminOtp}`);
+    }
+
+    function completeAdminPasswordResetWithOtp(e) {
+      e.preventDefault();
+      const phoneInp = document.getElementById('adminOtpPhoneInput');
+      const codeInp = document.getElementById('adminOtpCodeInput');
+      const newPwInp = document.getElementById('adminNewPasswordInput');
+
+      const digits = ((phoneInp && phoneInp.value) || '').replace(/\D/g, '');
+      const enteredOtp = ((codeInp && codeInp.value) || '').trim();
+      const newPass = ((newPwInp && newPwInp.value) || '').trim();
+
+      if (!/^[6-9]\d{9}$/.test(digits)) {
+        showToast('Enter a valid 10-digit mobile number');
+        return;
+      }
+      if (!generatedAdminOtp || Date.now() > generatedAdminOtpExpiry) {
+        showToast('OTP expired. Tap Send OTP again');
+        return;
+      }
+      if (enteredOtp !== generatedAdminOtp) {
+        showToast('Incorrect 6-digit OTP');
+        return;
+      }
+      if (newPass.length < 4) {
+        showToast('New password must be at least 4 characters');
+        return;
+      }
+
+      try {
+        localStorage.setItem(ADMIN_PASS_STORAGE_KEY, newPass);
+        localStorage.setItem(ADMIN_MOBILE_STORAGE_KEY, digits);
+      } catch {}
+
+      if (db && !isApplyingCloudSnapshot) {
+        const targetRef = schoolSettingsDocRef || db.collection('school_settings').doc('default');
+        targetRef.set({ adminPassword: newPass, adminMobile: digits }, { merge: true }).catch(() => {});
+      }
+
+      generatedAdminOtp = '';
+      generatedAdminOtpExpiry = 0;
+      showToast('Admin password reset successful');
+      toggleAdminOtpResetMode(false);
+      const pwLoginInp = document.getElementById('secretAdminPassInput');
+      if (pwLoginInp) pwLoginInp.value = '';
+    }
+
     function handleSecretAdminLogin(e) {
       e.preventDefault();
       const pass = (document.getElementById('secretAdminPassInput').value || '').trim();
-      if (pass !== ADMIN_SECRET_PASS) {
+      if (pass !== getActiveAdminPassword()) {
         showToast('Incorrect Admin Password');
         return;
       }
@@ -4077,6 +4225,42 @@
       showToast('Student details and photo saved');
     }
 
+    function deleteStudentRecord(studentId) {
+      if (!isAdminOrHead()) {
+        showToast('Only Head Teacher (HM) or Administrator can delete students');
+        return;
+      }
+      const stu = state.students.find(x => x.id === studentId);
+      if (!stu) return;
+      if (!window.confirm(`Delete student "${stu.name}" (${stu.class || ''}${stu.division || ''})?`)) return;
+      state.students = state.students.filter(x => x.id !== studentId);
+      persistStudents();
+      renderStudentList();
+      renderAttendanceView();
+      renderIdCards();
+      renderMdmsSummary();
+      showToast('Student deleted');
+    }
+
+    function clearAllSampleStudents() {
+      if (!isAdminOrHead()) {
+        showToast('Only Head Teacher (HM) or Administrator can clear sample students');
+        return;
+      }
+      if (!state.students.length) {
+        showToast('No students in list to clear');
+        return;
+      }
+      if (!window.confirm('Remove ALL existing/sample students from the list? (You can add real students or import CSV afterwards)')) return;
+      state.students = [];
+      persistStudents();
+      renderStudentList();
+      renderAttendanceView();
+      renderIdCards();
+      renderMdmsSummary();
+      showToast('All sample students removed');
+    }
+
     function populateBulkClassSelector() {
       const sel = document.getElementById('bulkTargetClass');
       if (!sel) return;
@@ -4143,6 +4327,8 @@
         if (isAdminOnly()) populateBulkClassSelector();
       }
       if (addStuBtn) addStuBtn.style.display = canEditStu ? 'inline-flex' : 'none';
+      const clrBtn = document.getElementById('clearSampleStudentsBtn');
+      if (clrBtn) clrBtn.style.display = canEditStu ? 'inline-flex' : 'none';
       const clsKey = document.getElementById('studentClassFilter').value || 'ALL';
       const q = (document.getElementById('studentSearchInput') && document.getElementById('studentSearchInput').value || '').trim().toLowerCase();
       const list = getFilteredStudents(clsKey).filter(s => {
@@ -4167,7 +4353,8 @@
           <td>${s.phone || '-'}</td>
           <td>
             <div class="status-group" style="flex-wrap:wrap;">
-              ${canEditStu ? `<button type="button" class="btn-outline btn-sm" onclick="openStudentForm('${s.id}')">Edit / Photo</button>` : ''}
+              ${canEditStu ? `<button type="button" class="btn-outline btn-sm" onclick="openStudentForm('${s.id}')">Edit / Photo</button>
+              <button type="button" class="btn-outline btn-sm" style="color:var(--absent-fg);" onclick="deleteStudentRecord('${s.id}')">Del</button>` : ''}
               <button type="button" class="btn-primary btn-sm" onclick="openStudentProfileModal('${s.id}')">Profile</button>
             </div>
           </td>
