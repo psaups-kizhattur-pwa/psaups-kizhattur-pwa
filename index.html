@@ -663,6 +663,10 @@
           </div>
 
           <div id="attLockBanner" class="lock-info-banner"></div>
+          <div id="mlSubmitWarningBanner" class="att-alert-banner" style="background:#fffbeb; border-color:#f59e0b; border-left-color:#d97706; color:#78350f;">
+            <div class="att-alert-title" style="color:#b45309;">ശ്രദ്ധിക്കുക: അറ്റൻഡൻസ് നിർബന്ധമായും സബ്മിറ്റ് ചെയ്യണം</div>
+            <div id="mlSubmitWarningText">P/A അടയാളപ്പെടുത്തിയ ശേഷം താഴെയുള്ള <strong>Confirm &amp; Save</strong> അമർത്തി <strong>Confirm &amp; Lock</strong> നൽകിയാൽ മാത്രമേ അറ്റൻഡൻസ് സബ്മിറ്റ് ആവുകയുള്ളൂ. സബ്മിറ്റ് ചെയ്യാത്ത അറ്റൻഡൻസ് MDMS-ലും മാസാന്ത റിപ്പോർട്ടിലും കണക്കാക്കില്ല.</div>
+          </div>
 
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="stat-card">
@@ -869,6 +873,24 @@
               <button type="button" class="btn-outline" onclick="resetSchoolBranding()">Reset Default</button>
               <button type="submit" class="btn-primary">Save Name &amp; Logo</button>
             </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">HM &amp; MDMS Login PIN (Admin Only)</h2>
+          <p class="hint-text" style="margin-bottom:10px;">Set or update 4-digit PINs for Head Teacher (HM) and MDMS login.</p>
+          <form onsubmit="saveRolePinsByAdmin(event)">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>HM 4-Digit PIN</label>
+                <input type="text" id="adminHmPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1111" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
+              </div>
+              <div class="form-group">
+                <label>MDMS 4-Digit PIN</label>
+                <input type="text" id="adminMdmsPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="2222" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">Save HM &amp; MDMS PINs</button>
           </form>
         </div>
 
@@ -1792,7 +1814,6 @@
       };
       syncSection('attendance', appState.attendance);
       renderAttendanceTab();
-      renderMonthlyTab();
       renderMdmsTab();
       renderMonthlyTab();
       check1040Alert();
@@ -1857,6 +1878,8 @@ Status: *Absent*`
       const perm = canModifyAttendance(dateStr, clsDiv);
       const isSubmitted = Boolean(appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`]);
       const lockBanner = document.getElementById('attLockBanner');
+      const mlWarn = document.getElementById('mlSubmitWarningBanner');
+      const mlWarnTxt = document.getElementById('mlSubmitWarningText');
       if (lockBanner) {
         if (!perm.allowed && !hol) {
           lockBanner.textContent = perm.reason;
@@ -1866,6 +1889,18 @@ Status: *Absent*`
           lockBanner.classList.add('show');
         } else {
           lockBanner.classList.remove('show');
+        }
+      }
+      if (mlWarn && mlWarnTxt) {
+        if (!hol && appState.session && appState.session.role === 'TEACHER') {
+          if (isSubmitted) {
+            mlWarnTxt.innerHTML = 'ഈ ക്ലാസിന്റെ അറ്റൻഡൻസ് <strong>സബ്മിറ്റ് ചെയ്ത് ലോക്ക് ചെയ്തിട്ടുണ്ട്</strong>. ഇനി തിരുത്താൻ ടീച്ചർക്ക് കഴിയില്ല; മാറ്റം വേണമെങ്കിൽ HM അല്ലെങ്കിൽ Admin-നെ സമീപിക്കുക.';
+          } else {
+            mlWarnTxt.innerHTML = 'അറ്റൻഡൻസ് അടയാളപ്പെടുത്തിയ ശേഷം <strong>നിർബന്ധമായും സബ്മിറ്റ് ചെയ്യണം</strong> (<strong>Confirm &amp; Save</strong> &rarr; <strong>Confirm &amp; Lock</strong>). സബ്മിറ്റ് ചെയ്യാതെ വിട്ടാൽ അറ്റൻഡൻസ് രേഖപ്പെടുത്തില്ല.';
+          }
+          mlWarn.classList.add('show');
+        } else {
+          mlWarn.classList.remove('show');
         }
       }
       const actBtns = document.getElementById('attActionButtons');
@@ -2073,7 +2108,7 @@ Status: *Absent*`
         banner.classList.remove('show');
         return;
       }
-      const dateStr = document.getElementById('attDate').value || getLocalTodayStr();
+      const dateStr = getLocalTodayStr();
       if (!isPast1040AM() || isHoliday(dateStr) || isSunday(dateStr)) {
         banner.classList.remove('show');
         return;
@@ -2167,6 +2202,68 @@ Status: *Absent*`
 
     function isAdmin() {
       return Boolean(appState.session && appState.session.role === 'ADMIN');
+    }
+
+    function getRolePinValue(roleTag, fallbackPin) {
+      const target = String(roleTag || '').toUpperCase();
+      const matched = (appState.teachers || []).find(t => String(t.classCharge || '').toUpperCase() === target);
+      if (matched && /^[0-9]{4}$/.test(String(matched.pin || '').trim())) {
+        return String(matched.pin).trim();
+      }
+      return fallbackPin;
+    }
+
+    function setRolePinRecord(roleTag, roleName, newPin) {
+      const target = String(roleTag || '').toUpperCase();
+      const cleanPin = String(newPin || '').trim();
+      let found = false;
+      appState.teachers = (appState.teachers || []).map(t => {
+        if (String(t.classCharge || '').toUpperCase() === target) {
+          found = true;
+          return { ...t, classCharge: target, pin: cleanPin };
+        }
+        return t;
+      });
+      if (!found) {
+        appState.teachers.push({
+          id: `role-${target.toLowerCase()}`,
+          name: roleName,
+          classCharge: target,
+          pin: cleanPin,
+          phone: ''
+        });
+      }
+    }
+
+    function populateRolePinInputs() {
+      const hmInp = document.getElementById('adminHmPinInput');
+      const mdmsInp = document.getElementById('adminMdmsPinInput');
+      if (hmInp && document.activeElement !== hmInp) {
+        hmInp.value = getRolePinValue('HM', '1111');
+      }
+      if (mdmsInp && document.activeElement !== mdmsInp) {
+        mdmsInp.value = getRolePinValue('MDMS', '2222');
+      }
+    }
+
+    function saveRolePinsByAdmin(e) {
+      e.preventDefault();
+      if (!isAdmin()) {
+        toast('Only Administrator can change HM and MDMS PINs');
+        return;
+      }
+      const hmPin = (document.getElementById('adminHmPinInput').value || '').trim();
+      const mdmsPin = (document.getElementById('adminMdmsPinInput').value || '').trim();
+      if (!/^[0-9]{4}$/.test(hmPin) || !/^[0-9]{4}$/.test(mdmsPin)) {
+        toast('Enter valid 4-digit PINs for HM and MDMS');
+        return;
+      }
+      setRolePinRecord('HM', 'Head Teacher (HM)', hmPin);
+      setRolePinRecord('MDMS', 'MDMS Coordinator', mdmsPin);
+      syncSection('teachers', appState.teachers);
+      renderAdminTeachers();
+      populateRolePinInputs();
+      toast('HM and MDMS PINs updated');
     }
 
     function saveClassTeacher(e) {
@@ -2507,6 +2604,7 @@ Status: *Absent*`
       renderAttendanceTab();
       renderMdmsTab();
       if (isAdmin()) {
+        populateRolePinInputs();
         renderAdminTeachers();
         renderAdminStudents();
       }
