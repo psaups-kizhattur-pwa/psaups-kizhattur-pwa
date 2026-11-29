@@ -44,9 +44,11 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       line-height: 1.45;
       min-height: 100vh;
+      min-height: 100dvh;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-tap-highlight-color: rgba(11, 37, 69, 0.12);
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
@@ -83,7 +85,7 @@
       background: #fff; color: var(--primary-dark);
       display: grid; place-items: center; font-weight: 800; font-size: 11px;
       border: 2px solid var(--accent); flex-shrink: 0; cursor: pointer; user-select: none;
-      overflow: hidden;
+      overflow: hidden; touch-action: manipulation;
     }
     .brand-logo img {
       width: 100%; height: 100%; object-fit: cover; display: block;
@@ -125,6 +127,7 @@
       justify-content: center;
       gap: 5px;
       text-decoration: none;
+      touch-action: manipulation;
     }
 
     .btn-primary { background: var(--primary); color: #fff; }
@@ -153,6 +156,30 @@
       margin-bottom: 12px;
     }
 
+    .login-logo-center {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--primary-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 26px;
+      border: 3px solid var(--accent);
+      margin: 2px auto 10px;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      box-shadow: 0 6px 16px rgba(11, 37, 69, 0.14);
+    }
+    .login-logo-center img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .login-heading { font-size: 17px; font-weight: 800; color: var(--primary-dark); text-align: center; }
     .login-desc { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 12px; }
     .hint-text { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
@@ -201,8 +228,10 @@
 
     input[type="text"], input[type="password"], input[type="tel"], input[type="date"], input[type="number"], select.field-select, textarea {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       min-height: 42px;
-      padding: 8px 10px;
+      padding: 8px 9px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       font-size: 16px;
@@ -229,7 +258,8 @@
       font-size: 11px;
     }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-2 > * { min-width: 0; }
     .grid-3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
 
     .nav-tabs {
@@ -237,14 +267,16 @@
       gap: 6px;
       overflow-x: auto;
       position: sticky;
-      top: 54px;
+      top: var(--header-h, 88px);
       z-index: 30;
       background: var(--bg);
-      padding: 5px 2px 7px;
+      padding: 6px 2px 7px;
       margin-bottom: 10px;
       border-bottom: 1px solid var(--border);
       -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .nav-tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
       background: var(--surface);
       color: var(--muted);
@@ -325,7 +357,8 @@
       -webkit-overflow-scrolling: touch;
     }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 7px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    td.wrap-cell { white-space: normal; word-break: break-word; min-width: 96px; max-width: 150px; line-height: 1.25; }
     th { background: var(--surface-alt); font-weight: 700; color: #334155; }
 
     tr.att-row-present { background: #f0fdf4; }
@@ -403,6 +436,8 @@
       border: 2px solid var(--accent);
       max-width: 420px;
       width: 100%;
+      max-height: 88dvh;
+      overflow-y: auto;
       padding: 16px;
       box-shadow: 0 20px 40px rgba(0,0,0,0.28);
     }
@@ -427,8 +462,8 @@
     .toast.show { display: block; }
 
     .mobile-bottom-nav {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      display: flex;
+      justify-content: space-around;
       position: fixed;
       left: 0;
       right: 0;
@@ -442,12 +477,13 @@
     }
     .mobile-bottom-nav.hidden-nav { display: none !important; }
     .mob-nav-btn {
+      flex: 1 1 0;
       background: transparent;
       color: #475569;
       border-radius: 8px;
-      padding: 4px;
+      padding: 4px 2px;
       min-height: 46px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
@@ -476,7 +512,7 @@
     </div>
     <div class="header-actions">
       <span class="role-badge" id="liveClockBadge">--:--:-- | ----/--/--</span>
-      <span class="cloud-sync-pill" id="cloudSyncBadge">Cloud Synced</span>
+      <span class="cloud-sync-pill" id="cloudSyncBadge" onclick="showSyncStatusInfo()" style="cursor:pointer;">Cloud Synced</span>
       <span class="role-badge" id="activeRoleBadge">Logged Out</span>
       <button type="button" class="btn-light btn-sm" id="logoutBtn" style="display:none;" onclick="logoutUser()">Logout</button>
     </div>
@@ -485,8 +521,9 @@
   <main class="container">
     <section id="loginSection">
       <div class="card">
+        <div class="login-logo-center" id="loginLogoBox" onclick="handleSecretLogoTap()" title="Tap 5 times for Admin Login">PS</div>
         <div class="login-heading" id="loginSchoolHeading">PSAUP SCHOOL KIZHATTUR</div>
-        <div class="login-desc">Select role to sign in (Mobile View Only)</div>
+        <div class="login-desc" style="font-weight:700; color:var(--primary); margin-top:4px; margin-bottom:10px;">Select Your Role</div>
 
         <div class="role-grid">
           <button type="button" class="role-card-btn" data-role="TEACHER" onclick="selectRole('TEACHER')">
@@ -763,7 +800,10 @@
             </div>
             <div class="form-group">
               <label>Change School Logo (Image)</label>
-              <input type="file" id="cfgSchoolLogoFile" accept="image/*" onchange="handleSchoolLogoUpload(event)" style="font-size:12px; padding:6px;" />
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div id="adminLogoPreview" class="brand-logo" style="width:44px; height:44px; cursor:default;">PS</div>
+                <input type="file" id="cfgSchoolLogoFile" accept="image/*" onchange="handleSchoolLogoUpload(event)" style="font-size:12px; padding:6px; flex:1; min-width:0;" />
+              </div>
             </div>
             <div class="grid-2">
               <button type="button" class="btn-outline" onclick="resetSchoolBranding()">Reset Default</button>
@@ -945,6 +985,10 @@
       <span>&#128226;</span>
       <span>HM</span>
     </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="adminTab" onclick="mobGo('adminTab', this)" style="display:none;">
+      <span>&#9881;&#65039;</span>
+      <span>Admin</span>
+    </button>
   </nav>
 
   <script>
@@ -1020,6 +1064,30 @@
       el.classList.toggle('offline', offline);
     }
 
+    let lastSyncError = '';
+    function showSyncStatusInfo() {
+      if (lastSyncError) {
+        toast('Local Mode: ' + lastSyncError);
+      } else {
+        toast(document.getElementById('cloudSyncBadge').textContent);
+      }
+    }
+
+    function getLocalTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function syncHeaderHeightVar() {
+      const hdr = document.querySelector('.app-header');
+      if (hdr) {
+        document.documentElement.style.setProperty('--header-h', hdr.offsetHeight + 'px');
+      }
+    }
+
     function saveLocal() {
       try {
         localStorage.setItem(KEYS.students, JSON.stringify(appState.students));
@@ -1028,7 +1096,9 @@
         localStorage.setItem(KEYS.holidays, JSON.stringify(appState.holidays));
         localStorage.setItem(KEYS.notices, JSON.stringify(appState.notices));
         localStorage.setItem(KEYS.branding, JSON.stringify(appState.branding));
-      } catch {}
+      } catch (err) {
+        toast('Storage full on device. Use a smaller logo image.');
+      }
     }
 
     async function syncSection(section, val) {
@@ -1038,7 +1108,8 @@
         setSyncPill('Syncing...', false);
         await db.collection('psaups_simple_v1').doc(section).set({ data: val, updatedAt: new Date().toISOString() });
         setSyncPill('Cloud Synced', false);
-      } catch {
+      } catch (err) {
+        lastSyncError = (err && err.message) ? err.message : 'Cloud sync unavailable';
         setSyncPill('Local Mode', true);
       }
     }
@@ -1065,9 +1136,10 @@
             } finally {
               applyingCloud = false;
             }
-          }, () => setSyncPill('Local Mode', true));
+          }, err => { lastSyncError = (err && err.code) ? `Firestore (${err.code})` : 'Check Firestore Rules'; setSyncPill('Local Mode', true); });
         });
-      } catch {
+      } catch (err) {
+        lastSyncError = (err && err.message) ? err.message : 'Cloud sync unavailable';
         setSyncPill('Local Mode', true);
       }
     }
@@ -1084,7 +1156,7 @@
       } catch {}
       try { appState.session = JSON.parse(localStorage.getItem(KEYS.session)) || null; } catch { appState.session = null; }
 
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalTodayStr();
       ['attDate', 'mdmsDate', 'hmHolidayDate'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = today;
@@ -1097,10 +1169,16 @@
       return (appState.branding && appState.branding.name) ? appState.branding.name : 'PSAUP SCHOOL KIZHATTUR';
     }
 
+    let lastManifestSig = '';
+    let lastManifestBlobUrl = '';
     function setupInlinePwaManifest() {
       try {
         const sName = getSchoolName();
         const b = appState.branding || {};
+        const sig = sName + '::' + (b.logo ? b.logo.slice(0, 64) + b.logo.length : 'none');
+        if (sig === lastManifestSig) return;
+        lastManifestSig = sig;
+
         const iconUrl = (b.logo && b.logo.startsWith('data:image'))
           ? b.logo
           : `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect width="192" height="192" rx="96" fill="#0b2545"/><circle cx="96" cy="96" r="88" fill="none" stroke="#c89b3c" stroke-width="6"/><text x="96" y="114" font-size="64" font-weight="800" font-family="Arial,sans-serif" fill="#ffffff" text-anchor="middle">PS</text></svg>')}`;
@@ -1125,15 +1203,18 @@
             { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any' }
           ]
         };
+        if (lastManifestBlobUrl) {
+          try { URL.revokeObjectURL(lastManifestBlobUrl); } catch {}
+        }
         const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-        const mUrl = URL.createObjectURL(blob);
+        lastManifestBlobUrl = URL.createObjectURL(blob);
         let mLink = document.querySelector('link[rel="manifest"]');
         if (!mLink) {
           mLink = document.createElement('link');
           mLink.rel = 'manifest';
           document.head.appendChild(mLink);
         }
-        mLink.href = mUrl;
+        mLink.href = lastManifestBlobUrl;
       } catch {}
     }
 
@@ -1174,19 +1255,22 @@
       if (hTitle) hTitle.textContent = sName;
       if (hSub) hSub.textContent = sSub;
       if (lHead) lHead.textContent = sName;
-      if (logoBox) {
+      const initials = sName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'PS';
+      const logoTargets = [logoBox, document.getElementById('loginLogoBox'), document.getElementById('adminLogoPreview')];
+      logoTargets.forEach(box => {
+        if (!box) return;
         if (b.logo && b.logo.startsWith('data:image')) {
-          logoBox.innerHTML = `<img src="${b.logo}" alt="Logo" />`;
+          box.innerHTML = `<img src="${b.logo}" alt="Logo" />`;
         } else {
-          const initials = sName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'PS';
-          logoBox.textContent = initials;
+          box.textContent = initials;
         }
-      }
+      });
       const nameInp = document.getElementById('cfgSchoolName');
       const subInp = document.getElementById('cfgSchoolSub');
       if (nameInp && document.activeElement !== nameInp) nameInp.value = sName;
       if (subInp && document.activeElement !== subInp) subInp.value = sSub;
       setupInlinePwaManifest();
+      syncHeaderHeightVar();
     }
 
     function resizeLogoDataUrl(file, maxDim = 256) {
@@ -1209,7 +1293,7 @@
             c.width = width;
             c.height = height;
             c.getContext('2d').drawImage(img, 0, 0, width, height);
-            resolve(c.toDataURL('image/png'));
+            resolve(c.toDataURL('image/jpeg', 0.85));
           };
           img.onerror = reject;
           img.src = ev.target.result;
@@ -1224,13 +1308,15 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        const dataUrl = await resizeLogoDataUrl(file, 256);
+        const dataUrl = await resizeLogoDataUrl(file, 160);
         appState.branding = { ...(appState.branding || {}), logo: dataUrl };
         applySchoolBranding();
-        syncSection('branding', appState.branding);
+        await syncSection('branding', appState.branding);
         toast('School logo updated');
       } catch {
         toast('Failed to load logo image');
+      } finally {
+        e.target.value = '';
       }
     }
 
@@ -1419,6 +1505,10 @@
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.style.display = allowed.includes(btn.getAttribute('data-tab')) ? 'inline-flex' : 'none';
       });
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        btn.style.display = allowed.includes(btn.getAttribute('data-mob-tab')) ? 'flex' : 'none';
+      });
+      syncHeaderHeightVar();
 
       const attSel = document.getElementById('attClassSelect');
       if (role === 'TEACHER') {
@@ -1550,7 +1640,7 @@ Status: *Absent*`
     }
 
     function renderAttendanceTab() {
-      const dateStr = document.getElementById('attDate').value || new Date().toISOString().split('T')[0];
+      const dateStr = document.getElementById('attDate').value || getLocalTodayStr();
       const clsDiv = document.getElementById('attClassSelect').value || '7-C';
       const list = getClassStudents(clsDiv);
       const map = ensureAttMap(dateStr, clsDiv);
@@ -1609,7 +1699,7 @@ Status: *Absent*`
 
         tr.innerHTML = `
           <td><strong>${s.rollNo || (idx + 1)}</strong></td>
-          <td><strong>${s.name}</strong></td>
+          <td class="wrap-cell"><strong>${s.name}</strong></td>
           <td>${statusBtns}</td>
           <td>${alertBtn}</td>
         `;
@@ -1618,14 +1708,26 @@ Status: *Absent*`
     }
 
     let lastBeepAt = 0;
+    let sharedAudioCtx = null;
+    function unlockMobileAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+      } catch {}
+    }
+    window.addEventListener('touchstart', unlockMobileAudio, { once: true, passive: true });
+    window.addEventListener('click', unlockMobileAudio, { once: true });
+
     function playAlertBeep(manual = false) {
       const nowMs = Date.now();
       if (!manual && (nowMs - lastBeepAt) < 25000) return;
       lastBeepAt = nowMs;
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        unlockMobileAudio();
+        const ctx = sharedAudioCtx;
+        if (!ctx) return;
         if (ctx.state === 'suspended') ctx.resume();
         const beeps = [0, 0.24, 0.48];
         beeps.forEach(offset => {
@@ -1779,7 +1881,7 @@ Status: *Absent*`
         banner.classList.remove('show');
         return;
       }
-      const dateStr = document.getElementById('attDate').value || new Date().toISOString().split('T')[0];
+      const dateStr = document.getElementById('attDate').value || getLocalTodayStr();
       if (!isPast1040AM() || isHoliday(dateStr) || isSunday(dateStr)) {
         banner.classList.remove('show');
         return;
@@ -2012,7 +2114,7 @@ Status: *Absent*`
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${s.rollNo || (idx + 1)}</td>
-          <td><strong>${s.name}</strong></td>
+          <td class="wrap-cell"><strong>${s.name}</strong></td>
           <td>${s.classDiv}</td>
           <td>${s.gender === 'Female' ? 'F' : 'M'}</td>
           <td>
@@ -2160,6 +2262,8 @@ Status: *Absent*`
     setupInlinePwaManifest();
     applySchoolBranding();
     updateLiveDateTime();
+    syncHeaderHeightVar();
+    window.addEventListener('resize', syncHeaderHeightVar);
     initCloud();
     setInterval(updateLiveDateTime, 1000);
     setInterval(check1040Alert, 30000);
