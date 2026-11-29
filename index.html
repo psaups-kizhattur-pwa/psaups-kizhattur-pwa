@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b2545" />
+
   <title>PSAUP SCHOOL KIZHATTUR — Attendance & MDMS Mobile App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -294,7 +299,6 @@
     }
     .staff-notice-banner.show { display: block; }
 
-    /* Red Holiday Highlight */
     .holiday-red-banner {
       display: none;
       background: var(--holiday-bg);
@@ -471,6 +475,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <span class="role-badge" id="liveClockBadge">--:--:-- | ----/--/--</span>
       <span class="cloud-sync-pill" id="cloudSyncBadge">Cloud Synced</span>
       <span class="role-badge" id="activeRoleBadge">Logged Out</span>
       <button type="button" class="btn-light btn-sm" id="logoutBtn" style="display:none;" onclick="logoutUser()">Logout</button>
@@ -478,7 +483,6 @@
   </header>
 
   <main class="container">
-    <!-- LOGIN SECTION (TEACHER, HM, MDMS — OA REMOVED; ADMIN VIA 5-TAP LOGO) -->
     <section id="loginSection">
       <div class="card">
         <div class="login-heading" id="loginSchoolHeading">PSAUP SCHOOL KIZHATTUR</div>
@@ -502,7 +506,6 @@
           </button>
         </div>
 
-        <!-- TEACHER LOGIN -->
         <form id="panel-TEACHER" class="role-panel" onsubmit="handleLogin(event, 'TEACHER')">
           <h3 style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary-dark);">Class Teacher Login</h3>
           <div class="grid-2">
@@ -516,8 +519,12 @@
             </div>
             <div class="form-group">
               <label>Division</label>
-              <select id="loginDiv" class="field-select"></select>
+              <select id="loginDiv" class="field-select" onchange="updateLoginTeacherPreview()"></select>
             </div>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>Class Teacher</label>
+            <div id="loginTeacherNamePreview" style="padding:8px 10px; border-radius:10px; background:#e6eef8; border:1px solid #cbd5e1; font-size:13px; font-weight:800; color:var(--primary-dark);">Class Teacher</div>
           </div>
           <div class="form-group">
             <label>4-Digit PIN</label>
@@ -529,7 +536,6 @@
           <button type="submit" class="btn-primary" style="width:100%;">Login as Class Teacher</button>
         </form>
 
-        <!-- HM LOGIN -->
         <form id="panel-HM" class="role-panel" onsubmit="handleLogin(event, 'HM')">
           <h3 style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary-dark);">Head Teacher (HM) Login</h3>
           <div class="form-group">
@@ -542,7 +548,6 @@
           <button type="submit" class="btn-primary" style="width:100%;">Login as HM</button>
         </form>
 
-        <!-- MDMS LOGIN (READ-ONLY) -->
         <form id="panel-MDMS" class="role-panel" onsubmit="handleLogin(event, 'MDMS')">
           <h3 style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary-dark);">MDMS Login (Read-Only)</h3>
           <div class="form-group">
@@ -554,18 +559,23 @@
           </div>
           <button type="submit" class="btn-primary" style="width:100%;">Login as MDMS</button>
         </form>
+        <div style="margin-top:10px; text-align:center;">
+          <button type="button" class="btn-outline btn-sm" id="installAppBtn" style="width:100%;" onclick="triggerInstallOrGuide()">
+            Install / Add to Home Screen (Android &amp; iPhone)
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- DASHBOARD SECTION -->
     <section id="dashboardSection" style="display:none;">
-      <!-- 10:40 AM MISSING ATTENDANCE ALERT -->
       <div id="missingAlertBanner" class="att-alert-banner">
-        <div class="att-alert-title">10:40 AM Attendance Alert</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
+          <div class="att-alert-title" style="margin:0;">10:40 AM Attendance Alert</div>
+          <button type="button" class="btn-danger btn-sm" style="min-height:28px; padding:3px 8px; font-size:10.5px;" onclick="playAlertBeep(true)">&#128266; Beep</button>
+        </div>
         <div id="missingAlertText"></div>
       </div>
 
-      <!-- HM STAFF NOTICE BANNER -->
       <div id="staffNoticeBanner" class="staff-notice-banner">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
           <strong style="font-size:13px; color:var(--primary-dark);" id="staffNoticeTitle">Staff Notice</strong>
@@ -574,7 +584,6 @@
         <div id="staffNoticeBody"></div>
       </div>
 
-      <!-- TABS -->
       <div class="nav-tabs">
         <button type="button" class="btn tab-btn active" data-tab="attendanceTab" onclick="switchTab('attendanceTab', this)">Attendance</button>
         <button type="button" class="btn tab-btn" data-tab="mdmsTab" onclick="switchTab('mdmsTab', this)">MDMS Report</button>
@@ -582,7 +591,6 @@
         <button type="button" class="btn tab-btn" data-tab="adminTab" onclick="switchTab('adminTab', this)">Admin (Teachers &amp; Students)</button>
       </div>
 
-      <!-- TAB 1: DAILY ATTENDANCE & ABSENT WHATSAPP ALERT -->
       <div id="attendanceTab" class="tab-view active">
         <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">Class Attendance Register</h2>
@@ -598,7 +606,6 @@
             </div>
           </div>
 
-          <!-- RED HOLIDAY BANNER -->
           <div id="holidayRedBanner" class="holiday-red-banner">
             <div style="font-weight:800; font-size:13px;">HOLIDAY DECLARED</div>
             <div id="holidayRedReason" style="margin-top:2px;"></div>
@@ -645,20 +652,21 @@
         </div>
       </div>
 
-      <!-- TAB 2: MDMS READ-ONLY REPORT (PER CLASS & DIVISION BOYS / GIRLS / TOTAL + UNRECORDED) -->
       <div id="mdmsTab" class="tab-view">
         <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">MDMS Attendance Report (Read-Only)</h2>
-          <p class="hint-text" style="margin-bottom:10px;">Shows Boys, Girls, and Total Present for every class and division. Editing is disabled.</p>
+          <p class="hint-text" style="margin-bottom:10px;">Class-wise &amp; Division-wise Boys, Girls, and Total Present. Editing is disabled.</p>
 
           <div class="form-group">
             <label>Report Date</label>
             <input type="date" id="mdmsDate" onchange="renderMdmsTab()" />
           </div>
 
-          <!-- UNRECORDED CLASSES ALERT FOR MDMS -->
           <div id="mdmsUnrecordedBox" class="att-alert-banner" style="display:block; background:#fff1f2; border-color:#f43f5e; border-left-color:#e11d48; color:#881337;">
-            <div class="att-alert-title" style="color:#be123c;">Attendance Not Taken Classes</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
+              <div class="att-alert-title" style="color:#be123c; margin:0;">10:40 AM Attendance Alert</div>
+              <button type="button" class="btn-danger btn-sm" style="min-height:28px; padding:3px 8px; font-size:10.5px;" onclick="playAlertBeep(true)">&#128266; Beep</button>
+            </div>
             <div id="mdmsUnrecordedList">Checking...</div>
           </div>
 
@@ -673,6 +681,23 @@
             </div>
           </div>
 
+          <h3 style="font-size:13px; font-weight:800; color:var(--primary-dark); margin:10px 0 6px;">Class-Wise Total Summary (Boys / Girls / Total)</h3>
+          <div class="att-table-wrap" style="margin-bottom:12px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Boys</th>
+                  <th>Girls</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="mdmsClassSummaryBody"></tbody>
+              <tfoot id="mdmsClassSummaryFoot" style="font-weight:800; background:var(--surface-alt);"></tfoot>
+            </table>
+          </div>
+
+          <h3 style="font-size:13px; font-weight:800; color:var(--primary-dark); margin:10px 0 6px;">Division-Wise Attendance</h3>
           <div class="att-table-wrap">
             <table>
               <thead>
@@ -691,7 +716,6 @@
         </div>
       </div>
 
-      <!-- TAB 3: HM HOLIDAY MARKING (RED IN REGISTER) & STAFF NOTICE -->
       <div id="hmNoticeTab" class="tab-view">
         <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">HM Holiday Marking (Red Highlight)</h2>
@@ -725,7 +749,6 @@
         </div>
       </div>
 
-      <!-- TAB 4: ADMIN ONLY — SCHOOL BRANDING, CLASS TEACHERS & STUDENTS -->
       <div id="adminTab" class="tab-view">
         <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">School Name &amp; Logo (Admin Only)</h2>
@@ -876,7 +899,6 @@
     </section>
   </main>
 
-  <!-- SECRET ADMIN LOGIN MODAL -->
   <div class="modal-backdrop" id="adminLoginModal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -890,6 +912,21 @@
         </div>
         <button type="submit" class="btn-primary" style="width:100%;">Login as ADMIN</button>
       </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="installGuideModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:15px; font-weight:800; color:var(--primary-dark);">Install / Add to Home Screen</h3>
+        <button type="button" class="btn-outline btn-sm" onclick="closeInstallGuideModal()">&times;</button>
+      </div>
+      <div style="font-size:12.5px; line-height:1.55; color:var(--text);">
+        <p style="margin-bottom:8px;"><strong>Android (Chrome):</strong> Tap the <strong>3-dot menu (&#8942;)</strong> on top right &rarr; <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
+        <p style="margin-bottom:8px;"><strong>iPhone (Safari):</strong> Tap the <strong>Share icon</strong> &rarr; scroll down &rarr; <strong>Add to Home Screen</strong>.</p>
+        <p style="color:var(--muted); font-size:11.5px;">Note: For automatic install prompt across all phones, host this HTML file over HTTPS (e.g., GitHub Pages / Firebase Hosting).</p>
+      </div>
+      <button type="button" class="btn-primary" style="width:100%; margin-top:12px;" onclick="closeInstallGuideModal()">Got it</button>
     </div>
   </div>
 
@@ -1060,6 +1097,71 @@
       return (appState.branding && appState.branding.name) ? appState.branding.name : 'PSAUP SCHOOL KIZHATTUR';
     }
 
+    function setupInlinePwaManifest() {
+      try {
+        const sName = getSchoolName();
+        const b = appState.branding || {};
+        const iconUrl = (b.logo && b.logo.startsWith('data:image'))
+          ? b.logo
+          : `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect width="192" height="192" rx="96" fill="#0b2545"/><circle cx="96" cy="96" r="88" fill="none" stroke="#c89b3c" stroke-width="6"/><text x="96" y="114" font-size="64" font-weight="800" font-family="Arial,sans-serif" fill="#ffffff" text-anchor="middle">PS</text></svg>')}`;
+
+        let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+        if (!appleLink) {
+          appleLink = document.createElement('link');
+          appleLink.rel = 'apple-touch-icon';
+          document.head.appendChild(appleLink);
+        }
+        appleLink.href = iconUrl;
+
+        const manifestObj = {
+          name: sName,
+          short_name: sName.slice(0, 14) || 'School App',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#f4f6fb',
+          theme_color: '#0b2545',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const mUrl = URL.createObjectURL(blob);
+        let mLink = document.querySelector('link[rel="manifest"]');
+        if (!mLink) {
+          mLink = document.createElement('link');
+          mLink.rel = 'manifest';
+          document.head.appendChild(mLink);
+        }
+        mLink.href = mUrl;
+      } catch {}
+    }
+
+    let deferredPwaPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+
+    async function triggerInstallOrGuide() {
+      if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        const choice = await deferredPwaPrompt.userChoice;
+        deferredPwaPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          toast('App installed');
+        }
+        return;
+      }
+      document.getElementById('installGuideModal').classList.add('show');
+    }
+
+    function closeInstallGuideModal() {
+      document.getElementById('installGuideModal').classList.remove('show');
+    }
+
     function applySchoolBranding() {
       const b = appState.branding || { name: 'PSAUP SCHOOL KIZHATTUR', sub: 'Kizhattoor, Malappuram, Kerala 679325', logo: '' };
       const sName = b.name || 'PSAUP SCHOOL KIZHATTUR';
@@ -1084,6 +1186,7 @@
       const subInp = document.getElementById('cfgSchoolSub');
       if (nameInp && document.activeElement !== nameInp) nameInp.value = sName;
       if (subInp && document.activeElement !== subInp) subInp.value = sSub;
+      setupInlinePwaManifest();
     }
 
     function resizeLogoDataUrl(file, maxDim = 256) {
@@ -1161,11 +1264,32 @@
       toast('Reset to default school name & logo');
     }
 
+    function updateLoginTeacherPreview() {
+      const cls = document.getElementById('loginClass').value || '7';
+      const div = document.getElementById('loginDiv').value || 'A';
+      const clsDiv = `${cls}-${div}`;
+      const matched = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === clsDiv);
+      const el = document.getElementById('loginTeacherNamePreview');
+      if (el) {
+        el.textContent = matched && matched.name ? `${matched.name} (${clsDiv})` : `Class ${clsDiv} Teacher`;
+      }
+    }
+
     function syncLoginDivisions() {
       const cls = document.getElementById('loginClass').value || '7';
       const divSel = document.getElementById('loginDiv');
       const divs = DEFAULT_CLASSES.filter(c => c.startsWith(cls + '-')).map(c => c.split('-')[1]);
       divSel.innerHTML = divs.map(d => `<option value="${d}" ${cls === '7' && d === 'C' ? 'selected' : ''}>Div ${d}</option>`).join('');
+      updateLoginTeacherPreview();
+    }
+
+    function updateLiveDateTime() {
+      const el = document.getElementById('liveClockBadge');
+      if (!el) return;
+      const now = new Date();
+      const datePart = now.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const timePart = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      el.textContent = `${datePart} | ${timePart}`;
     }
 
     function populateClassDropdowns() {
@@ -1260,6 +1384,8 @@
 
       localStorage.setItem(KEYS.session, JSON.stringify(appState.session));
       applySession();
+      lastBeepAt = 0;
+      check1040Alert();
       toast(`Logged in as ${appState.session.role}`);
     }
 
@@ -1281,7 +1407,7 @@
       document.getElementById('logoutBtn').style.display = 'inline-flex';
       document.getElementById('bottomNav').classList.remove('hidden-nav');
       document.getElementById('activeRoleBadge').textContent =
-        role === 'TEACHER' ? `TEACHER (${appState.session.assignedClass})` : role;
+        role === 'TEACHER' ? `${appState.session.userName} (${appState.session.assignedClass})` : role;
 
       const tabMap = {
         TEACHER: ['attendanceTab'],
@@ -1491,6 +1617,33 @@ Status: *Absent*`
       });
     }
 
+    let lastBeepAt = 0;
+    function playAlertBeep(manual = false) {
+      const nowMs = Date.now();
+      if (!manual && (nowMs - lastBeepAt) < 25000) return;
+      lastBeepAt = nowMs;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+        const beeps = [0, 0.24, 0.48];
+        beeps.forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime + offset);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.19);
+        });
+      } catch {}
+    }
+
     function renderMdmsTab() {
       const dateStr = document.getElementById('mdmsDate').value || document.getElementById('attDate').value;
       const hol = appState.holidays[dateStr];
@@ -1499,17 +1652,32 @@ Status: *Absent*`
       const unrecEl = document.getElementById('mdmsUnrecordedList');
       const tbody = document.getElementById('mdmsTableBody');
       const tfoot = document.getElementById('mdmsTableFoot');
+      const clsBody = document.getElementById('mdmsClassSummaryBody');
+      const clsFoot = document.getElementById('mdmsClassSummaryFoot');
       tbody.innerHTML = '';
+      if (clsBody) clsBody.innerHTML = '';
 
       let sumBoysP = 0, sumBoysT = 0, sumGirlsP = 0, sumGirlsT = 0, sumTotP = 0;
       const missingClasses = [];
+      const classTotals = {
+        '5': { bp: 0, bt: 0, gp: 0, gt: 0, tp: 0, tt: 0 },
+        '6': { bp: 0, bt: 0, gp: 0, gt: 0, tp: 0, tt: 0 },
+        '7': { bp: 0, bt: 0, gp: 0, gt: 0, tp: 0, tt: 0 }
+      };
 
       DEFAULT_CLASSES.forEach(clsDiv => {
+        const grade = clsDiv.split('-')[0];
         const stu = getClassStudents(clsDiv);
         const boys = stu.filter(s => String(s.gender).toLowerCase() === 'male');
         const girls = stu.filter(s => String(s.gender).toLowerCase() === 'female');
         const sub = appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`];
         const map = appState.attendance[`${dateStr}__${clsDiv}`] || {};
+
+        if (classTotals[grade]) {
+          classTotals[grade].bt += boys.length;
+          classTotals[grade].gt += girls.length;
+          classTotals[grade].tt += stu.length;
+        }
 
         let statusBadge = '';
         let bCount = `- / ${boys.length}`;
@@ -1529,9 +1697,14 @@ Status: *Absent*`
           sumBoysP += bp; sumBoysT += boys.length;
           sumGirlsP += gp; sumGirlsT += girls.length;
           sumTotP += tp;
+          if (classTotals[grade]) {
+            classTotals[grade].bp += bp;
+            classTotals[grade].gp += gp;
+            classTotals[grade].tp += tp;
+          }
           bCount = `${bp} / ${boys.length}`;
           gCount = `${gp} / ${girls.length}`;
-          totCell = `${tp}`;
+          totCell = `${tp} / ${stu.length}`;
           statusBadge = `<span class="status-pill pill-recorded">Recorded</span>`;
         } else {
           missingClasses.push(clsDiv);
@@ -1550,12 +1723,39 @@ Status: *Absent*`
         tbody.appendChild(tr);
       });
 
+      if (clsBody) {
+        ['5', '6', '7'].forEach(gr => {
+          const ct = classTotals[gr];
+          const tr = document.createElement('tr');
+          if (hol) tr.className = 'holiday-row-red';
+          tr.innerHTML = `
+            <td><strong>Class ${gr}</strong></td>
+            <td style="color:#1d4ed8; font-weight:700;">${hol ? '-' : `${ct.bp} / ${ct.bt}`}</td>
+            <td style="color:#be185d; font-weight:700;">${hol ? '-' : `${ct.gp} / ${ct.gt}`}</td>
+            <td style="color:var(--present-fg); font-weight:800;">${hol ? 'Holiday' : `${ct.tp} / ${ct.tt}`}</td>
+          `;
+          clsBody.appendChild(tr);
+        });
+      }
+
+      if (clsFoot) {
+        clsFoot.innerHTML = `
+          <tr>
+            <td>All Classes</td>
+            <td style="color:#1d4ed8;">${sumBoysP} / ${sumBoysT}</td>
+            <td style="color:#be185d;">${sumGirlsP} / ${sumGirlsT}</td>
+            <td style="color:var(--present-fg);">${sumTotP} / ${sumBoysT + sumGirlsT}</td>
+          </tr>
+        `;
+      }
+
       if (hol) {
         unrecEl.innerHTML = `<span style="color:#991b1b; font-weight:800;">Holiday: ${hol.reason || 'School Holiday'}</span>`;
       } else if (sun) {
         unrecEl.textContent = 'Sunday — No class attendance required.';
       } else if (missingClasses.length) {
-        unrecEl.innerHTML = `<strong>${missingClasses.join(', ')}</strong>`;
+        const lateTag = isPast1040AM() ? '10:40 AM Passed — ' : '';
+        unrecEl.innerHTML = `<span>${lateTag}Attendance Not Taken:</span> <strong>${missingClasses.join(', ')}</strong>`;
       } else {
         unrecEl.innerHTML = `<span style="color:var(--present-fg); font-weight:700;">All active classes recorded.</span>`;
       }
@@ -1567,7 +1767,7 @@ Status: *Absent*`
           <td colspan="2">Total</td>
           <td style="color:#1d4ed8;">${sumBoysP} / ${sumBoysT}</td>
           <td style="color:#be185d;">${sumGirlsP} / ${sumGirlsT}</td>
-          <td style="color:var(--present-fg);">${sumTotP}</td>
+          <td style="color:var(--present-fg);">${sumTotP} / ${sumBoysT + sumGirlsT}</td>
         </tr>
       `;
     }
@@ -1575,7 +1775,7 @@ Status: *Absent*`
     function check1040Alert() {
       const banner = document.getElementById('missingAlertBanner');
       const txtEl = document.getElementById('missingAlertText');
-      if (!appState.session || appState.session.role === 'MDMS') {
+      if (!appState.session) {
         banner.classList.remove('show');
         return;
       }
@@ -1595,12 +1795,14 @@ Status: *Absent*`
         if (missing.includes(myCls)) {
           txtEl.textContent = `10:40 AM passed! Attendance for Class ${myCls} (${dateStr}) is not submitted yet.`;
           banner.classList.add('show');
+          playAlertBeep(false);
         } else {
           banner.classList.remove('show');
         }
       } else if (missing.length) {
         txtEl.textContent = `10:40 AM passed! Missing attendance in: ${missing.join(', ')}`;
         banner.classList.add('show');
+        playAlertBeep(false);
       } else {
         banner.classList.remove('show');
       }
@@ -1955,8 +2157,11 @@ Status: *Absent*`
     }
 
     loadInitial();
+    setupInlinePwaManifest();
     applySchoolBranding();
+    updateLiveDateTime();
     initCloud();
+    setInterval(updateLiveDateTime, 1000);
     setInterval(check1040Alert, 30000);
     if (appState.session) applySession();
   </script>
