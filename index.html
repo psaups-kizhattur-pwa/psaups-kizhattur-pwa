@@ -731,6 +731,8 @@
             </div>
           </div>
 
+          <div id="monthlySelectedMonthBanner" style="background:#e6eef8; border:1px solid #bfdbfe; color:var(--primary-dark); border-radius:10px; padding:7px 10px; margin-bottom:10px; font-size:12.5px; font-weight:800;"></div>
+
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="stat-card">
               <div class="stat-label">Total Working Days</div>
@@ -2823,54 +2825,73 @@ Status: *Absent*`
       return WEEKDAY_NAMES[dt.getDay()] || '';
     }
 
+        const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    function formatMonthYearLabel(ym) {
+      const [yStr, mStr] = String(ym || getLocalTodayStr().slice(0, 7)).split('-');
+      const year = parseInt(yStr, 10) || new Date().getFullYear();
+      const monthIdx = (parseInt(mStr, 10) || 1) - 1;
+      const mName = MONTH_NAMES[monthIdx] || '';
+      return mName ? `${mName} ${year} (${year}-${String(monthIdx + 1).padStart(2, '0')})` : `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+    }
+
     function computeMonthlyRegisterData(ym, clsDiv) {
       const [yStr, mStr] = String(ym || getLocalTodayStr().slice(0, 7)).split('-');
       const year = parseInt(yStr, 10) || new Date().getFullYear();
       const monthIdx = (parseInt(mStr, 10) || 1) - 1;
       const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
       const todayStr = getLocalTodayStr();
+      const students = getClassStudents(clsDiv);
 
       let workingDays = 0;
       let recordedDays = 0;
-      const activeDateKeys = [];
-      const dayRows = [];
       const holidaysInMonth = [];
+      const dayColumns = [];
 
       for (let day = 1; day <= daysInMonth; day++) {
         const dStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayName = getWeekdayName(dStr);
+        const dayShort = getWeekdayShort(dStr);
         const hol = appState.holidays && appState.holidays[dStr];
         const sun = isSunday(dStr);
         const sub = appState.attendance && appState.attendance[`${dStr}__${clsDiv}__SUBMITTED`];
         const dayMap = (appState.attendance && appState.attendance[`${dStr}__${clsDiv}`]) || {};
-        const students = getClassStudents(clsDiv);
 
         if (hol) {
           holidaysInMonth.push({ date: dStr, day: dayName, reason: hol.reason || 'School Holiday' });
         }
 
         if (dStr > todayStr) {
-          dayRows.push({
+          dayColumns.push({
             date: dStr,
-            day: dayName,
-            kind: hol ? 'HOLIDAY' : (sun ? 'SUNDAY' : 'UPCOMING'),
+            dayNum: day,
+            dayName,
+            dayShort,
+            kind: hol ? 'HOLIDAY' : (sun ? 'SUNDAY' : 'FUTURE'),
+            label: hol ? 'H' : (sun ? 'Su' : '-'),
             statusText: hol ? `Holiday: ${hol.reason || 'School Holiday'}` : (sun ? 'Sunday' : 'Upcoming'),
             pCount: null,
             aCount: null,
-            totalCount: students.length
+            dayMap: null
           });
           continue;
         }
 
         if (sun || hol) {
-          dayRows.push({
+          dayColumns.push({
             date: dStr,
-            day: dayName,
+            dayNum: day,
+            dayName,
+            dayShort,
             kind: hol ? 'HOLIDAY' : 'SUNDAY',
+            label: hol ? 'H' : 'Su',
             statusText: hol ? `Holiday: ${hol.reason || 'School Holiday'}` : 'Sunday',
             pCount: null,
             aCount: null,
-            totalCount: students.length
+            dayMap: null
           });
           continue;
         }
@@ -2878,40 +2899,58 @@ Status: *Absent*`
         workingDays++;
         if (sub && sub.submitted) {
           recordedDays++;
-          activeDateKeys.push(`${dStr}__${clsDiv}`);
           const pCount = students.filter(s => (dayMap[s.id] || 'Present') === 'Present').length;
           const aCount = students.length - pCount;
-          dayRows.push({
+          dayColumns.push({
             date: dStr,
-            day: dayName,
+            dayNum: day,
+            dayName,
+            dayShort,
             kind: 'RECORDED',
+            label: 'P/A',
             statusText: 'Recorded',
             pCount,
             aCount,
-            totalCount: students.length
+            dayMap
           });
         } else {
-          dayRows.push({
+          dayColumns.push({
             date: dStr,
-            day: dayName,
+            dayNum: day,
+            dayName,
+            dayShort,
             kind: 'PENDING',
+            label: '-',
             statusText: 'Not Submitted',
             pCount: null,
             aCount: null,
-            totalCount: students.length
+            dayMap: null
           });
         }
       }
 
-      const students = getClassStudents(clsDiv);
       const studentStats = students.map((s, idx) => {
         let pCnt = 0;
         let aCnt = 0;
-        activeDateKeys.forEach(k => {
-          const st = (appState.attendance[k] && appState.attendance[k][s.id]) || 'Present';
-          if (st === 'Absent') aCnt++;
-          else pCnt++;
+        const dailyMarks = dayColumns.map(dc => {
+          if (dc.kind === 'RECORDED' && dc.dayMap) {
+            const st = dc.dayMap[s.id] || 'Present';
+            if (st === 'Absent') {
+              aCnt++;
+              return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: 'A', isAbsent: true, isHoliday: false };
+            }
+            pCnt++;
+            return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: 'P', isAbsent: false, isHoliday: false };
+          }
+          if (dc.kind === 'HOLIDAY') {
+            return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: 'H', isAbsent: false, isHoliday: true };
+          }
+          if (dc.kind === 'SUNDAY') {
+            return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: 'Su', isAbsent: false, isHoliday: false };
+          }
+          return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: '-', isAbsent: false, isHoliday: false };
         });
+
         const denom = pCnt + aCnt;
         const pct = denom > 0 ? Math.round((pCnt / denom) * 100) + '%' : '-';
         return {
@@ -2920,7 +2959,8 @@ Status: *Absent*`
           gender: s.gender === 'Female' ? 'F' : 'M',
           present: pCnt,
           absent: aCnt,
-          pct
+          pct,
+          dailyMarks
         };
       });
 
@@ -2930,7 +2970,7 @@ Status: *Absent*`
         workingDays,
         recordedDays,
         holidaysInMonth,
-        dayRows,
+        dayColumns,
         studentStats
       };
     }
@@ -2946,7 +2986,10 @@ Status: *Absent*`
       const ym = mInp.value || getLocalTodayStr().slice(0, 7);
       const clsDiv = mSel.value || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
       const data = computeMonthlyRegisterData(ym, clsDiv);
+      const monthTitle = formatMonthYearLabel(data.ym);
 
+      const mBanner = document.getElementById('monthlySelectedMonthBanner');
+      if (mBanner) mBanner.textContent = `Month: ${monthTitle}  |  Class: ${clsDiv}`;
       document.getElementById('monthlyWorkingDaysVal').textContent = String(data.workingDays);
       document.getElementById('monthlyRecordedDaysVal').textContent = `${data.recordedDays} / ${data.workingDays}`;
 
@@ -2954,7 +2997,7 @@ Status: *Absent*`
         if (data.holidaysInMonth.length) {
           holNote.style.display = 'block';
           holNote.innerHTML =
-            `<strong>Holidays in ${data.ym}:</strong><br>` +
+            `<strong>Holidays in ${escapeHtmlSafe(monthTitle)}:</strong><br>` +
             data.holidaysInMonth.map(h => `• <strong>${escapeHtmlSafe(h.date)}</strong> (${escapeHtmlSafe(h.day)}) — ${escapeHtmlSafe(h.reason)}`).join('<br>');
         } else {
           holNote.style.display = 'none';
@@ -2980,7 +3023,7 @@ Status: *Absent*`
 
       if (dayBody) {
         dayBody.innerHTML = '';
-        data.dayRows.forEach(dr => {
+        data.dayColumns.forEach(dr => {
           const tr = document.createElement('tr');
           if (dr.kind === 'HOLIDAY') tr.className = 'holiday-row-red';
           const paCell = (dr.pCount !== null)
@@ -2988,7 +3031,7 @@ Status: *Absent*`
             : `<span style="color:var(--muted);">-</span>`;
           tr.innerHTML = `
             <td><strong>${escapeHtmlSafe(dr.date)}</strong></td>
-            <td>${escapeHtmlSafe(dr.day)}</td>
+            <td>${escapeHtmlSafe(dr.dayName)}</td>
             <td>${escapeHtmlSafe(dr.statusText)}</td>
             <td>${paCell}</td>
           `;
@@ -3003,40 +3046,66 @@ Status: *Absent*`
       const ym = (mInp && mInp.value) || getLocalTodayStr().slice(0, 7);
       const clsDiv = (mSel && mSel.value) || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
       const data = computeMonthlyRegisterData(ym, clsDiv);
+      const monthTitle = formatMonthYearLabel(data.ym);
 
       const schoolName = getSchoolName();
       const schoolSub = (appState.branding && appState.branding.sub) ? appState.branding.sub : 'Kizhattoor, Malappuram, Kerala 679325';
       const teacherName = getClassTeacherName(clsDiv);
 
-      const studentRowsHtml = data.studentStats.length
-        ? data.studentStats.map(s => `
-            <tr>
-              <td style="text-align:center;">${escapeHtmlSafe(s.rollNo)}</td>
-              <td><strong>${escapeHtmlSafe(s.name)}</strong></td>
-              <td style="text-align:center;">${s.gender}</td>
-              <td style="text-align:center; color:#15803d; font-weight:bold;">${s.present}</td>
-              <td style="text-align:center; color:#b91c1c; font-weight:bold;">${s.absent}</td>
-              <td style="text-align:center;"><strong>${s.pct}</strong></td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="6" style="text-align:center;">No students in Class ${escapeHtmlSafe(clsDiv)}</td></tr>`;
-
-      const dayRowsHtml = data.dayRows.map(d => {
-        const rowStyle = d.kind === 'HOLIDAY' ? ' style="background:#fee2e2; color:#991b1b; font-weight:bold;"' : '';
-        const paText = (d.pCount !== null) ? `Present: ${d.pCount}, Absent: ${d.aCount}` : '-';
-        return `
-          <tr${rowStyle}>
-            <td style="text-align:center;">${escapeHtmlSafe(d.date)}</td>
-            <td style="text-align:center;">${escapeHtmlSafe(d.day)}</td>
-            <td>${escapeHtmlSafe(d.statusText)}</td>
-            <td style="text-align:center;">${escapeHtmlSafe(paText)}</td>
-          </tr>
-        `;
+      const topDayHeaderCells = data.dayColumns.map(dc => {
+        const isHol = dc.kind === 'HOLIDAY';
+        const isSun = dc.kind === 'SUNDAY';
+        const bg = isHol ? '#fee2e2' : (isSun ? '#e2e8f0' : '#0b2545');
+        const fg = isHol ? '#991b1b' : (isSun ? '#334155' : '#ffffff');
+        return `<th style="background:${bg}; color:${fg}; min-width:23px; font-size:8.5px; padding:4px 2px;" title="${escapeHtmlSafe(dc.statusText)}">${escapeHtmlSafe(dc.dayShort)}</th>`;
       }).join('');
+
+      const topDateHeaderCells = data.dayColumns.map(dc => {
+        const isHol = dc.kind === 'HOLIDAY';
+        const isSun = dc.kind === 'SUNDAY';
+        const bg = isHol ? '#fee2e2' : (isSun ? '#f1f5f9' : '#e6eef8');
+        const fg = isHol ? '#b91c1c' : '#071a33';
+        const cellLabel = isHol ? `${dc.dayNum}<br><span style="font-size:7.5px; font-weight:800;">HOL</span>` : `${dc.dayNum}`;
+        return `<th style="background:${bg}; color:${fg}; min-width:23px; font-size:9px; padding:4px 2px;" title="${escapeHtmlSafe(dc.date)} (${escapeHtmlSafe(dc.dayName)})">${cellLabel}</th>`;
+      }).join('');
+
+      const studentMatrixRowsHtml = data.studentStats.length
+        ? data.studentStats.map((s, idx) => {
+            const zebraBg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+            const dayCells = s.dailyMarks.map(m => {
+              if (m.code === 'A') {
+                return `<td style="text-align:center; background:#fee2e2; color:#dc2626; font-weight:800; padding:4px 2px;">A</td>`;
+              }
+              if (m.code === 'P') {
+                return `<td style="text-align:center; background:#dcfce7; color:#15803d; font-weight:700; padding:4px 2px;">P</td>`;
+              }
+              if (m.code === 'H') {
+                return `<td style="text-align:center; background:#fee2e2; color:#991b1b; font-weight:800; padding:4px 2px;">H</td>`;
+              }
+              return `<td style="text-align:center; background:${zebraBg}; color:#64748b; padding:4px 2px;">${escapeHtmlSafe(m.code)}</td>`;
+            }).join('');
+
+            return `
+              <tr style="background:${zebraBg};">
+                <td style="text-align:center; font-weight:700;">${escapeHtmlSafe(s.rollNo)}</td>
+                <td style="font-weight:700; color:#0f172a;">${escapeHtmlSafe(s.name)}</td>
+                ${dayCells}
+                <td style="text-align:center; color:#15803d; font-weight:800; background:#f0fdf4;">${s.present}</td>
+                <td style="text-align:center; color:#dc2626; font-weight:800; background:#fef2f2;">${s.absent}</td>
+                <td style="text-align:center; font-weight:800;">${escapeHtmlSafe(s.pct)}</td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="${data.dayColumns.length + 5}" style="text-align:center; padding:12px;">No students in Class ${escapeHtmlSafe(clsDiv)}</td></tr>`;
 
       const holidaysListHtml = data.holidaysInMonth.length
         ? data.holidaysInMonth.map(h => `<li><strong>${escapeHtmlSafe(h.date)} (${escapeHtmlSafe(h.day)})</strong> — ${escapeHtmlSafe(h.reason)}</li>`).join('')
         : '<li>No declared holidays in this month</li>';
+
+      const dateLegendHtml = data.dayColumns.map(dc => {
+        const holTag = dc.kind === 'HOLIDAY' ? ` — <span style="color:#dc2626; font-weight:bold;">Holiday (${escapeHtmlSafe(dc.statusText)})</span>` : (dc.kind === 'SUNDAY' ? ' — Sunday' : '');
+        return `<span><strong>${escapeHtmlSafe(dc.date)}</strong> (${escapeHtmlSafe(dc.dayName)})${holTag}</span>`;
+      }).join(' &nbsp;|&nbsp; ');
 
       const printHtml = `<!DOCTYPE html>
 <html>
@@ -3044,66 +3113,78 @@ Status: *Absent*`
   <meta charset="UTF-8" />
   <title>Monthly_Attendance_${escapeHtmlSafe(clsDiv)}_${escapeHtmlSafe(data.ym)}</title>
   <style>
-    @page { size: A4 portrait; margin: 12mm; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 0; }
-    .hdr { background: #0b2545; color: #fff; padding: 12px 16px; border-bottom: 3px solid #c89b3c; }
-    .hdr h1 { margin: 0; font-size: 18px; }
+    @page { size: A4 landscape; margin: 10mm; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 0; background: #ffffff; }
+    .hdr { background: #0b2545; color: #ffffff; padding: 11px 16px; border-bottom: 3.5px solid #c89b3c; display:flex; justify-content:space-between; align-items:center; }
+    .hdr h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; font-weight: 800; }
     .hdr .sub { font-size: 11px; color: #e2e8f0; margin-top: 2px; }
-    .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: bold; margin: 10px 0; padding: 7px 10px; background: #f1f5f9; border: 1px solid #cbd5e1; }
-    h2 { font-size: 13.5px; margin: 12px 0 6px; color: #0b2545; }
-    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 10px; }
-    th, td { border: 1px solid #94a3b8; padding: 5px 7px; text-align: left; }
-    th { background: #e2e8f0; font-weight: bold; text-align: center; }
-    .hol-box { background: #fef2f2; border: 1px solid #fca5a5; padding: 8px 10px; font-size: 11px; color: #991b1b; margin-bottom: 10px; }
-    .hol-box ul { margin: 4px 0 0 18px; }
-    .ftr { margin-top: 12px; font-size: 10.5px; color: #475569; display: flex; justify-content: space-between; }
+    .no-print-bar { margin: 8px 0; display:flex; justify-content:flex-end; }
+    .print-btn { background:#0b2545; color:#fff; border:none; padding:7px 15px; font-size:12px; font-weight:bold; border-radius:6px; cursor:pointer; }
+    @media print { .no-print-bar { display:none !important; } }
+    .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; margin: 8px 0; padding: 7px 10px; background: #f1f5f9; border: 1.5px solid #94a3b8; border-radius: 4px; break-inside: avoid; page-break-inside: avoid; }
+    h2 { font-size: 13px; margin: 10px 0 6px; color: #071a33; font-weight: 800; break-after: avoid; page-break-after: avoid; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin-bottom: 10px; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    th, td { border: 1px solid #64748b; padding: 4px 3px; text-align: left; }
+    th { font-weight: 800; text-align: center; }
+    .hol-box { background: #fef2f2; border: 1.5px solid #f87171; border-radius: 4px; padding: 7px 10px; font-size: 10.5px; color: #991b1b; margin-bottom: 8px; break-inside: avoid; page-break-inside: avoid; }
+    .hol-box ul { margin: 3px 0 0 18px; }
+    .days-ref { font-size: 9.5px; color: #334155; background: #f8fafc; border: 1px solid #94a3b8; border-radius: 4px; padding: 7px 9px; line-height: 1.55; margin-bottom: 8px; break-inside: avoid; page-break-inside: avoid; }
+    .ftr { margin-top: 12px; padding-top: 6px; border-top: 1px solid #cbd5e1; font-size: 10.5px; font-weight: 600; color: #334155; display: flex; justify-content: space-between; break-inside: avoid; page-break-inside: avoid; }
   </style>
 </head>
 <body>
   <div class="hdr">
-    <h1>${escapeHtmlSafe(schoolName)}</h1>
-    <div class="sub">${escapeHtmlSafe(schoolSub)}</div>
+    <div>
+      <h1>${escapeHtmlSafe(schoolName)}</h1>
+      <div class="sub">${escapeHtmlSafe(schoolSub)}</div>
+    </div>
+    <div style="text-align:right; font-size:12px; font-weight:bold;">
+      <div>${escapeHtmlSafe(monthTitle)}</div>
+      <div style="font-size:10.5px; color:#fde68a;">Class ${escapeHtmlSafe(clsDiv)} Attendance Register</div>
+    </div>
+  </div>
+  <div class="no-print-bar">
+    <button type="button" class="print-btn" onclick="window.print()">Print / Save as PDF</button>
   </div>
   <div class="meta">
-    <span>Month: ${escapeHtmlSafe(data.ym)}</span>
+    <span>Month: ${escapeHtmlSafe(monthTitle)}</span>
     <span>Class &amp; Division: ${escapeHtmlSafe(clsDiv)}</span>
     <span>Class Teacher: ${escapeHtmlSafe(teacherName)}</span>
     <span>Working Days: ${data.workingDays}</span>
     <span>Recorded Days: ${data.recordedDays} / ${data.workingDays}</span>
+    <span><span style="color:#15803d;">P = Present</span> | <span style="color:#dc2626;">A = Absent (Red)</span> | <span style="color:#991b1b;">H = Holiday</span></span>
   </div>
 
   <div class="hol-box">
-    <strong>Holidays in Month (${escapeHtmlSafe(data.ym)}):</strong>
+    <strong>Marked Holidays in ${escapeHtmlSafe(monthTitle)}:</strong>
     <ul>${holidaysListHtml}</ul>
   </div>
 
-  <h2>Student-Wise Monthly Attendance Summary</h2>
+  <h2>${escapeHtmlSafe(monthTitle)} — School Attendance Register</h2>
   <table>
     <thead>
       <tr>
-        <th style="width:45px;">Roll</th>
-        <th>Student Name</th>
-        <th style="width:45px;">Gen</th>
-        <th style="width:65px;">Present</th>
-        <th style="width:65px;">Absent</th>
-        <th style="width:65px;">Att %</th>
+        <th rowspan="2" style="width:34px; background:#0b2545; color:#fff;">Roll</th>
+        <th rowspan="2" style="min-width:130px; background:#0b2545; color:#fff;">Student Name</th>
+        ${topDayHeaderCells}
+        <th rowspan="2" style="width:34px; background:#15803d; color:#fff;">P</th>
+        <th rowspan="2" style="width:34px; background:#dc2626; color:#fff;">A</th>
+        <th rowspan="2" style="width:44px; background:#0b2545; color:#fff;">%</th>
+      </tr>
+      <tr>
+        ${topDateHeaderCells}
       </tr>
     </thead>
-    <tbody>${studentRowsHtml}</tbody>
+    <tbody>${studentMatrixRowsHtml}</tbody>
   </table>
 
-  <h2>School Register — Day-Wise Record (Date &amp; Day)</h2>
-  <table>
-    <thead>
-      <tr>
-        <th style="width:95px;">Date</th>
-        <th style="width:95px;">Day</th>
-        <th>Status / Holiday Reason</th>
-        <th style="width:140px;">Present / Absent</th>
-      </tr>
-    </thead>
-    <tbody>${dayRowsHtml}</tbody>
-  </table>
+  <div class="days-ref">
+    <strong>Dates, Days &amp; Holidays (${escapeHtmlSafe(monthTitle)}):</strong><br>
+    ${dateLegendHtml}
+  </div>
 
   <div class="ftr">
     <span>Generated on ${escapeHtmlSafe(getLocalTodayStr())}</span>
@@ -3122,7 +3203,7 @@ Status: *Absent*`
         win.document.open();
         win.document.write(printHtml);
         win.document.close();
-        toast(`Opened Monthly PDF for ${clsDiv} (${data.ym})`);
+        toast(`Opened High-Quality Register PDF for ${clsDiv} (${monthTitle})`);
       } else {
         let frame = document.getElementById('pdfPrintFrame');
         if (!frame) {
@@ -3138,13 +3219,13 @@ Status: *Absent*`
         }
         const fDoc = frame.contentWindow.document;
         fDoc.open();
-        fDoc.write(printHtml.replace(new RegExp('<scr' + 'ipt>[\\s\\S]*?</scr' + 'ipt>', 'i'), ''));
+        fDoc.write(printHtml.replace(new RegExp('<scr' + 'ipt>[\s\S]*?</scr' + 'ipt>', 'i'), ''));
         fDoc.close();
         setTimeout(() => {
           frame.contentWindow.focus();
           frame.contentWindow.print();
         }, 250);
-        toast(`Preparing Monthly PDF for ${clsDiv}...`);
+        toast(`Preparing High-Quality Register PDF for ${clsDiv}...`);
       }
     }
 
@@ -3415,10 +3496,13 @@ Status: *Absent*`
       const att = getStudentAttendanceSummary(s.id, clsDiv);
       const teacherName = getClassTeacherName(clsDiv);
       const phoneDigits = String(s.phone || '').replace(/\D/g, '');
+      const phoneHtml = phoneDigits
+        ? `<a href="tel:${phoneDigits}" style="color:var(--primary); font-weight:800; text-decoration:none;">${s.phone}</a>`
+        : '-';
+
       const safePhoneHtml = phoneDigits
         ? `<a href="tel:${escapeHtmlSafe(phoneDigits)}" style="color:var(--primary); font-weight:800; text-decoration:none;">${escapeHtmlSafe(s.phone)}</a>`
         : '-';
-
       document.getElementById('studentProfileModalBody').innerHTML = `
         <div style="border:1.5px solid var(--border); border-radius:10px; overflow:hidden; background:var(--surface-alt);">
           <div style="background:var(--primary); color:#fff; padding:10px 12px; border-bottom:3px solid var(--accent);">
@@ -3518,3 +3602,4 @@ Status: *Absent*`
   </script>
 </body>
 </html>
+
