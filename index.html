@@ -2539,8 +2539,10 @@
         }
         db = firebase.firestore();
         setCloudSyncStatus('Cloud Synced', false);
-        pullAllFromFirestore(true);
-        attachRealtimeFirestoreListeners();
+        setTimeout(() => {
+          pullAllFromFirestore(true);
+          attachRealtimeFirestoreListeners();
+        }, 50);
       } catch (err) {
         setCloudSyncStatus('Local Mode', true);
       }
@@ -2589,63 +2591,69 @@
       let updatedAny = false;
       isApplyingCloudSnapshot = true;
       try {
-        for (const sec of sections) {
-          const docSnap = await db.collection('psaups_kizhattur_app').doc(sec).get();
-          if (docSnap.exists) {
-            const cloudVal = docSnap.data().data;
-            if (sec === 'students' && Array.isArray(cloudVal) && cloudVal.length) {
-              state.students = cloudVal;
-              localStorage.setItem(STORAGE_KEYS.students, JSON.stringify(cloudVal));
-              updatedAny = true;
-            } else if (sec === 'attendance' && cloudVal && typeof cloudVal === 'object') {
-              state.attendance = cloudVal;
-              localStorage.setItem(STORAGE_KEYS.attendance, JSON.stringify(cloudVal));
-              updatedAny = true;
-            } else if (sec === 'transfers' && Array.isArray(cloudVal)) {
-              state.transfers = cloudVal;
-              localStorage.setItem(STORAGE_KEYS.transfers, JSON.stringify(cloudVal));
-              updatedAny = true;
-            } else if (sec === 'fees' && cloudVal && typeof cloudVal === 'object') {
-              state.fees = cloudVal;
-              localStorage.setItem(STORAGE_KEYS.fees, JSON.stringify(cloudVal));
-              updatedAny = true;
-            } else if (sec === 'feeConfigs' && cloudVal && typeof cloudVal === 'object') {
-              state.feeConfigs = cloudVal;
-              localStorage.setItem(STORAGE_KEYS.feeConfigs, JSON.stringify(cloudVal));
-              updatedAny = true;
-            } else if (sec === 'staff' && Array.isArray(cloudVal) && cloudVal.length) {
-              state.staff = cloudVal;
-              localStorage.setItem(STORAGE_KEYS.staff, JSON.stringify(cloudVal));
-              updatedAny = true;
-            } else if (sec === 'timetable' && cloudVal && typeof cloudVal === 'object') {
-              state.timetable = cloudVal;
-              localStorage.setItem(STORAGE_KEYS.timetable, JSON.stringify(cloudVal));
-              updatedAny = true;
-            } else if (sec === 'teacherTimetables' && cloudVal && typeof cloudVal === 'object') {
-              state.teacherTimetables = cloudVal;
-              localStorage.setItem(STORAGE_KEYS.teacherTimetables, JSON.stringify(cloudVal));
-              updatedAny = true;
-            } else if (sec === 'holidays' && cloudVal && typeof cloudVal === 'object') {
-              state.holidays = cloudVal;
-              localStorage.setItem(STORAGE_KEYS.holidays, JSON.stringify(cloudVal));
-              updatedAny = true;
-            }
-            } else if (sec === 'schoolBranding' && cloudVal && typeof cloudVal === 'object') {
-              state.schoolBranding = {
-                name: cloudVal.name || 'PSAUP SCHOOL KIZHATTUR',
-                sub: cloudVal.sub !== undefined ? cloudVal.sub : 'Kizhattoor, Malappuram, Kerala 679325',
-                logo: cloudVal.logo || ''
-              };
-              localStorage.setItem(STORAGE_KEYS.schoolBranding, JSON.stringify(state.schoolBranding));
-              applySchoolBrandingToDom();
-              updatedAny = true;
-            }
-          }
-        }
+        const sectionSnaps = await Promise.all(
+          sections.map(sec => db.collection('psaups_kizhattur_app').doc(sec).get().catch(() => null))
+        );
 
-        // Pull `school_settings` document (staffList, timetables, pins, logo)
-        const settingsSnap = await db.collection('school_settings').get();
-        if (!settingsSnap.empty) {
+        sectionSnaps.forEach((docSnap, idx) => {
+          const sec = sections[idx];
+          if (!docSnap || !docSnap.exists) return;
+          const cloudVal = docSnap.data().data;
+          if (sec === 'students' && Array.isArray(cloudVal) && cloudVal.length) {
+            state.students = cloudVal;
+            localStorage.setItem(STORAGE_KEYS.students, JSON.stringify(cloudVal));
+            updatedAny = true;
+          } else if (sec === 'attendance' && cloudVal && typeof cloudVal === 'object') {
+            state.attendance = cloudVal;
+            localStorage.setItem(STORAGE_KEYS.attendance, JSON.stringify(cloudVal));
+            updatedAny = true;
+          } else if (sec === 'transfers' && Array.isArray(cloudVal)) {
+            state.transfers = cloudVal;
+            localStorage.setItem(STORAGE_KEYS.transfers, JSON.stringify(cloudVal));
+            updatedAny = true;
+          } else if (sec === 'fees' && cloudVal && typeof cloudVal === 'object') {
+            state.fees = cloudVal;
+            localStorage.setItem(STORAGE_KEYS.fees, JSON.stringify(cloudVal));
+            updatedAny = true;
+          } else if (sec === 'feeConfigs' && cloudVal && typeof cloudVal === 'object') {
+            state.feeConfigs = cloudVal;
+            localStorage.setItem(STORAGE_KEYS.feeConfigs, JSON.stringify(cloudVal));
+            updatedAny = true;
+          } else if (sec === 'staff' && Array.isArray(cloudVal) && cloudVal.length) {
+            state.staff = cloudVal;
+            localStorage.setItem(STORAGE_KEYS.staff, JSON.stringify(cloudVal));
+            updatedAny = true;
+          } else if (sec === 'timetable' && cloudVal && typeof cloudVal === 'object') {
+            state.timetable = cloudVal;
+            localStorage.setItem(STORAGE_KEYS.timetable, JSON.stringify(cloudVal));
+            updatedAny = true;
+          } else if (sec === 'teacherTimetables' && cloudVal && typeof cloudVal === 'object') {
+            state.teacherTimetables = cloudVal;
+            localStorage.setItem(STORAGE_KEYS.teacherTimetables, JSON.stringify(cloudVal));
+            updatedAny = true;
+          } else if (sec === 'holidays' && cloudVal && typeof cloudVal === 'object') {
+            state.holidays = cloudVal;
+            localStorage.setItem(STORAGE_KEYS.holidays, JSON.stringify(cloudVal));
+            updatedAny = true;
+          } else if (sec === 'schoolBranding' && cloudVal && typeof cloudVal === 'object') {
+            state.schoolBranding = {
+              name: cloudVal.name || 'PSAUP SCHOOL KIZHATTUR',
+              sub: cloudVal.sub !== undefined ? cloudVal.sub : 'Kizhattoor, Malappuram, Kerala 679325',
+              logo: cloudVal.logo || ''
+            };
+            localStorage.setItem(STORAGE_KEYS.schoolBranding, JSON.stringify(state.schoolBranding));
+            applySchoolBrandingToDom();
+            updatedAny = true;
+          }
+        });
+
+        // Pull `school_settings` document and `attendance` collection in parallel
+        const [settingsSnap, legacySnap] = await Promise.all([
+          db.collection('school_settings').get().catch(() => null),
+          db.collection('attendance').get().catch(() => null)
+        ]);
+
+        if (settingsSnap && !settingsSnap.empty) {
           const firstDoc = settingsSnap.docs[0];
           schoolSettingsDocRef = firstDoc.ref;
           if (applySchoolSettingsData(firstDoc)) {
@@ -2653,9 +2661,7 @@
           }
         }
 
-        // Pull `attendance` collection docs (e.g. 2026-11-29__STU-101)
-        const legacySnap = await db.collection('attendance').get();
-        if (applyLegacyAttendanceSnapshots(legacySnap)) {
+        if (legacySnap && applyLegacyAttendanceSnapshots(legacySnap)) {
           updatedAny = true;
         }
 
