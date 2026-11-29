@@ -2073,7 +2073,7 @@ Status: *Absent*`
       tbody.innerHTML = '';
 
       if (hol) {
-        tbody.innerHTML = `<tr class="holiday-row-red"><td colspan="4">HOLIDAY: ${hol.reason || 'School Holiday'} (${dateStr})</td></tr>`;
+        tbody.innerHTML = `<tr class="holiday-row-red"><td colspan="4">HOLIDAY: ${escapeHtmlSafe(hol.reason || 'School Holiday')} (${escapeHtmlSafe(dateStr)})</td></tr>`;
         return;
       }
 
@@ -2121,7 +2121,7 @@ Status: *Absent*`
         tr.className = st === 'Absent' ? 'att-row-absent' : 'att-row-present';
         const hasChildWa = Boolean(String(s.phone || '').replace(/\D/g, ''));
         const alertBtn = st === 'Absent'
-          ? `<span class="wa-send-cell"><span class="wa-send-label">${hasChildWa ? s.phone : 'No No.'}</span><a href="${buildAbsentWaLink(s, dateStr)}" target="_blank" rel="noopener" class="btn btn-sm btn-wa">WhatsApp</a></span>`
+          ? `<span class="wa-send-cell"><span class="wa-send-label">${hasChildWa ? escapeHtmlSafe(s.phone) : 'No No.'}</span><a href="${buildAbsentWaLink(s, dateStr)}" target="_blank" rel="noopener" class="btn btn-sm btn-wa">WhatsApp</a></span>`
           : `<span style="color:var(--muted);">-</span>`;
 
         const statusBtns = isReadOnly
@@ -2132,8 +2132,8 @@ Status: *Absent*`
              </div>`;
 
         tr.innerHTML = `
-          <td><strong>${s.rollNo || (idx + 1)}</strong></td>
-          <td class="wrap-cell"><strong>${s.name}</strong></td>
+          <td><strong>${escapeHtmlSafe(s.rollNo || (idx + 1))}</strong></td>
+          <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong></td>
           <td>${statusBtns}</td>
           <td>${alertBtn}</td>
         `;
@@ -2400,8 +2400,8 @@ Status: *Absent*`
       box.innerHTML = entries.map(([dStr, info]) => `
         <div style="border:1px solid #fca5a5; background:#fef2f2; border-radius:10px; padding:8px 10px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div style="min-width:0; flex:1;">
-            <div style="font-size:12.5px; font-weight:800; color:#991b1b;">${dStr}</div>
-            <div style="font-size:12px; color:#7f1d1d; margin-top:1px;">${(info && info.reason) || 'School Holiday'}</div>
+            <div style="font-size:12.5px; font-weight:800; color:#991b1b;">${escapeHtmlSafe(dStr)}</div>
+            <div style="font-size:12px; color:#7f1d1d; margin-top:1px;">${escapeHtmlSafe((info && info.reason) || 'School Holiday')}</div>
           </div>
           <button type="button" class="btn-danger btn-sm" style="flex-shrink:0;" onclick="removeHolidayByDate('${dStr}')">Remove</button>
         </div>
@@ -2468,9 +2468,9 @@ Status: *Absent*`
           <div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:9px 10px; margin-bottom:8px;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
               <div style="min-width:0; flex:1;">
-                <div style="font-size:12.5px; font-weight:800; color:var(--primary-dark);">${n.title}</div>
-                <div style="font-size:10.5px; color:var(--muted); margin-top:1px;">${n.time || ''}</div>
-                <div style="font-size:12px; color:var(--text); margin-top:4px; white-space:pre-line;">${n.body}</div>
+                <div style="font-size:12.5px; font-weight:800; color:var(--primary-dark);">${escapeHtmlSafe(n.title)}</div>
+                <div style="font-size:10.5px; color:var(--muted); margin-top:1px;">${escapeHtmlSafe(n.time || '')}</div>
+                <div style="font-size:12px; color:var(--text); margin-top:4px; white-space:pre-line;">${escapeHtmlSafe(n.body)}</div>
               </div>
               <button type="button" class="btn-danger btn-sm" style="flex-shrink:0;" onclick="withdrawStaffNotice('${n.id}')">Withdraw</button>
             </div>
@@ -2655,9 +2655,9 @@ Status: *Absent*`
       appState.teachers.forEach(t => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${t.name}</strong></td>
-          <td>${t.classCharge || '-'}</td>
-          <td>${t.pin || '-'}</td>
+          <td><strong>${escapeHtmlSafe(t.name)}</strong></td>
+          <td>${escapeHtmlSafe(t.classCharge || '-')}</td>
+          <td>${escapeHtmlSafe(t.pin || '-')}</td>
           <td>
             <div class="status-group">
               <button type="button" class="btn-outline btn-sm" onclick="editTeacher('${t.id}')">Edit</button>
@@ -2681,9 +2681,9 @@ Status: *Absent*`
       list.forEach((s, idx) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td>${s.rollNo || (idx + 1)}</td>
-          <td class="wrap-cell"><strong>${s.name}</strong></td>
-          <td>${s.classDiv}</td>
+          <td>${escapeHtmlSafe(s.rollNo || (idx + 1))}</td>
+          <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong></td>
+          <td>${escapeHtmlSafe(s.classDiv)}</td>
           <td>${s.gender === 'Female' ? 'F' : 'M'}</td>
           <td>
             <div class="status-group">
@@ -3138,7 +3138,7 @@ Status: *Absent*`
         }
         const fDoc = frame.contentWindow.document;
         fDoc.open();
-        fDoc.write(printHtml.replace(new RegExp('<scr' + 'ipt>[\s\S]*?</scr' + 'ipt>', 'i'), ''));
+        fDoc.write(printHtml.replace(new RegExp('<scr' + 'ipt>[\\s\\S]*?</scr' + 'ipt>', 'i'), ''));
         fDoc.close();
         setTimeout(() => {
           frame.contentWindow.focus();
@@ -3415,23 +3415,23 @@ Status: *Absent*`
       const att = getStudentAttendanceSummary(s.id, clsDiv);
       const teacherName = getClassTeacherName(clsDiv);
       const phoneDigits = String(s.phone || '').replace(/\D/g, '');
-      const phoneHtml = phoneDigits
-        ? `<a href="tel:${phoneDigits}" style="color:var(--primary); font-weight:800; text-decoration:none;">${s.phone}</a>`
+      const safePhoneHtml = phoneDigits
+        ? `<a href="tel:${escapeHtmlSafe(phoneDigits)}" style="color:var(--primary); font-weight:800; text-decoration:none;">${escapeHtmlSafe(s.phone)}</a>`
         : '-';
 
       document.getElementById('studentProfileModalBody').innerHTML = `
         <div style="border:1.5px solid var(--border); border-radius:10px; overflow:hidden; background:var(--surface-alt);">
           <div style="background:var(--primary); color:#fff; padding:10px 12px; border-bottom:3px solid var(--accent);">
-            <div style="font-size:11px; opacity:0.9;">${getSchoolName()}</div>
-            <div style="font-size:15px; font-weight:800; margin-top:2px;">${s.rollNo ? s.rollNo + '. ' : ''}${s.name}</div>
+            <div style="font-size:11px; opacity:0.9;">${escapeHtmlSafe(getSchoolName())}</div>
+            <div style="font-size:15px; font-weight:800; margin-top:2px;">${s.rollNo ? escapeHtmlSafe(s.rollNo) + '. ' : ''}${escapeHtmlSafe(s.name)}</div>
           </div>
           <div style="padding:10px 12px; font-size:12.5px; line-height:1.7;">
-            <div><strong>Class &amp; Division:</strong> ${clsDiv}</div>
-            <div><strong>Admission No:</strong> ${s.admissionNo || '-'}</div>
+            <div><strong>Class &amp; Division:</strong> ${escapeHtmlSafe(clsDiv)}</div>
+            <div><strong>Admission No:</strong> ${escapeHtmlSafe(s.admissionNo || '-')}</div>
             <div><strong>Gender:</strong> ${s.gender === 'Female' ? 'Female' : 'Male'}</div>
-            <div><strong>Parent Phone:</strong> ${phoneHtml}</div>
-            <div><strong>Class Teacher:</strong> ${teacherName}</div>
-            <div><strong>Attendance:</strong> Present ${att.present}, Absent ${att.absent} (<strong>${att.pct}</strong>)</div>
+            <div><strong>Parent Phone:</strong> ${safePhoneHtml}</div>
+            <div><strong>Class Teacher:</strong> ${escapeHtmlSafe(teacherName)}</div>
+            <div><strong>Attendance:</strong> Present ${att.present}, Absent ${att.absent} (<strong>${escapeHtmlSafe(att.pct)}</strong>)</div>
           </div>
         </div>
       `;
@@ -3470,13 +3470,13 @@ Status: *Absent*`
       list.forEach((s, idx) => {
         const phoneDigits = String(s.phone || '').replace(/\D/g, '');
         const phoneCell = phoneDigits
-          ? `<a href="tel:${phoneDigits}" style="color:var(--primary); font-weight:700; text-decoration:none;">${s.phone}</a>`
+          ? `<a href="tel:${escapeHtmlSafe(phoneDigits)}" style="color:var(--primary); font-weight:700; text-decoration:none;">${escapeHtmlSafe(s.phone)}</a>`
           : `<span style="color:var(--muted);">-</span>`;
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${s.rollNo || (idx + 1)}</strong></td>
-          <td class="wrap-cell"><strong>${s.name}</strong></td>
-          <td>${s.admissionNo || '-'}</td>
+          <td><strong>${escapeHtmlSafe(s.rollNo || (idx + 1))}</strong></td>
+          <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong></td>
+          <td>${escapeHtmlSafe(s.admissionNo || '-')}</td>
           <td>${s.gender === 'Female' ? 'F' : 'M'}</td>
           <td>${phoneCell}</td>
           <td>
