@@ -637,6 +637,7 @@
       <div class="nav-tabs">
         <button type="button" class="btn tab-btn active" data-tab="attendanceTab" onclick="switchTab('attendanceTab', this)">Attendance</button>
         <button type="button" class="btn tab-btn" data-tab="monthlyTab" onclick="switchTab('monthlyTab', this)">Monthly Review</button>
+        <button type="button" class="btn tab-btn" data-tab="profilesTab" onclick="switchTab('profilesTab', this)">Student Profiles</button>
         <button type="button" class="btn tab-btn" data-tab="mdmsTab" onclick="switchTab('mdmsTab', this)">MDMS Report</button>
         <button type="button" class="btn tab-btn" data-tab="hmNoticeTab" onclick="switchTab('hmNoticeTab', this)">HM Holiday &amp; Notice</button>
         <button type="button" class="btn tab-btn" data-tab="adminTab" onclick="switchTab('adminTab', this)">Admin (Teachers &amp; Students)</button>
@@ -658,8 +659,8 @@
           </div>
 
           <div id="holidayRedBanner" class="holiday-red-banner">
-            <div style="font-weight:800; font-size:13px;">HOLIDAY DECLARED</div>
-            <div id="holidayRedReason" style="margin-top:2px;"></div>
+            <div style="font-weight:800; font-size:13.5px;">HOLIDAY DECLARED / അവധി ദിവസം</div>
+            <div id="holidayRedReason" style="margin-top:3px; font-size:13px; font-weight:700;"></div>
           </div>
 
           <div id="attLockBanner" class="lock-info-banner"></div>
@@ -753,6 +754,44 @@
         </div>
       </div>
 
+      <div id="profilesTab" class="tab-view">
+        <div class="card">
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Student Profiles</h2>
+          <p class="hint-text" style="margin-bottom:10px;">View student details, download individual profile as PNG, or download the full class register as PDF.</p>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>Class &amp; Division</label>
+              <select id="profileClassSelect" class="field-select" onchange="renderStudentProfilesTab()"></select>
+            </div>
+            <div>
+              <label>Search Student</label>
+              <input type="text" id="profileSearchInput" placeholder="Name, Roll or Ad No" oninput="renderStudentProfilesTab()" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <button type="button" class="btn-primary btn-sm" style="width:100%;" onclick="downloadAllClassProfilesPdf()">Download Full Class Profiles (PDF)</button>
+          </div>
+
+          <div class="att-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Roll</th>
+                  <th>Name</th>
+                  <th>Ad No</th>
+                  <th>Gender</th>
+                  <th>Parent Phone</th>
+                  <th>Profile / Download</th>
+                </tr>
+              </thead>
+              <tbody id="studentProfilesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div id="mdmsTab" class="tab-view">
         <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">MDMS Attendance Report (Read-Only)</h2>
@@ -819,18 +858,24 @@
 
       <div id="hmNoticeTab" class="tab-view">
         <div class="card">
-          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">HM Holiday Marking (Red Highlight)</h2>
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">HM Holiday Marking (Pre-Mark Upcoming Holidays)</h2>
+          <p class="hint-text" style="margin-bottom:8px;">Select any upcoming or current date and enter the holiday reason. Teachers will see the reason on that date.</p>
           <div class="form-group">
             <label>Holiday Date</label>
             <input type="date" id="hmHolidayDate" />
           </div>
           <div class="form-group">
-            <label>Holiday Reason</label>
-            <input type="text" id="hmHolidayReason" placeholder="e.g. Public Holiday / Bandh / Rain Holiday" />
+            <label>Holiday Reason (അവധിയുടെ കാരണം)</label>
+            <input type="text" id="hmHolidayReason" placeholder="e.g. Public Holiday / Onam / Rain Holiday" required />
           </div>
           <div class="grid-2">
             <button type="button" class="btn-primary" onclick="markHolidayByHm()">Mark Holiday (Red)</button>
-            <button type="button" class="btn-danger" onclick="clearHolidayByHm()">Remove Holiday</button>
+            <button type="button" class="btn-danger" onclick="clearHolidayByHm()">Remove Selected Date</button>
+          </div>
+
+          <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1;">
+            <h3 style="font-size:13.5px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">Scheduled / Marked Holidays List</h3>
+            <div id="hmScheduledHolidaysList"></div>
           </div>
         </div>
 
@@ -847,10 +892,22 @@
             </div>
             <button type="submit" class="btn-primary" style="width:100%;">Send Staff Notice</button>
           </form>
+
+          <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1;">
+            <h3 style="font-size:13.5px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">Sent Notices (Withdraw / Delete)</h3>
+            <p class="hint-text" style="margin-bottom:8px;">Withdraw a notice to remove it from the staff banner and sync across devices.</p>
+            <div id="hmSentNoticesList"></div>
+          </div>
         </div>
       </div>
 
       <div id="adminTab" class="tab-view">
+        <div class="card">
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">HM Staff Notices (Admin Withdraw Control)</h2>
+          <p class="hint-text" style="margin-bottom:8px;">View or withdraw active notices issued by Head Teacher (HM).</p>
+          <div id="adminSentNoticesList"></div>
+        </div>
+
         <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">School Name &amp; Logo (Admin Only)</h2>
           <form onsubmit="saveSchoolBranding(event)">
@@ -1067,6 +1124,21 @@
     </div>
   </div>
 
+  <!-- STUDENT INDIVIDUAL PROFILE MODAL -->
+  <div class="modal-backdrop" id="studentProfileModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:15px; font-weight:800; color:var(--primary-dark);">Student Profile Card</h3>
+        <button type="button" class="btn-outline btn-sm" onclick="closeStudentProfileModal()">&times;</button>
+      </div>
+      <div id="studentProfileModalBody" style="margin-bottom:12px;"></div>
+      <div class="grid-2">
+        <button type="button" class="btn-outline" onclick="closeStudentProfileModal()">Close</button>
+        <button type="button" class="btn-primary" id="modalDownloadProfilePngBtn">Download PNG</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toastBox"></div>
 
   <nav class="mobile-bottom-nav hidden-nav" id="bottomNav">
@@ -1081,6 +1153,10 @@
     <button type="button" class="mob-nav-btn" data-mob-tab="monthlyTab" onclick="mobGo('monthlyTab', this)">
       <span>&#128197;</span>
       <span>Monthly</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="profilesTab" onclick="mobGo('profilesTab', this)">
+      <span>&#128100;</span>
+      <span>Profiles</span>
     </button>
     <button type="button" class="mob-nav-btn" data-mob-tab="hmNoticeTab" onclick="mobGo('hmNoticeTab', this)">
       <span>&#128226;</span>
@@ -1484,12 +1560,14 @@
       const opts = DEFAULT_CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
       const attSel = document.getElementById('attClassSelect');
       const mSel = document.getElementById('monthlyClassSelect');
+      const pSel = document.getElementById('profileClassSelect');
       const tSel = document.getElementById('tClassCharge');
       const sSel = document.getElementById('sClassDiv');
       const fSel = document.getElementById('adminStuClassFilter');
       const uSel = document.getElementById('bulkUploadClassDiv');
       if (attSel) attSel.innerHTML = opts;
       if (mSel) mSel.innerHTML = opts;
+      if (pSel) pSel.innerHTML = opts;
       if (tSel) tSel.innerHTML = `<option value="NONE">No Class Charge</option>` + opts;
       if (sSel) sSel.innerHTML = opts;
       if (uSel) uSel.innerHTML = opts;
@@ -1646,10 +1724,10 @@
         role === 'TEACHER' ? `${appState.session.userName} (${appState.session.assignedClass})` : role;
 
       const tabMap = {
-        TEACHER: ['attendanceTab', 'monthlyTab'],
-        HM: ['attendanceTab', 'monthlyTab', 'mdmsTab', 'hmNoticeTab'],
-        MDMS: ['monthlyTab', 'mdmsTab'],
-        ADMIN: ['attendanceTab', 'monthlyTab', 'mdmsTab', 'hmNoticeTab', 'adminTab']
+        TEACHER: ['attendanceTab', 'monthlyTab', 'profilesTab'],
+        HM: ['attendanceTab', 'monthlyTab', 'profilesTab', 'mdmsTab', 'hmNoticeTab'],
+        MDMS: ['monthlyTab', 'profilesTab', 'mdmsTab'],
+        ADMIN: ['attendanceTab', 'monthlyTab', 'profilesTab', 'mdmsTab', 'hmNoticeTab', 'adminTab']
       };
       const mSel = document.getElementById('monthlyClassSelect');
       if (mSel) {
@@ -1658,6 +1736,15 @@
           mSel.disabled = true;
         } else {
           mSel.disabled = false;
+        }
+      }
+      const pSel = document.getElementById('profileClassSelect');
+      if (pSel) {
+        if (role === 'TEACHER') {
+          pSel.value = appState.session.assignedClass;
+          pSel.disabled = true;
+        } else {
+          pSel.disabled = false;
         }
       }
       const allowed = tabMap[role] || ['attendanceTab'];
@@ -1845,7 +1932,7 @@ Status: *Absent*`
       const hReason = document.getElementById('holidayRedReason');
       if (hol) {
         hBanner.classList.add('show');
-        hReason.textContent = `${dateStr} — ${hol.reason || 'School Holiday'}`;
+        hReason.innerHTML = `Date: <strong>${dateStr}</strong><br>അവധിയുടെ കാരണം (Reason): <strong>${hol.reason || 'School Holiday'}</strong>`;
       } else {
         hBanner.classList.remove('show');
       }
@@ -2139,30 +2226,66 @@ Status: *Absent*`
 
     function markHolidayByHm() {
       if (!appState.session || (appState.session.role !== 'HM' && appState.session.role !== 'ADMIN')) {
-        toast('Only HM can mark holidays');
+        toast('Only HM or Admin can mark holidays');
         return;
       }
       const d = document.getElementById('hmHolidayDate').value;
-      const reason = (document.getElementById('hmHolidayReason').value || '').trim() || 'School Holiday';
-      if (!d) return;
+      const reason = (document.getElementById('hmHolidayReason').value || '').trim();
+      if (!d) {
+        toast('Select a holiday date');
+        return;
+      }
+      if (!reason) {
+        toast('Enter the holiday reason');
+        document.getElementById('hmHolidayReason').focus();
+        return;
+      }
       appState.holidays[d] = { reason, by: appState.session.userName };
       syncSection('holidays', appState.holidays);
+      document.getElementById('hmHolidayReason').value = '';
       renderAll();
       toast(`Holiday marked for ${d}`);
     }
 
-    function clearHolidayByHm() {
+    function removeHolidayByDate(dateStr) {
       if (!appState.session || (appState.session.role !== 'HM' && appState.session.role !== 'ADMIN')) {
-        toast('Only HM can remove holidays');
+        toast('Only HM or Admin can remove holidays');
         return;
       }
-      const d = document.getElementById('hmHolidayDate').value;
-      if (d && appState.holidays[d]) {
-        delete appState.holidays[d];
+      if (dateStr && appState.holidays[dateStr]) {
+        delete appState.holidays[dateStr];
         syncSection('holidays', appState.holidays);
         renderAll();
-        toast(`Holiday removed for ${d}`);
+        toast(`Holiday removed for ${dateStr}`);
       }
+    }
+
+    function clearHolidayByHm() {
+      const d = document.getElementById('hmHolidayDate').value;
+      if (!d || !appState.holidays[d]) {
+        toast('No holiday marked on selected date');
+        return;
+      }
+      removeHolidayByDate(d);
+    }
+
+    function renderHmHolidaysList() {
+      const box = document.getElementById('hmScheduledHolidaysList');
+      if (!box) return;
+      const entries = Object.entries(appState.holidays || {}).sort((a, b) => a[0].localeCompare(b[0]));
+      if (!entries.length) {
+        box.innerHTML = `<div class="hint-text" style="text-align:center; padding:8px;">No holidays marked in calendar.</div>`;
+        return;
+      }
+      box.innerHTML = entries.map(([dStr, info]) => `
+        <div style="border:1px solid #fca5a5; background:#fef2f2; border-radius:10px; padding:8px 10px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:12.5px; font-weight:800; color:#991b1b;">${dStr}</div>
+            <div style="font-size:12px; color:#7f1d1d; margin-top:1px;">${(info && info.reason) || 'School Holiday'}</div>
+          </div>
+          <button type="button" class="btn-danger btn-sm" style="flex-shrink:0;" onclick="removeHolidayByDate('${dStr}')">Remove</button>
+        </div>
+      `).join('');
     }
 
     function postStaffNotice(e) {
@@ -2198,6 +2321,42 @@ Status: *Absent*`
       document.getElementById('staffNoticeMeta').textContent = latest.time;
       document.getElementById('staffNoticeBody').textContent = latest.body;
       banner.classList.add('show');
+    }
+
+    function withdrawStaffNotice(noticeId) {
+      if (!appState.session || (appState.session.role !== 'HM' && appState.session.role !== 'ADMIN')) {
+        toast('Only HM or Admin can withdraw notices');
+        return;
+      }
+      appState.notices = (appState.notices || []).filter(n => n.id !== noticeId);
+      syncSection('notices', appState.notices);
+      renderNoticeBanner();
+      renderHmSentNotices();
+      toast('Notice withdrawn');
+    }
+
+    function renderHmSentNotices() {
+      const boxes = [
+        document.getElementById('hmSentNoticesList'),
+        document.getElementById('adminSentNoticesList')
+      ].filter(Boolean);
+      if (!boxes.length) return;
+      const list = appState.notices || [];
+      const html = !list.length
+        ? `<div class="hint-text" style="text-align:center; padding:8px;">No active notices sent.</div>`
+        : list.map(n => `
+          <div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:9px 10px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:12.5px; font-weight:800; color:var(--primary-dark);">${n.title}</div>
+                <div style="font-size:10.5px; color:var(--muted); margin-top:1px;">${n.time || ''}</div>
+                <div style="font-size:12px; color:var(--text); margin-top:4px; white-space:pre-line;">${n.body}</div>
+              </div>
+              <button type="button" class="btn-danger btn-sm" style="flex-shrink:0;" onclick="withdrawStaffNotice('${n.id}')">Withdraw</button>
+            </div>
+          </div>
+        `).join('');
+      boxes.forEach(b => { b.innerHTML = html; });
     }
 
     function isAdmin() {
@@ -2597,9 +2756,353 @@ Status: *Absent*`
       });
     }
 
+    function getStudentAttendanceSummary(studentId, clsDiv) {
+      let present = 0;
+      let absent = 0;
+      Object.keys(appState.attendance || {}).forEach(key => {
+        if (!key.endsWith(`__${clsDiv}__SUBMITTED`)) return;
+        const sub = appState.attendance[key];
+        if (!sub || !sub.submitted) return;
+        const dateStr = key.split('__')[0];
+        if (isSunday(dateStr) || isHoliday(dateStr)) return;
+        const dayMap = appState.attendance[`${dateStr}__${clsDiv}`] || {};
+        const st = dayMap[studentId] || 'Present';
+        if (st === 'Absent') absent++;
+        else present++;
+      });
+      const total = present + absent;
+      const pct = total > 0 ? Math.round((present / total) * 100) + '%' : '-';
+      return { present, absent, total, pct };
+    }
+
+    function getClassTeacherName(clsDiv) {
+      const matched = (appState.teachers || []).find(t => String(t.classCharge || '').toUpperCase() === String(clsDiv || '').toUpperCase());
+      return (matched && matched.name) ? matched.name : `Class ${clsDiv} Teacher`;
+    }
+
+    function triggerCanvasPngDownload(canvas, filename) {
+      try {
+        canvas.toBlob(blob => {
+          if (!blob) {
+            const url = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }, 'image/png');
+      } catch {
+        toast('Unable to download PNG on this device');
+      }
+    }
+
+    function downloadIndividualStudentProfilePng(studentId) {
+      const s = (appState.students || []).find(x => x.id === studentId);
+      if (!s) { toast('Student profile not found'); return; }
+      const clsDiv = s.classDiv || '7-C';
+      const att = getStudentAttendanceSummary(s.id, clsDiv);
+      const schoolName = getSchoolName();
+      const schoolSub = (appState.branding && appState.branding.sub) ? appState.branding.sub : 'Kizhattoor, Malappuram, Kerala 679325';
+      const teacherName = getClassTeacherName(clsDiv);
+
+      const W = 760, H = 520;
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#f4f6fb';
+      ctx.fillRect(0, 0, W, H);
+
+      // Card container
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(24, 24, W - 48, H - 48);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      // Header band
+      ctx.fillStyle = '#0b2545';
+      ctx.fillRect(24, 24, W - 48, 96);
+      ctx.fillStyle = '#c89b3c';
+      ctx.fillRect(24, 116, W - 48, 5);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 22px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(schoolName, 48, 64);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '500 13px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(schoolSub, 48, 88);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 13px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText('STUDENT PROFILE CARD', 48, 108);
+
+      // Student Name Banner
+      ctx.fillStyle = '#e6eef8';
+      ctx.fillRect(48, 140, W - 96, 54);
+      ctx.fillStyle = '#071a33';
+      ctx.font = '800 22px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(`${s.rollNo ? s.rollNo + '. ' : ''}${s.name || ''}`, 64, 175);
+
+      const rows = [
+        ['Class & Division', clsDiv],
+        ['Roll Number', s.rollNo || '-'],
+        ['Admission Number', s.admissionNo || '-'],
+        ['Gender', s.gender === 'Female' ? 'Female' : 'Male'],
+        ['Parent Phone', s.phone || '-'],
+        ['Class Teacher', teacherName],
+        ['Attendance Summary', `Present: ${att.present}  |  Absent: ${att.absent}  |  Attendance: ${att.pct}`]
+      ];
+
+      let y = 226;
+      rows.forEach(([label, val], i) => {
+        if (i % 2 === 1) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(48, y - 22, W - 96, 34);
+        }
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 15px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.fillText(label + ':', 64, y);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 15px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.fillText(String(val), 270, y);
+        y += 36;
+      });
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 12px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(`Generated on ${getLocalTodayStr()}`, 48, H - 38);
+
+      const safeName = String(s.name || 'Student').replace(/[^A-Za-z0-9_-]+/g, '_');
+      triggerCanvasPngDownload(c, `${clsDiv}_Roll${s.rollNo || ''}_${safeName}_Profile.png`);
+      toast(`Downloaded profile PNG for ${s.name}`);
+    }
+
+    function escapeHtmlSafe(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function downloadAllClassProfilesPdf() {
+      const pSel = document.getElementById('profileClassSelect');
+      const clsDiv = (pSel && pSel.value) || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const list = getClassStudents(clsDiv);
+      if (!list.length) {
+        toast(`No students in Class ${clsDiv}`);
+        return;
+      }
+
+      const schoolName = getSchoolName();
+      const schoolSub = (appState.branding && appState.branding.sub) ? appState.branding.sub : 'Kizhattoor, Malappuram, Kerala 679325';
+      const teacherName = getClassTeacherName(clsDiv);
+      const todayStr = getLocalTodayStr();
+
+      const rowsHtml = list.map((s, idx) => {
+        const att = getStudentAttendanceSummary(s.id, clsDiv);
+        return `
+          <tr>
+            <td style="text-align:center;">${escapeHtmlSafe(s.rollNo || (idx + 1))}</td>
+            <td style="text-align:center;">${escapeHtmlSafe(s.admissionNo || '-')}</td>
+            <td><strong>${escapeHtmlSafe(s.name)}</strong></td>
+            <td style="text-align:center;">${s.gender === 'Female' ? 'Female' : 'Male'}</td>
+            <td>${escapeHtmlSafe(s.phone || '-')}</td>
+            <td style="text-align:center;">${att.present} / ${att.total} (${att.pct})</td>
+          </tr>
+        `;
+      }).join('');
+
+      const printHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Class_${escapeHtmlSafe(clsDiv)}_Student_Profiles</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 0; }
+    .hdr { background: #0b2545; color: #fff; padding: 12px 16px; border-bottom: 3px solid #c89b3c; }
+    .hdr h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    .hdr .sub { font-size: 11px; color: #e2e8f0; margin-top: 2px; }
+    .meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; margin: 10px 0; padding: 6px 10px; background: #f1f5f9; border: 1px solid #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+    th { background: #e2e8f0; font-weight: bold; text-align: center; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .ftr { margin-top: 12px; font-size: 10.5px; color: #475569; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <h1>${escapeHtmlSafe(schoolName)}</h1>
+    <div class="sub">${escapeHtmlSafe(schoolSub)}</div>
+  </div>
+  <div class="meta">
+    <span>Class &amp; Division: ${escapeHtmlSafe(clsDiv)}</span>
+    <span>Class Teacher: ${escapeHtmlSafe(teacherName)}</span>
+    <span>Total Students: ${list.length}</span>
+    <span>Date: ${escapeHtmlSafe(todayStr)}</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:45px;">Roll</th>
+        <th style="width:70px;">Ad No</th>
+        <th>Student Name</th>
+        <th style="width:65px;">Gender</th>
+        <th style="width:105px;">Parent Phone</th>
+        <th style="width:105px;">Attendance</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml}
+    </tbody>
+  </table>
+  <div class="ftr">
+    <span>Generated from ${escapeHtmlSafe(schoolName)} App</span>
+    <span>Signature of Class Teacher: ______________________</span>
+  </div>
+  <' + 'script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 250);
+    };
+  </' + 'script>
+</body>
+</html>`;
+
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(printHtml);
+        win.document.close();
+        toast(`Opened PDF print view for Class ${clsDiv}`);
+      } else {
+        let frame = document.getElementById('pdfPrintFrame');
+        if (!frame) {
+          frame = document.createElement('iframe');
+          frame.id = 'pdfPrintFrame';
+          frame.style.position = 'fixed';
+          frame.style.right = '0';
+          frame.style.bottom = '0';
+          frame.style.width = '0';
+          frame.style.height = '0';
+          frame.style.border = '0';
+          document.body.appendChild(frame);
+        }
+        const fDoc = frame.contentWindow.document;
+        fDoc.open();
+        fDoc.write(printHtml.replace(new RegExp('<scr' + 'ipt>[\\s\\S]*?</scr' + 'ipt>', 'i'), ''));
+        fDoc.close();
+        setTimeout(() => {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        }, 250);
+        toast(`Preparing PDF for Class ${clsDiv}...`);
+      }
+    }
+
+    function openStudentProfileModal(studentId) {
+      const s = (appState.students || []).find(x => x.id === studentId);
+      if (!s) return;
+      const clsDiv = s.classDiv || '7-C';
+      const att = getStudentAttendanceSummary(s.id, clsDiv);
+      const teacherName = getClassTeacherName(clsDiv);
+      const phoneDigits = String(s.phone || '').replace(/\D/g, '');
+      const phoneHtml = phoneDigits
+        ? `<a href="tel:${phoneDigits}" style="color:var(--primary); font-weight:800; text-decoration:none;">${s.phone}</a>`
+        : '-';
+
+      document.getElementById('studentProfileModalBody').innerHTML = `
+        <div style="border:1.5px solid var(--border); border-radius:10px; overflow:hidden; background:var(--surface-alt);">
+          <div style="background:var(--primary); color:#fff; padding:10px 12px; border-bottom:3px solid var(--accent);">
+            <div style="font-size:11px; opacity:0.9;">${getSchoolName()}</div>
+            <div style="font-size:15px; font-weight:800; margin-top:2px;">${s.rollNo ? s.rollNo + '. ' : ''}${s.name}</div>
+          </div>
+          <div style="padding:10px 12px; font-size:12.5px; line-height:1.7;">
+            <div><strong>Class &amp; Division:</strong> ${clsDiv}</div>
+            <div><strong>Admission No:</strong> ${s.admissionNo || '-'}</div>
+            <div><strong>Gender:</strong> ${s.gender === 'Female' ? 'Female' : 'Male'}</div>
+            <div><strong>Parent Phone:</strong> ${phoneHtml}</div>
+            <div><strong>Class Teacher:</strong> ${teacherName}</div>
+            <div><strong>Attendance:</strong> Present ${att.present}, Absent ${att.absent} (<strong>${att.pct}</strong>)</div>
+          </div>
+        </div>
+      `;
+      const btn = document.getElementById('modalDownloadProfilePngBtn');
+      if (btn) btn.onclick = () => downloadIndividualStudentProfilePng(s.id);
+      document.getElementById('studentProfileModal').classList.add('show');
+    }
+
+    function closeStudentProfileModal() {
+      document.getElementById('studentProfileModal').classList.remove('show');
+    }
+
+    function renderStudentProfilesTab() {
+      const pSel = document.getElementById('profileClassSelect');
+      const sInp = document.getElementById('profileSearchInput');
+      const tbody = document.getElementById('studentProfilesBody');
+      if (!pSel || !tbody) return;
+
+      const clsDiv = pSel.value || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const q = ((sInp && sInp.value) || '').trim().toLowerCase();
+
+      const list = getClassStudents(clsDiv).filter(s => {
+        if (!q) return true;
+        const n = String(s.name || '').toLowerCase();
+        const r = String(s.rollNo || '').toLowerCase();
+        const a = String(s.admissionNo || '').toLowerCase();
+        return n.includes(q) || r.includes(q) || a.includes(q);
+      });
+
+      tbody.innerHTML = '';
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">No matching students in Class ${clsDiv}</td></tr>`;
+        return;
+      }
+
+      list.forEach((s, idx) => {
+        const phoneDigits = String(s.phone || '').replace(/\D/g, '');
+        const phoneCell = phoneDigits
+          ? `<a href="tel:${phoneDigits}" style="color:var(--primary); font-weight:700; text-decoration:none;">${s.phone}</a>`
+          : `<span style="color:var(--muted);">-</span>`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${s.rollNo || (idx + 1)}</strong></td>
+          <td class="wrap-cell"><strong>${s.name}</strong></td>
+          <td>${s.admissionNo || '-'}</td>
+          <td>${s.gender === 'Female' ? 'F' : 'M'}</td>
+          <td>${phoneCell}</td>
+          <td>
+            <div class="status-group">
+              <button type="button" class="btn-outline btn-sm" onclick="openStudentProfileModal('${s.id}')">View</button>
+              <button type="button" class="btn-primary btn-sm" onclick="downloadIndividualStudentProfilePng('${s.id}')">PNG</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
     function renderAll() {
       applySchoolBranding();
       renderNoticeBanner();
+      renderHmSentNotices();
+      renderHmHolidaysList();
       check1040Alert();
       renderAttendanceTab();
       renderMdmsTab();
