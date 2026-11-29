@@ -419,12 +419,25 @@
     .pill-missing { background: var(--absent-bg); color: var(--absent-fg); border: 1px solid var(--absent-bd); }
     .pill-holiday { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
 
+    .lock-info-banner {
+      display: none;
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-left: 5px solid #d97706;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .lock-info-banner.show { display: block; }
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(7, 26, 51, 0.65);
-      z-index: 120;
+      z-index: 130;
       align-items: center;
       justify-content: center;
       padding: 12px;
@@ -623,6 +636,7 @@
 
       <div class="nav-tabs">
         <button type="button" class="btn tab-btn active" data-tab="attendanceTab" onclick="switchTab('attendanceTab', this)">Attendance</button>
+        <button type="button" class="btn tab-btn" data-tab="monthlyTab" onclick="switchTab('monthlyTab', this)">Monthly Review</button>
         <button type="button" class="btn tab-btn" data-tab="mdmsTab" onclick="switchTab('mdmsTab', this)">MDMS Report</button>
         <button type="button" class="btn tab-btn" data-tab="hmNoticeTab" onclick="switchTab('hmNoticeTab', this)">HM Holiday &amp; Notice</button>
         <button type="button" class="btn tab-btn" data-tab="adminTab" onclick="switchTab('adminTab', this)">Admin (Teachers &amp; Students)</button>
@@ -648,6 +662,8 @@
             <div id="holidayRedReason" style="margin-top:2px;"></div>
           </div>
 
+          <div id="attLockBanner" class="lock-info-banner"></div>
+
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="stat-card">
               <div class="stat-label">Boys Present</div>
@@ -670,7 +686,7 @@
           <div id="attActionButtons" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-bottom:10px;">
             <button type="button" class="btn-outline btn-sm" onclick="markAll('Present')">All Present</button>
             <button type="button" class="btn-outline btn-sm" onclick="markAll('Absent')">All Absent</button>
-            <button type="button" class="btn-primary btn-sm" onclick="saveAttendance()">Save</button>
+            <button type="button" class="btn-primary btn-sm" id="saveAttBtn" onclick="openAttendanceConfirmModal()">Confirm &amp; Save</button>
           </div>
 
           <div class="att-table-wrap">
@@ -684,6 +700,50 @@
                 </tr>
               </thead>
               <tbody id="attendanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="monthlyTab" class="tab-view">
+        <div class="card">
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Monthly Attendance Review</h2>
+          <p class="hint-text" style="margin-bottom:10px;">Total working days and each student's monthly attendance summary.</p>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>Month</label>
+              <input type="month" id="monthlyMonthInput" onchange="renderMonthlyTab()" style="width:100%; max-width:100%; min-width:0; min-height:42px; padding:8px 9px; border:1px solid #cbd5e1; border-radius:10px; font-size:16px; font-family:inherit; background:#fff; color:var(--text);" />
+            </div>
+            <div>
+              <label>Class &amp; Division</label>
+              <select id="monthlyClassSelect" class="field-select" onchange="renderMonthlyTab()"></select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="stat-card">
+              <div class="stat-label">Total Working Days</div>
+              <div class="stat-val" id="monthlyWorkingDaysVal" style="color:var(--primary-dark);">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Recorded Days</div>
+              <div class="stat-val" id="monthlyRecordedDaysVal" style="color:var(--present-fg);">0</div>
+            </div>
+          </div>
+
+          <div class="att-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Roll</th>
+                  <th>Student Name</th>
+                  <th>Present</th>
+                  <th>Absent</th>
+                  <th>%</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyStudentBody"></tbody>
             </table>
           </div>
         </div>
@@ -970,6 +1030,21 @@
     </div>
   </div>
 
+  <!-- ATTENDANCE CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="attConfirmModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:15px; font-weight:800; color:var(--absent-fg);">Confirm Attendance Submission</h3>
+        <button type="button" class="btn-outline btn-sm" onclick="closeAttendanceConfirmModal()">&times;</button>
+      </div>
+      <div id="attConfirmSummaryText" style="font-size:12.5px; line-height:1.5; color:var(--text); margin-bottom:12px;"></div>
+      <div class="grid-2">
+        <button type="button" class="btn-outline" onclick="closeAttendanceConfirmModal()">Cancel</button>
+        <button type="button" class="btn-primary" onclick="confirmAndSaveAttendance()">Confirm &amp; Lock</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toastBox"></div>
 
   <nav class="mobile-bottom-nav hidden-nav" id="bottomNav">
@@ -980,6 +1055,10 @@
     <button type="button" class="mob-nav-btn" data-mob-tab="mdmsTab" onclick="mobGo('mdmsTab', this)">
       <span>&#127858;</span>
       <span>MDMS</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="monthlyTab" onclick="mobGo('monthlyTab', this)">
+      <span>&#128197;</span>
+      <span>Monthly</span>
     </button>
     <button type="button" class="mob-nav-btn" data-mob-tab="hmNoticeTab" onclick="mobGo('hmNoticeTab', this)">
       <span>&#128226;</span>
@@ -1381,15 +1460,45 @@
     function populateClassDropdowns() {
       const opts = DEFAULT_CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
       const attSel = document.getElementById('attClassSelect');
+      const mSel = document.getElementById('monthlyClassSelect');
       const tSel = document.getElementById('tClassCharge');
       const sSel = document.getElementById('sClassDiv');
       const fSel = document.getElementById('adminStuClassFilter');
       const uSel = document.getElementById('bulkUploadClassDiv');
       if (attSel) attSel.innerHTML = opts;
+      if (mSel) mSel.innerHTML = opts;
       if (tSel) tSel.innerHTML = `<option value="NONE">No Class Charge</option>` + opts;
       if (sSel) sSel.innerHTML = opts;
       if (uSel) uSel.innerHTML = opts;
       if (fSel) fSel.innerHTML = `<option value="ALL">All Classes</option>` + opts;
+
+      const mInp = document.getElementById('monthlyMonthInput');
+      if (mInp && !mInp.value) {
+        mInp.value = getLocalTodayStr().slice(0, 7);
+      }
+    }
+
+    function canModifyAttendance(dateStr, clsDiv) {
+      if (!appState.session) return { allowed: false, reason: 'Please login first.' };
+      const role = appState.session.role;
+      if (role === 'MDMS') return { allowed: false, reason: 'MDMS is Read-Only.' };
+
+      const todayStr = getLocalTodayStr();
+      const isAdminOrHm = (role === 'ADMIN' || role === 'HM');
+      const isSubmitted = Boolean(appState.attendance && appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`]);
+
+      if (!isAdminOrHm) {
+        if (dateStr > todayStr) {
+          return { allowed: false, reason: 'Future attendance is not allowed.' };
+        }
+        if (dateStr < todayStr) {
+          return { allowed: false, reason: 'Only ADMIN or HM can edit past attendance.' };
+        }
+        if (isSubmitted) {
+          return { allowed: false, reason: 'Attendance already confirmed & locked. Only ADMIN or HM can edit.' };
+        }
+      }
+      return { allowed: true, reason: '' };
     }
 
     function selectRole(role) {
@@ -1496,11 +1605,20 @@
         role === 'TEACHER' ? `${appState.session.userName} (${appState.session.assignedClass})` : role;
 
       const tabMap = {
-        TEACHER: ['attendanceTab'],
-        HM: ['attendanceTab', 'mdmsTab', 'hmNoticeTab'],
-        MDMS: ['mdmsTab'],
-        ADMIN: ['attendanceTab', 'mdmsTab', 'hmNoticeTab', 'adminTab']
+        TEACHER: ['attendanceTab', 'monthlyTab'],
+        HM: ['attendanceTab', 'monthlyTab', 'mdmsTab', 'hmNoticeTab'],
+        MDMS: ['monthlyTab', 'mdmsTab'],
+        ADMIN: ['attendanceTab', 'monthlyTab', 'mdmsTab', 'hmNoticeTab', 'adminTab']
       };
+      const mSel = document.getElementById('monthlyClassSelect');
+      if (mSel) {
+        if (role === 'TEACHER') {
+          mSel.value = appState.session.assignedClass;
+          mSel.disabled = true;
+        } else {
+          mSel.disabled = false;
+        }
+      }
       const allowed = tabMap[role] || ['attendanceTab'];
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.style.display = allowed.includes(btn.getAttribute('data-tab')) ? 'inline-flex' : 'none';
@@ -1575,54 +1693,91 @@
     }
 
     function setStudentAtt(studentId, status) {
-      if (!appState.session || appState.session.role === 'MDMS') {
-        toast('Read-only: Cannot edit attendance here');
-        return;
-      }
       const dateStr = document.getElementById('attDate').value;
       const clsDiv = document.getElementById('attClassSelect').value;
+      const perm = canModifyAttendance(dateStr, clsDiv);
+      if (!perm.allowed) {
+        toast(perm.reason);
+        return;
+      }
       if (isHoliday(dateStr)) {
         toast('Holiday marked on this date');
         return;
       }
       const map = ensureAttMap(dateStr, clsDiv);
       map[studentId] = status;
-      syncSection('attendance', appState.attendance);
+      saveLocal();
       renderAttendanceTab();
     }
 
     function markAll(status) {
-      if (!appState.session || appState.session.role === 'MDMS') return;
       const dateStr = document.getElementById('attDate').value;
       const clsDiv = document.getElementById('attClassSelect').value;
+      const perm = canModifyAttendance(dateStr, clsDiv);
+      if (!perm.allowed) {
+        toast(perm.reason);
+        return;
+      }
       if (isHoliday(dateStr)) {
         toast('Holiday marked on this date');
         return;
       }
       const map = ensureAttMap(dateStr, clsDiv);
       getClassStudents(clsDiv).forEach(s => { map[s.id] = status; });
-      syncSection('attendance', appState.attendance);
+      saveLocal();
       renderAttendanceTab();
       toast(`Marked all as ${status}`);
     }
 
-    function saveAttendance() {
-      if (!appState.session || appState.session.role === 'MDMS') return;
+    function openAttendanceConfirmModal() {
       const dateStr = document.getElementById('attDate').value;
       const clsDiv = document.getElementById('attClassSelect').value;
+      const perm = canModifyAttendance(dateStr, clsDiv);
+      if (!perm.allowed) {
+        toast(perm.reason);
+        return;
+      }
       if (isHoliday(dateStr)) {
         toast('Holiday marked on this date');
+        return;
+      }
+      const list = getClassStudents(clsDiv);
+      const map = ensureAttMap(dateStr, clsDiv);
+      const presCount = list.filter(s => map[s.id] === 'Present').length;
+      const absCount = list.length - presCount;
+      document.getElementById('attConfirmSummaryText').innerHTML =
+        `Class: <strong>${clsDiv}</strong> | Date: <strong>${dateStr}</strong><br>` +
+        `Present: <strong>${presCount}</strong> | Absent: <strong>${absCount}</strong><br><br>` +
+        `<span style="color:var(--absent-fg); font-weight:700;">Once confirmed, attendance cannot be edited by Class Teacher. Only ADMIN or HM can modify later.</span>`;
+      document.getElementById('attConfirmModal').classList.add('show');
+    }
+
+    function closeAttendanceConfirmModal() {
+      document.getElementById('attConfirmModal').classList.remove('show');
+    }
+
+    function confirmAndSaveAttendance() {
+      const dateStr = document.getElementById('attDate').value;
+      const clsDiv = document.getElementById('attClassSelect').value;
+      const perm = canModifyAttendance(dateStr, clsDiv);
+      closeAttendanceConfirmModal();
+      if (!perm.allowed) {
+        toast(perm.reason);
         return;
       }
       ensureAttMap(dateStr, clsDiv);
       appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`] = {
         submitted: true,
+        confirmedBy: appState.session.userName,
         time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
       };
       syncSection('attendance', appState.attendance);
+      renderAttendanceTab();
+      renderMonthlyTab();
       renderMdmsTab();
+      renderMonthlyTab();
       check1040Alert();
-      toast(`Attendance saved for Class ${clsDiv}`);
+      toast(`Attendance confirmed & saved for Class ${clsDiv}`);
     }
 
     function buildAbsentWaLink(student, dateStr) {
@@ -1680,7 +1835,25 @@ Status: *Absent*`
         return;
       }
 
-      const isReadOnly = appState.session && appState.session.role === 'MDMS';
+      const perm = canModifyAttendance(dateStr, clsDiv);
+      const isSubmitted = Boolean(appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`]);
+      const lockBanner = document.getElementById('attLockBanner');
+      if (lockBanner) {
+        if (!perm.allowed && !hol) {
+          lockBanner.textContent = perm.reason;
+          lockBanner.classList.add('show');
+        } else if (isSubmitted && !hol) {
+          lockBanner.textContent = 'Confirmed & locked. Only ADMIN or HM can edit.';
+          lockBanner.classList.add('show');
+        } else {
+          lockBanner.classList.remove('show');
+        }
+      }
+      const actBtns = document.getElementById('attActionButtons');
+      if (actBtns) {
+        actBtns.style.display = perm.allowed && !hol ? 'grid' : 'none';
+      }
+      const isReadOnly = !perm.allowed;
       list.forEach((s, idx) => {
         const st = map[s.id] || 'Present';
         const tr = document.createElement('tr');
@@ -2244,6 +2417,68 @@ Status: *Absent*`
       renderAttendanceTab();
       renderMdmsTab();
       toast(`Uploaded ${addedCount} children to Class ${clsDiv}`);
+    }
+
+    function renderMonthlyTab() {
+      const mInp = document.getElementById('monthlyMonthInput');
+      const mSel = document.getElementById('monthlyClassSelect');
+      const tbody = document.getElementById('monthlyStudentBody');
+      if (!mInp || !mSel || !tbody) return;
+
+      const ym = mInp.value || getLocalTodayStr().slice(0, 7);
+      const clsDiv = mSel.value || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const [yStr, mStr] = ym.split('-');
+      const year = parseInt(yStr, 10) || new Date().getFullYear();
+      const monthIdx = (parseInt(mStr, 10) || 1) - 1;
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      const todayStr = getLocalTodayStr();
+
+      let workingDays = 0;
+      let recordedDays = 0;
+      const activeDateKeys = [];
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        if (dStr > todayStr) break;
+        if (isSunday(dStr) || isHoliday(dStr)) continue;
+        workingDays++;
+        const sub = appState.attendance[`${dStr}__${clsDiv}__SUBMITTED`];
+        if (sub && sub.submitted) {
+          recordedDays++;
+          activeDateKeys.push(`${dStr}__${clsDiv}`);
+        }
+      }
+
+      document.getElementById('monthlyWorkingDaysVal').textContent = String(workingDays);
+      document.getElementById('monthlyRecordedDaysVal').textContent = `${recordedDays} / ${workingDays}`;
+
+      const students = getClassStudents(clsDiv);
+      tbody.innerHTML = '';
+      if (!students.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No students in Class ${clsDiv}</td></tr>`;
+        return;
+      }
+
+      students.forEach((s, idx) => {
+        let pCnt = 0;
+        let aCnt = 0;
+        activeDateKeys.forEach(k => {
+          const st = (appState.attendance[k] && appState.attendance[k][s.id]) || 'Present';
+          if (st === 'Absent') aCnt++;
+          else pCnt++;
+        });
+        const denom = pCnt + aCnt;
+        const pct = denom > 0 ? Math.round((pCnt / denom) * 100) + '%' : '-';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${s.rollNo || (idx + 1)}</strong></td>
+          <td class="wrap-cell"><strong>${s.name}</strong></td>
+          <td style="color:var(--present-fg); font-weight:800;">${pCnt}</td>
+          <td style="color:var(--absent-fg); font-weight:800;">${aCnt}</td>
+          <td><strong>${pct}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function renderAll() {
