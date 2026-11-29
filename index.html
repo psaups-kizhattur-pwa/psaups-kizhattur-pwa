@@ -4254,8 +4254,7 @@
         `Reminder from PSAUP SCHOOL KIZHATTUR:`,
         `Attendance for *Class ${clsKey}* on *${dateVal}* has not been recorded yet.`,
         `Please update the attendance in the app at the earliest.`
-      ].join('
-');
+      ].join('\n');
       const encoded = encodeURIComponent(msg);
       return waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
     }
@@ -7126,8 +7125,7 @@
         `Score: *${rec.marks || '-'} / ${rec.maxMarks || '-'}* | Grade: *${rec.grade || '-'}*`,
         `Remark: ${rec.remark || '-'}`
       ];
-      const encoded = encodeURIComponent(lines.join('
-'));
+      const encoded = encodeURIComponent(lines.join('\n'));
       return waPhone ? `https://wa.me/${waPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
     }
 
@@ -7288,8 +7286,7 @@
         `Term: ${term} | Subject: ${subj}`,
         `Score: ${rec.marks || '-'} / ${rec.maxMarks || '-'} | Grade: ${rec.grade || '-'}`,
         `Remark: ${rec.remark || '-'}`
-      ].join('
-');
+      ].join('\n');
 
       try {
         const res = await fetch(currentPcDataUrl);
@@ -7577,8 +7574,7 @@
         `Chapter / Lesson: ${item.chapter}`,
         `Title: ${item.title}`,
         `Uploaded By: ${item.uploadedBy} (${item.createdAt})`
-      ].join('
-');
+      ].join('\n');
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -7614,8 +7610,7 @@
       items.forEach((it, idx) => {
         lines.push(`${idx + 1}. [Class ${it.class} | ${it.subject} | ${it.chapter}] ${it.title}${it.fileName ? ' — File: ' + it.fileName : ''}`);
       });
-      const blob = new Blob([lines.join('
-')], { type: 'text/plain;charset=utf-8;' });
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -7908,8 +7903,7 @@
           lines.push(`${safeRoom},${st.seatNo},${st.admissionNo || ''},${safeName},${st.classDiv || ''},${st.rollNo || ''}`);
         });
       });
-      const blob = new Blob([lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -8185,8 +8179,7 @@
         lines.push(row.join(','));
       });
 
-      const blob = new Blob([lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
