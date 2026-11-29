@@ -1211,6 +1211,7 @@
               appState[sec] = d;
               saveLocal();
               applySchoolBranding();
+              updateLoginTeacherPreview();
               if (appState.session) renderAll();
             } finally {
               applyingCloud = false;
@@ -1549,32 +1550,50 @@
       if (role === 'TEACHER') {
         const clsDiv = `${document.getElementById('loginClass').value}-${document.getElementById('loginDiv').value}`;
         const pin = (document.getElementById('teacherPinInput').value || '').trim();
+        if (!/^[0-9]{4}$/.test(pin)) {
+          toast('Enter valid 4-digit PIN');
+          return;
+        }
         const matched = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === clsDiv);
-        if (matched && matched.pin && matched.pin !== pin) {
+        const expectedPin = (matched && matched.pin) ? String(matched.pin).trim() : '1234';
+        if (expectedPin !== pin) {
           toast(`Incorrect PIN for Class ${clsDiv} Teacher`);
           return;
         }
         appState.session = {
           role: 'TEACHER',
-          userName: matched ? matched.name : `Class ${clsDiv} Teacher`,
+          userName: matched && matched.name ? matched.name : `Class ${clsDiv} Teacher`,
           assignedClass: clsDiv
         };
       } else if (role === 'HM') {
         const pin = (document.getElementById('hmPinInput').value || '').trim();
+        if (!/^[0-9]{4}$/.test(pin)) {
+          toast('Enter valid 4-digit PIN');
+          return;
+        }
         const hm = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === 'HM');
-        if (hm && hm.pin && hm.pin !== pin) {
+        const expectedPin = (hm && hm.pin) ? String(hm.pin).trim() : '1111';
+        if (expectedPin !== pin) {
           toast('Incorrect PIN for HM');
           return;
         }
         appState.session = { role: 'HM', userName: 'Head Teacher (HM)', assignedClass: 'ALL' };
       } else if (role === 'MDMS') {
         const pin = (document.getElementById('mdmsPinInput').value || '').trim();
+        if (!/^[0-9]{4}$/.test(pin)) {
+          toast('Enter valid 4-digit PIN');
+          return;
+        }
         const mdms = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === 'MDMS');
-        if (mdms && mdms.pin && mdms.pin !== pin) {
+        const expectedPin = (mdms && mdms.pin) ? String(mdms.pin).trim() : '2222';
+        if (expectedPin !== pin) {
           toast('Incorrect PIN for MDMS');
           return;
         }
         appState.session = { role: 'MDMS', userName: 'MDMS (Read-Only)', assignedClass: 'ALL' };
+      } else {
+        toast('Invalid login role');
+        return;
       }
 
       localStorage.setItem(KEYS.session, JSON.stringify(appState.session));
