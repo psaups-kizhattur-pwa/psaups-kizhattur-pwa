@@ -694,6 +694,11 @@
             <button type="button" class="btn-primary btn-sm" id="saveAttBtn" onclick="openAttendanceConfirmModal()">Confirm &amp; Save</button>
           </div>
 
+          <div id="dayAbsentSummaryCard" style="display:none; border:1px solid #fca5a5; background:#fef2f2; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:12px;">
+            <div style="font-weight:800; color:var(--absent-fg); margin-bottom:3px;" id="dayAbsentSummaryTitle">Absent on Selected Date</div>
+            <div id="dayAbsentSummaryList" style="color:#7f1d1d; line-height:1.45;"></div>
+          </div>
+
           <div class="att-table-wrap">
             <table>
               <thead>
@@ -737,6 +742,12 @@
             </div>
           </div>
 
+          <div style="margin-bottom:10px;">
+            <button type="button" class="btn-primary btn-sm" style="width:100%;" onclick="downloadMonthlyRegisterPdf()">Download Monthly Register (PDF)</button>
+          </div>
+
+          <div id="monthlyHolidaysNote" style="display:none; border:1px solid #fca5a5; background:#fef2f2; color:#991b1b; border-radius:10px; padding:8px 10px; margin-bottom:10px; font-size:12px;"></div>
+
           <div class="att-table-wrap">
             <table>
               <thead>
@@ -749,6 +760,21 @@
                 </tr>
               </thead>
               <tbody id="monthlyStudentBody"></tbody>
+            </table>
+          </div>
+
+          <h3 style="font-size:13px; font-weight:800; color:var(--primary-dark); margin:12px 0 6px;">Day-Wise Register (Date &amp; Day)</h3>
+          <div class="att-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Day</th>
+                  <th>Status / Holiday</th>
+                  <th>P / A</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyDaywiseBody"></tbody>
             </table>
           </div>
         </div>
@@ -898,6 +924,22 @@
             <p class="hint-text" style="margin-bottom:8px;">Withdraw a notice to remove it from the staff banner and sync across devices.</p>
             <div id="hmSentNoticesList"></div>
           </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:15px; font-weight:800; color:var(--absent-fg); margin-bottom:4px;">HM Reset Attendance (Unlock / Clear)</h2>
+          <p class="hint-text" style="margin-bottom:10px;">Reset submitted/locked attendance for a specific date and class so the class teacher can mark again.</p>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>Date</label>
+              <input type="date" id="hmResetAttDate" />
+            </div>
+            <div>
+              <label>Class &amp; Division</label>
+              <select id="hmResetAttClass" class="field-select"></select>
+            </div>
+          </div>
+          <button type="button" class="btn-danger" style="width:100%;" onclick="resetAttendanceByHm()">Reset Class Attendance</button>
         </div>
       </div>
 
@@ -1116,10 +1158,15 @@
         <h3 style="font-size:15px; font-weight:800; color:var(--absent-fg);">Confirm Attendance Submission</h3>
         <button type="button" class="btn-outline btn-sm" onclick="closeAttendanceConfirmModal()">&times;</button>
       </div>
-      <div id="attConfirmSummaryText" style="font-size:12.5px; line-height:1.5; color:var(--text); margin-bottom:12px;"></div>
+      <div id="attConfirmSummaryText" style="font-size:12.5px; line-height:1.5; color:var(--text); margin-bottom:10px;"></div>
+      <div id="attConfirmAbsentListBox" style="max-height:180px; overflow-y:auto; border:1px solid #fca5a5; background:#fef2f2; border-radius:10px; padding:8px 10px; margin-bottom:10px; font-size:12px;"></div>
+      <label style="display:flex; align-items:flex-start; gap:8px; font-size:12px; font-weight:700; color:#0f172a; margin-bottom:12px; cursor:pointer;">
+        <input type="checkbox" id="attAbsentReviewedCheckbox" onchange="toggleConfirmLockBtn()" style="width:18px; height:18px; min-height:18px; flex-shrink:0; margin-top:2px;" />
+        <span>ആബ്സെന്റ് ആയ കുട്ടികളുടെ പട്ടിക പരിശോധിച്ചു (I have reviewed the absent list before submitting).</span>
+      </label>
       <div class="grid-2">
         <button type="button" class="btn-outline" onclick="closeAttendanceConfirmModal()">Cancel</button>
-        <button type="button" class="btn-primary" onclick="confirmAndSaveAttendance()">Confirm &amp; Lock</button>
+        <button type="button" class="btn-primary" id="attConfirmLockBtn" disabled onclick="confirmAndSaveAttendance()" style="opacity:0.5;">Confirm &amp; Lock</button>
       </div>
     </div>
   </div>
@@ -1335,7 +1382,7 @@
       try { appState.session = JSON.parse(localStorage.getItem(KEYS.session)) || null; } catch { appState.session = null; }
 
       const today = getLocalTodayStr();
-      ['attDate', 'mdmsDate', 'hmHolidayDate'].forEach(id => {
+      ['attDate', 'mdmsDate', 'hmHolidayDate', 'hmResetAttDate'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = today;
       });
@@ -1561,6 +1608,7 @@
       const attSel = document.getElementById('attClassSelect');
       const mSel = document.getElementById('monthlyClassSelect');
       const pSel = document.getElementById('profileClassSelect');
+      const rSel = document.getElementById('hmResetAttClass');
       const tSel = document.getElementById('tClassCharge');
       const sSel = document.getElementById('sClassDiv');
       const fSel = document.getElementById('adminStuClassFilter');
@@ -1568,6 +1616,7 @@
       if (attSel) attSel.innerHTML = opts;
       if (mSel) mSel.innerHTML = opts;
       if (pSel) pSel.innerHTML = opts;
+      if (rSel) rSel.innerHTML = opts;
       if (tSel) tSel.innerHTML = `<option value="NONE">No Class Charge</option>` + opts;
       if (sSel) sSel.innerHTML = opts;
       if (uSel) uSel.innerHTML = opts;
@@ -1857,6 +1906,14 @@
       toast(`Marked all as ${status}`);
     }
 
+    function toggleConfirmLockBtn() {
+      const cb = document.getElementById('attAbsentReviewedCheckbox');
+      const btn = document.getElementById('attConfirmLockBtn');
+      if (!cb || !btn) return;
+      btn.disabled = !cb.checked;
+      btn.style.opacity = cb.checked ? '1' : '0.5';
+    }
+
     function openAttendanceConfirmModal() {
       const dateStr = document.getElementById('attDate').value;
       const clsDiv = document.getElementById('attClassSelect').value;
@@ -1871,17 +1928,59 @@
       }
       const list = getClassStudents(clsDiv);
       const map = ensureAttMap(dateStr, clsDiv);
-      const presCount = list.filter(s => map[s.id] === 'Present').length;
-      const absCount = list.length - presCount;
+      const absentStudents = list.filter(s => map[s.id] === 'Absent');
+      const presCount = list.length - absentStudents.length;
+      const absCount = absentStudents.length;
+
       document.getElementById('attConfirmSummaryText').innerHTML =
         `Class: <strong>${clsDiv}</strong> | Date: <strong>${dateStr}</strong><br>` +
-        `Present: <strong>${presCount}</strong> | Absent: <strong>${absCount}</strong><br><br>` +
-        `<span style="color:var(--absent-fg); font-weight:700;">Once confirmed, attendance cannot be edited by Class Teacher. Only ADMIN or HM can modify later.</span>`;
+        `Present: <strong>${presCount}</strong> | Absent: <strong style="color:var(--absent-fg);">${absCount}</strong>`;
+
+      const absBox = document.getElementById('attConfirmAbsentListBox');
+      if (absBox) {
+        if (!absentStudents.length) {
+          absBox.innerHTML = `<div style="color:var(--present-fg); font-weight:800;">ആരും ആബ്സെന്റ് അല്ല (All students are Present).</div>`;
+        } else {
+          absBox.innerHTML =
+            `<div style="font-weight:800; color:var(--absent-fg); margin-bottom:4px;">Absent Students (${absCount}):</div>` +
+            absentStudents.map((s, idx) =>
+              `<div style="padding:2px 0; border-bottom:1px dashed #fecaca; color:#7f1d1d;"><strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> (${s.gender === 'Female' ? 'F' : 'M'})</div>`
+            ).join('');
+        }
+      }
+
+      const cb = document.getElementById('attAbsentReviewedCheckbox');
+      if (cb) cb.checked = false;
+      toggleConfirmLockBtn();
       document.getElementById('attConfirmModal').classList.add('show');
     }
 
     function closeAttendanceConfirmModal() {
+      const cb = document.getElementById('attAbsentReviewedCheckbox');
+      if (cb) cb.checked = false;
+      toggleConfirmLockBtn();
       document.getElementById('attConfirmModal').classList.remove('show');
+    }
+
+    function resetAttendanceByHm() {
+      if (!appState.session || (appState.session.role !== 'HM' && appState.session.role !== 'ADMIN')) {
+        toast('Only HM or Admin can reset attendance');
+        return;
+      }
+      const dateStr = (document.getElementById('hmResetAttDate') && document.getElementById('hmResetAttDate').value) || getLocalTodayStr();
+      const clsDiv = (document.getElementById('hmResetAttClass') && document.getElementById('hmResetAttClass').value) || '7-C';
+      const attKey = `${dateStr}__${clsDiv}`;
+      const subKey = `${dateStr}__${clsDiv}__SUBMITTED`;
+
+      if (appState.attendance[attKey]) delete appState.attendance[attKey];
+      if (appState.attendance[subKey]) delete appState.attendance[subKey];
+
+      syncSection('attendance', appState.attendance);
+      renderAttendanceTab();
+      renderMdmsTab();
+      renderMonthlyTab();
+      check1040Alert();
+      toast(`Attendance reset for Class ${clsDiv} (${dateStr})`);
     }
 
     function confirmAndSaveAttendance() {
@@ -1948,6 +2047,27 @@ Status: *Absent*`
       document.getElementById('girlsPresentStat').textContent = `${gPres} / ${girls.length}`;
       document.getElementById('totPresentStat').textContent = `${totPres} / ${list.length}`;
       document.getElementById('totAbsentStat').textContent = `${totAbs}`;
+
+      const absCard = document.getElementById('dayAbsentSummaryCard');
+      const absTitle = document.getElementById('dayAbsentSummaryTitle');
+      const absListEl = document.getElementById('dayAbsentSummaryList');
+      if (absCard && absTitle && absListEl) {
+        if (hol || !list.length) {
+          absCard.classList.remove('show');
+          absCard.style.display = 'none';
+        } else {
+          const absStudents = list.filter(s => (map[s.id] || 'Present') === 'Absent');
+          absCard.style.display = 'block';
+          absTitle.textContent = `Absent on ${dateStr} (${absStudents.length})`;
+          if (!absStudents.length) {
+            absListEl.innerHTML = `<span style="color:var(--present-fg); font-weight:700;">ആരും ആബ്സെന്റ് അല്ല (All Present).</span>`;
+          } else {
+            absListEl.innerHTML = absStudents
+              .map((s, i) => `<strong>${i + 1}.</strong> Roll ${escapeHtmlSafe(s.rollNo || '-')} — <strong>${escapeHtmlSafe(s.name)}</strong>`)
+              .join('<br>');
+          }
+        }
+      }
 
       const tbody = document.getElementById('attendanceBody');
       tbody.innerHTML = '';
@@ -2694,15 +2814,17 @@ Status: *Absent*`
       toast(`Uploaded ${addedCount} children to Class ${clsDiv}`);
     }
 
-    function renderMonthlyTab() {
-      const mInp = document.getElementById('monthlyMonthInput');
-      const mSel = document.getElementById('monthlyClassSelect');
-      const tbody = document.getElementById('monthlyStudentBody');
-      if (!mInp || !mSel || !tbody) return;
+    const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-      const ym = mInp.value || getLocalTodayStr().slice(0, 7);
-      const clsDiv = mSel.value || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
-      const [yStr, mStr] = ym.split('-');
+    function getWeekdayName(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return WEEKDAY_NAMES[dt.getDay()] || '';
+    }
+
+    function computeMonthlyRegisterData(ym, clsDiv) {
+      const [yStr, mStr] = String(ym || getLocalTodayStr().slice(0, 7)).split('-');
       const year = parseInt(yStr, 10) || new Date().getFullYear();
       const monthIdx = (parseInt(mStr, 10) || 1) - 1;
       const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
@@ -2711,30 +2833,78 @@ Status: *Absent*`
       let workingDays = 0;
       let recordedDays = 0;
       const activeDateKeys = [];
+      const dayRows = [];
+      const holidaysInMonth = [];
 
       for (let day = 1; day <= daysInMonth; day++) {
         const dStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        if (dStr > todayStr) break;
-        if (isSunday(dStr) || isHoliday(dStr)) continue;
+        const dayName = getWeekdayName(dStr);
+        const hol = appState.holidays && appState.holidays[dStr];
+        const sun = isSunday(dStr);
+        const sub = appState.attendance && appState.attendance[`${dStr}__${clsDiv}__SUBMITTED`];
+        const dayMap = (appState.attendance && appState.attendance[`${dStr}__${clsDiv}`]) || {};
+        const students = getClassStudents(clsDiv);
+
+        if (hol) {
+          holidaysInMonth.push({ date: dStr, day: dayName, reason: hol.reason || 'School Holiday' });
+        }
+
+        if (dStr > todayStr) {
+          dayRows.push({
+            date: dStr,
+            day: dayName,
+            kind: hol ? 'HOLIDAY' : (sun ? 'SUNDAY' : 'UPCOMING'),
+            statusText: hol ? `Holiday: ${hol.reason || 'School Holiday'}` : (sun ? 'Sunday' : 'Upcoming'),
+            pCount: null,
+            aCount: null,
+            totalCount: students.length
+          });
+          continue;
+        }
+
+        if (sun || hol) {
+          dayRows.push({
+            date: dStr,
+            day: dayName,
+            kind: hol ? 'HOLIDAY' : 'SUNDAY',
+            statusText: hol ? `Holiday: ${hol.reason || 'School Holiday'}` : 'Sunday',
+            pCount: null,
+            aCount: null,
+            totalCount: students.length
+          });
+          continue;
+        }
+
         workingDays++;
-        const sub = appState.attendance[`${dStr}__${clsDiv}__SUBMITTED`];
         if (sub && sub.submitted) {
           recordedDays++;
           activeDateKeys.push(`${dStr}__${clsDiv}`);
+          const pCount = students.filter(s => (dayMap[s.id] || 'Present') === 'Present').length;
+          const aCount = students.length - pCount;
+          dayRows.push({
+            date: dStr,
+            day: dayName,
+            kind: 'RECORDED',
+            statusText: 'Recorded',
+            pCount,
+            aCount,
+            totalCount: students.length
+          });
+        } else {
+          dayRows.push({
+            date: dStr,
+            day: dayName,
+            kind: 'PENDING',
+            statusText: 'Not Submitted',
+            pCount: null,
+            aCount: null,
+            totalCount: students.length
+          });
         }
       }
 
-      document.getElementById('monthlyWorkingDaysVal').textContent = String(workingDays);
-      document.getElementById('monthlyRecordedDaysVal').textContent = `${recordedDays} / ${workingDays}`;
-
       const students = getClassStudents(clsDiv);
-      tbody.innerHTML = '';
-      if (!students.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No students in Class ${clsDiv}</td></tr>`;
-        return;
-      }
-
-      students.forEach((s, idx) => {
+      const studentStats = students.map((s, idx) => {
         let pCnt = 0;
         let aCnt = 0;
         activeDateKeys.forEach(k => {
@@ -2744,16 +2914,238 @@ Status: *Absent*`
         });
         const denom = pCnt + aCnt;
         const pct = denom > 0 ? Math.round((pCnt / denom) * 100) + '%' : '-';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${s.rollNo || (idx + 1)}</strong></td>
-          <td class="wrap-cell"><strong>${s.name}</strong></td>
-          <td style="color:var(--present-fg); font-weight:800;">${pCnt}</td>
-          <td style="color:var(--absent-fg); font-weight:800;">${aCnt}</td>
-          <td><strong>${pct}</strong></td>
-        `;
-        tbody.appendChild(tr);
+        return {
+          rollNo: s.rollNo || (idx + 1),
+          name: s.name || '',
+          gender: s.gender === 'Female' ? 'F' : 'M',
+          present: pCnt,
+          absent: aCnt,
+          pct
+        };
       });
+
+      return {
+        ym: `${year}-${String(monthIdx + 1).padStart(2, '0')}`,
+        clsDiv,
+        workingDays,
+        recordedDays,
+        holidaysInMonth,
+        dayRows,
+        studentStats
+      };
+    }
+
+    function renderMonthlyTab() {
+      const mInp = document.getElementById('monthlyMonthInput');
+      const mSel = document.getElementById('monthlyClassSelect');
+      const tbody = document.getElementById('monthlyStudentBody');
+      const dayBody = document.getElementById('monthlyDaywiseBody');
+      const holNote = document.getElementById('monthlyHolidaysNote');
+      if (!mInp || !mSel || !tbody) return;
+
+      const ym = mInp.value || getLocalTodayStr().slice(0, 7);
+      const clsDiv = mSel.value || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const data = computeMonthlyRegisterData(ym, clsDiv);
+
+      document.getElementById('monthlyWorkingDaysVal').textContent = String(data.workingDays);
+      document.getElementById('monthlyRecordedDaysVal').textContent = `${data.recordedDays} / ${data.workingDays}`;
+
+      if (holNote) {
+        if (data.holidaysInMonth.length) {
+          holNote.style.display = 'block';
+          holNote.innerHTML =
+            `<strong>Holidays in ${data.ym}:</strong><br>` +
+            data.holidaysInMonth.map(h => `• <strong>${escapeHtmlSafe(h.date)}</strong> (${escapeHtmlSafe(h.day)}) — ${escapeHtmlSafe(h.reason)}`).join('<br>');
+        } else {
+          holNote.style.display = 'none';
+        }
+      }
+
+      tbody.innerHTML = '';
+      if (!data.studentStats.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No students in Class ${clsDiv}</td></tr>`;
+      } else {
+        data.studentStats.forEach(st => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeHtmlSafe(st.rollNo)}</strong></td>
+            <td class="wrap-cell"><strong>${escapeHtmlSafe(st.name)}</strong></td>
+            <td style="color:var(--present-fg); font-weight:800;">${st.present}</td>
+            <td style="color:var(--absent-fg); font-weight:800;">${st.absent}</td>
+            <td><strong>${st.pct}</strong></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      if (dayBody) {
+        dayBody.innerHTML = '';
+        data.dayRows.forEach(dr => {
+          const tr = document.createElement('tr');
+          if (dr.kind === 'HOLIDAY') tr.className = 'holiday-row-red';
+          const paCell = (dr.pCount !== null)
+            ? `<strong style="color:var(--present-fg);">P:${dr.pCount}</strong> / <strong style="color:var(--absent-fg);">A:${dr.aCount}</strong>`
+            : `<span style="color:var(--muted);">-</span>`;
+          tr.innerHTML = `
+            <td><strong>${escapeHtmlSafe(dr.date)}</strong></td>
+            <td>${escapeHtmlSafe(dr.day)}</td>
+            <td>${escapeHtmlSafe(dr.statusText)}</td>
+            <td>${paCell}</td>
+          `;
+          dayBody.appendChild(tr);
+        });
+      }
+    }
+
+    function downloadMonthlyRegisterPdf() {
+      const mInp = document.getElementById('monthlyMonthInput');
+      const mSel = document.getElementById('monthlyClassSelect');
+      const ym = (mInp && mInp.value) || getLocalTodayStr().slice(0, 7);
+      const clsDiv = (mSel && mSel.value) || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const data = computeMonthlyRegisterData(ym, clsDiv);
+
+      const schoolName = getSchoolName();
+      const schoolSub = (appState.branding && appState.branding.sub) ? appState.branding.sub : 'Kizhattoor, Malappuram, Kerala 679325';
+      const teacherName = getClassTeacherName(clsDiv);
+
+      const studentRowsHtml = data.studentStats.length
+        ? data.studentStats.map(s => `
+            <tr>
+              <td style="text-align:center;">${escapeHtmlSafe(s.rollNo)}</td>
+              <td><strong>${escapeHtmlSafe(s.name)}</strong></td>
+              <td style="text-align:center;">${s.gender}</td>
+              <td style="text-align:center; color:#15803d; font-weight:bold;">${s.present}</td>
+              <td style="text-align:center; color:#b91c1c; font-weight:bold;">${s.absent}</td>
+              <td style="text-align:center;"><strong>${s.pct}</strong></td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="6" style="text-align:center;">No students in Class ${escapeHtmlSafe(clsDiv)}</td></tr>`;
+
+      const dayRowsHtml = data.dayRows.map(d => {
+        const rowStyle = d.kind === 'HOLIDAY' ? ' style="background:#fee2e2; color:#991b1b; font-weight:bold;"' : '';
+        const paText = (d.pCount !== null) ? `Present: ${d.pCount}, Absent: ${d.aCount}` : '-';
+        return `
+          <tr${rowStyle}>
+            <td style="text-align:center;">${escapeHtmlSafe(d.date)}</td>
+            <td style="text-align:center;">${escapeHtmlSafe(d.day)}</td>
+            <td>${escapeHtmlSafe(d.statusText)}</td>
+            <td style="text-align:center;">${escapeHtmlSafe(paText)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const holidaysListHtml = data.holidaysInMonth.length
+        ? data.holidaysInMonth.map(h => `<li><strong>${escapeHtmlSafe(h.date)} (${escapeHtmlSafe(h.day)})</strong> — ${escapeHtmlSafe(h.reason)}</li>`).join('')
+        : '<li>No declared holidays in this month</li>';
+
+      const printHtml = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Monthly_Attendance_${escapeHtmlSafe(clsDiv)}_${escapeHtmlSafe(data.ym)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 0; }
+    .hdr { background: #0b2545; color: #fff; padding: 12px 16px; border-bottom: 3px solid #c89b3c; }
+    .hdr h1 { margin: 0; font-size: 18px; }
+    .hdr .sub { font-size: 11px; color: #e2e8f0; margin-top: 2px; }
+    .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: bold; margin: 10px 0; padding: 7px 10px; background: #f1f5f9; border: 1px solid #cbd5e1; }
+    h2 { font-size: 13.5px; margin: 12px 0 6px; color: #0b2545; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 10px; }
+    th, td { border: 1px solid #94a3b8; padding: 5px 7px; text-align: left; }
+    th { background: #e2e8f0; font-weight: bold; text-align: center; }
+    .hol-box { background: #fef2f2; border: 1px solid #fca5a5; padding: 8px 10px; font-size: 11px; color: #991b1b; margin-bottom: 10px; }
+    .hol-box ul { margin: 4px 0 0 18px; }
+    .ftr { margin-top: 12px; font-size: 10.5px; color: #475569; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <h1>${escapeHtmlSafe(schoolName)}</h1>
+    <div class="sub">${escapeHtmlSafe(schoolSub)}</div>
+  </div>
+  <div class="meta">
+    <span>Month: ${escapeHtmlSafe(data.ym)}</span>
+    <span>Class &amp; Division: ${escapeHtmlSafe(clsDiv)}</span>
+    <span>Class Teacher: ${escapeHtmlSafe(teacherName)}</span>
+    <span>Working Days: ${data.workingDays}</span>
+    <span>Recorded Days: ${data.recordedDays} / ${data.workingDays}</span>
+  </div>
+
+  <div class="hol-box">
+    <strong>Holidays in Month (${escapeHtmlSafe(data.ym)}):</strong>
+    <ul>${holidaysListHtml}</ul>
+  </div>
+
+  <h2>Student-Wise Monthly Attendance Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:45px;">Roll</th>
+        <th>Student Name</th>
+        <th style="width:45px;">Gen</th>
+        <th style="width:65px;">Present</th>
+        <th style="width:65px;">Absent</th>
+        <th style="width:65px;">Att %</th>
+      </tr>
+    </thead>
+    <tbody>${studentRowsHtml}</tbody>
+  </table>
+
+  <h2>School Register — Day-Wise Record (Date &amp; Day)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:95px;">Date</th>
+        <th style="width:95px;">Day</th>
+        <th>Status / Holiday Reason</th>
+        <th style="width:140px;">Present / Absent</th>
+      </tr>
+    </thead>
+    <tbody>${dayRowsHtml}</tbody>
+  </table>
+
+  <div class="ftr">
+    <span>Generated on ${escapeHtmlSafe(getLocalTodayStr())}</span>
+    <span>Signature of Class Teacher: ______________________</span>
+  </div>
+  <' + 'script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 250);
+    };
+  </' + 'script>
+</body>
+</html>`;
+
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(printHtml);
+        win.document.close();
+        toast(`Opened Monthly PDF for ${clsDiv} (${data.ym})`);
+      } else {
+        let frame = document.getElementById('pdfPrintFrame');
+        if (!frame) {
+          frame = document.createElement('iframe');
+          frame.id = 'pdfPrintFrame';
+          frame.style.position = 'fixed';
+          frame.style.right = '0';
+          frame.style.bottom = '0';
+          frame.style.width = '0';
+          frame.style.height = '0';
+          frame.style.border = '0';
+          document.body.appendChild(frame);
+        }
+        const fDoc = frame.contentWindow.document;
+        fDoc.open();
+        fDoc.write(printHtml.replace(new RegExp('<scr' + 'ipt>[\s\S]*?</scr' + 'ipt>', 'i'), ''));
+        fDoc.close();
+        setTimeout(() => {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        }, 250);
+        toast(`Preparing Monthly PDF for ${clsDiv}...`);
+      }
     }
 
     function getStudentAttendanceSummary(studentId, clsDiv) {
