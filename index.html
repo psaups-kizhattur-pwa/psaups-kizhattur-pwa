@@ -738,9 +738,8 @@
           </div>
 
           <div id="attLockBanner" class="lock-info-banner"></div>
-          <div id="mlSubmitWarningBanner" class="att-alert-banner" style="background:#fffbeb; border-color:#f59e0b; border-left-color:#d97706; color:#78350f;">
-            <div class="att-alert-title" style="color:#b45309;">ശ്രദ്ധിക്കുക: അറ്റൻഡൻസ് നിർബന്ധമായും സബ്മിറ്റ് ചെയ്യണം</div>
-            <div id="mlSubmitWarningText">ഹാജർ അടയാളപ്പെടുത്തിയ ശേഷം താഴെയുള്ള <strong>കൺഫേം &amp; സേവ്</strong> ബട്ടൺ അമർത്തി ലോക്ക് ഉറപ്പാക്കിയാൽ മാത്രമേ അറ്റൻഡൻസ് സേവ് ആവുകയുള്ളൂ. കൺഫേം &amp; സേവ് ചെയ്യാത്ത അറ്റൻഡൻസ് MDMS-ലും മാസാന്ത റിപ്പോർട്ടിലും കണക്കാക്കില്ല.</div>
+          <div id="mlSubmitWarningBanner" class="att-alert-banner" style="background:#fffbeb; border-color:#f59e0b; border-left-color:#d97706; color:#78350f; padding:6px 10px; margin-bottom:8px; font-size:11.5px;">
+            <span id="mlSubmitWarningText">Mark attendance &amp; tap <strong>Confirm &amp; Save</strong>.</span>
           </div>
 
           <div class="grid-2" style="margin-bottom:10px;">
@@ -1468,6 +1467,29 @@
             </table>
           </div>
         </div>
+
+        <div class="card" id="adminSubmitNoticeCard">
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Attendance Submit Notice (Admin Control)</h2>
+          <p class="hint-text" style="margin-bottom:8px;">Grant or withdraw the teacher submit reminder anytime, or edit its short text.</p>
+          <form onsubmit="saveSubmitNoticeByAdmin(event)">
+            <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 4px; margin-bottom:8px; font-size:12px; font-weight:700; color:#0f172a; cursor:pointer; background:var(--surface-alt); border:1px solid var(--border); border-radius:8px;">
+              <span>Show / Allow Teacher Submit Notice</span>
+              <input type="checkbox" id="adminSubmitNoticeEnabledCb" style="width:18px; height:18px; min-height:18px; flex-shrink:0;" />
+            </label>
+            <div class="form-group">
+              <label>Unsubmitted Reminder (Short)</label>
+              <input type="text" id="adminUnsubmittedNoticeInput" placeholder="Mark attendance & tap Confirm & Save." required />
+            </div>
+            <div class="form-group">
+              <label>Locked Reminder (Short)</label>
+              <input type="text" id="adminLockedNoticeInput" placeholder="Locked. Contact HM or Admin to edit." required />
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn-outline" onclick="resetSubmitNoticeDefault()">Short Default</button>
+              <button type="submit" class="btn-primary">Save Settings</button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
@@ -1683,6 +1705,11 @@
       hmEditPastFuture: false,
       hmStaffEditPastFuture: false,
       adminPassword: 'admin123',
+      submitNoticeConfig: {
+        enabled: true,
+        unsubmitted: 'Mark attendance & tap Confirm & Save.',
+        locked: 'Locked. Contact HM or Admin to edit.'
+      },
       tabPermissions: {
         TEACHER: [...DEFAULT_TAB_PERMISSIONS.TEACHER],
         HM: [...DEFAULT_TAB_PERMISSIONS.HM],
@@ -1693,6 +1720,7 @@
 
     let db = null;
     let applyingCloud = false;
+    const deletedStudentIds = new Set();
     let logoTaps = 0;
     let logoTimer = null;
 
@@ -1779,6 +1807,7 @@
         localStorage.setItem('psaups_simple_hm_edit_pf_v1', JSON.stringify(Boolean(appState.hmEditPastFuture)));
         localStorage.setItem('psaups_simple_hm_st_edit_pf_v1', JSON.stringify(Boolean(appState.hmStaffEditPastFuture)));
         localStorage.setItem('psaups_simple_admin_pass_v1', String(appState.adminPassword || 'admin123'));
+        localStorage.setItem('psaups_simple_submit_notice_v1', JSON.stringify(appState.submitNoticeConfig || {}));
         localStorage.setItem(KEYS.branding, JSON.stringify(appState.branding));
         localStorage.setItem(KEYS.tabPermissions, JSON.stringify(appState.tabPermissions));
         recordLastUpdated();
@@ -1787,13 +1816,44 @@
       }
     }
 
+    function mergeStudentsLists(baseList, incomingList) {
+      const byId = new Map();
+      (Array.isArray(baseList) ? baseList : []).forEach(s => {
+        if (s && s.id) {
+          byId.set(String(s.id), { ...s, classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) });
+        }
+      });
+      (Array.isArray(incomingList) ? incomingList : []).forEach(s => {
+        if (s && s.id) {
+          byId.set(String(s.id), { ...s, classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) });
+        }
+      });
+      return Array.from(byId.values());
+    }
+
     async function syncSection(section, val) {
       saveLocal();
       if (!db || applyingCloud) return;
       try {
         setSyncPill('Syncing...', false);
         const nowIso = new Date().toISOString();
-        await db.collection('psaups_simple_v1').doc(section).set({ data: val, updatedAt: nowIso });
+        let payloadVal = val;
+        if (section === 'students' && Array.isArray(val)) {
+          const docRef = db.collection('psaups_simple_v1').doc('students');
+          const snap = await docRef.get();
+          if (snap.exists) {
+            const remoteData = (snap.data() || {}).data;
+            if (Array.isArray(remoteData)) {
+              // Preserve any students present in remote unless explicitly deleted locally
+              const localIds = new Set(val.map(x => String(x.id)));
+              const remoteOnly = remoteData.filter(rs => rs && rs.id && !localIds.has(String(rs.id)) && !deletedStudentIds.has(String(rs.id)));
+              payloadVal = mergeStudentsLists(val, remoteOnly);
+              appState.students = payloadVal;
+              saveLocal();
+            }
+          }
+        }
+        await db.collection('psaups_simple_v1').doc(section).set({ data: payloadVal, updatedAt: nowIso });
         recordLastUpdated(nowIso);
         setSyncPill('Cloud Synced', false);
       } catch (err) {
@@ -1809,7 +1869,7 @@
         db = firebase.firestore();
         setSyncPill('Cloud Synced', false);
 
-        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword'].forEach(sec => {
+        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword', 'submitNoticeConfig'].forEach(sec => {
           db.collection('psaups_simple_v1').doc(sec).onSnapshot(snap => {
             if (!snap.exists) return;
             const rawDoc = snap.data() || {};
@@ -1864,6 +1924,16 @@
       try {
         const savedPass = localStorage.getItem('psaups_simple_admin_pass_v1');
         if (savedPass && String(savedPass).trim()) appState.adminPassword = String(savedPass).trim();
+      } catch {}
+      try {
+        const snc = JSON.parse(localStorage.getItem('psaups_simple_submit_notice_v1'));
+        if (snc && typeof snc === 'object') {
+          appState.submitNoticeConfig = {
+            enabled: snc.enabled !== false,
+            unsubmitted: snc.unsubmitted || 'Mark attendance & tap Confirm & Save.',
+            locked: snc.locked || 'Locked. Contact HM or Admin to edit.'
+          };
+        }
       } catch {}
       try {
         const b = JSON.parse(localStorage.getItem(KEYS.branding));
@@ -2050,7 +2120,7 @@
 
     function saveSchoolBranding(e) {
       e.preventDefault();
-      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
+      if (!isAdmin()) { toast('Only Administrator can change school name & logo'); return; }
       const nameVal = (document.getElementById('cfgSchoolName').value || '').trim();
       const subVal = (document.getElementById('cfgSchoolSub').value || '').trim();
       if (!nameVal) { toast('Enter school name'); return; }
@@ -2065,7 +2135,7 @@
     }
 
     function resetSchoolBranding() {
-      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
+      if (!isAdmin()) { toast('Only Administrator can reset school name & logo'); return; }
       appState.branding = {
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
@@ -2139,7 +2209,13 @@
       if (!appState.session) return { allowed: false, reason: 'Please login first.' };
       const role = appState.session.role;
       if (role === 'MDMS') return { allowed: false, reason: 'MDMS is Read-Only.' };
-      if (role === 'HM') return { allowed: false, reason: 'HM can view absentees and reset class attendance, not record or edit class attendance.' };
+      if (role === 'HM') {
+        if (appState.hmEditPastFuture === true) {
+          const todayStr = getLocalTodayStr();
+          if (dateStr !== todayStr) return { allowed: true, reason: '' };
+        }
+        return { allowed: false, reason: 'HM can view absentees and reset class attendance, not record or edit class attendance.' };
+      }
       if (role === 'ADMIN') return { allowed: true, reason: '' };
 
       const todayStr = getLocalTodayStr();
@@ -2439,6 +2515,10 @@
       return 'Male';
     }
 
+    function getStudentBgCode(s) {
+      return isFemaleStudent(s) ? 'G' : 'B';
+    }
+
     function isFemaleStudent(s) {
       return normalizeGenderValue(s && s.gender) === 'Female';
     }
@@ -2534,7 +2614,7 @@
           absBox.innerHTML =
             `<div style="font-weight:800; color:var(--absent-fg); margin-bottom:4px;">Absent Students (${absCount}):</div>` +
             absentStudents.map((s, idx) =>
-              `<div style="padding:2px 0; border-bottom:1px dashed #fecaca; color:#7f1d1d;"><strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> (${isFemaleStudent(s) ? 'F' : 'M'})</div>`
+              `<div style="padding:2px 0; border-bottom:1px dashed #fecaca; color:#7f1d1d;"><strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> [<strong>${getStudentBgCode(s)}</strong>]</div>`
             ).join('');
         }
       }
@@ -2589,7 +2669,6 @@
       appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`] = {
         submitted: true,
         dayName: getWeekdayName(dateStr),
-        dayMl: getWeekdayMl(dateStr),
         confirmedBy: appState.session.userName,
         time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
       };
@@ -2621,7 +2700,7 @@ Status: *Absent*`
       const dayFull = getWeekdayFullLabel(dateStr);
       const dayBanner = document.getElementById('attSelectedDayBanner');
       if (dayBanner) {
-        dayBanner.textContent = `ദിനം: ${dayFull}  |  തീയതി: ${dateStr}  |  ക്ലാസ്: ${clsDiv}`;
+        dayBanner.textContent = `Day: ${dayFull}  |  Date: ${dateStr}  |  Class: ${clsDiv}`;
       }
       const list = getClassStudents(clsDiv);
       const map = ensureAttMap(dateStr, clsDiv);
@@ -2665,7 +2744,7 @@ Status: *Absent*`
             absListEl.innerHTML = `<span style="color:var(--present-fg); font-weight:700;">ഇന്ന് ക്ലാസ്സിൽ ആരും അവധിയിൽ അല്ല (All Present).</span>`;
           } else {
             absListEl.innerHTML = absStudents
-              .map((s, i) => `<strong>${i + 1}.</strong> റോൾ ${escapeHtmlSafe(s.rollNo || '-')} — <strong>${escapeHtmlSafe(s.name)}</strong>`)
+              .map((s, i) => `<strong>${i + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> [<strong>${getStudentBgCode(s)}</strong>]`)
               .join('<br>');
           }
         }
@@ -2701,12 +2780,12 @@ Status: *Absent*`
         }
       }
       if (mlWarn && mlWarnTxt) {
-        if (!hol && appState.session && appState.session.role === 'TEACHER') {
-          if (isSubmitted) {
-            mlWarnTxt.innerHTML = 'ഈ ക്ലാസിന്റെ അറ്റൻഡൻസ് <strong>കൺഫേം &amp; സേവ് ചെയ്ത് ലോക്ക് ചെയ്തിട്ടുണ്ട്</strong>. ഇനി തിരുത്താൻ ടീച്ചർക്ക് കഴിയില്ല; മാറ്റം വേണമെങ്കിൽ ഹെഡ് ടീച്ചറെയോ അഡ്മിനെയോ സമീപിക്കുക.';
-          } else {
-            mlWarnTxt.innerHTML = 'അറ്റൻഡൻസ് അടയാളപ്പെടുത്തിയ ശേഷം <strong>നിർബന്ധമായും കൺഫേം &amp; സേവ് ചെയ്ത് ലോക്ക് ഉറപ്പാക്കണം</strong>. കൺഫേം &amp; സേവ് ചെയ്യാതെ വിട്ടാൽ അറ്റൻഡൻസ് രേഖപ്പെടുത്തില്ല.';
-          }
+        const cfg = appState.submitNoticeConfig || {};
+        const isEnabled = cfg.enabled !== false;
+        if (!hol && isEnabled && appState.session && appState.session.role === 'TEACHER') {
+          const unsubMsg = cfg.unsubmitted || 'Mark attendance & tap Confirm & Save.';
+          const lockMsg = cfg.locked || 'Locked. Contact HM or Admin to edit.';
+          mlWarnTxt.innerHTML = isSubmitted ? escapeHtmlSafe(lockMsg) : escapeHtmlSafe(unsubMsg);
           mlWarn.classList.add('show');
         } else {
           mlWarn.classList.remove('show');
@@ -2733,9 +2812,13 @@ Status: *Absent*`
                <button type="button" class="att-btn absent ${st === 'Absent' ? 'active' : ''}" onclick="setStudentAtt('${s.id}','Absent')">A</button>
              </div>`;
 
+        const bgCode = getStudentBgCode(s);
+        const bgBadgeStyle = bgCode === 'G'
+          ? 'display:inline-block; margin-left:4px; padding:1px 5px; border-radius:999px; font-size:10px; font-weight:800; background:#fce7f3; color:#be185d; border:1px solid #f9a8d4;'
+          : 'display:inline-block; margin-left:4px; padding:1px 5px; border-radius:999px; font-size:10px; font-weight:800; background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd;';
         tr.innerHTML = `
           <td><strong>${escapeHtmlSafe(s.rollNo || (idx + 1))}</strong></td>
-          <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong></td>
+          <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong><span style="${bgBadgeStyle}">${bgCode}</span></td>
           <td>${statusBtns}</td>
           <td>${alertBtn}</td>
         `;
@@ -2904,7 +2987,7 @@ Status: *Absent*`
         unrecEl.innerHTML = `<span style="color:var(--present-fg); font-weight:700;">All active classes recorded.</span>`;
       }
 
-      const totalSchoolStudents = sumBoysT + sumGirlsT;
+      const totalSchoolStudents = (appState.students || []).length;
       const sumBoysA = Math.max(0, recBoysT - sumBoysP);
       const sumGirlsA = Math.max(0, recGirlsT - sumGirlsP);
       const sumTotA = sumBoysA + sumGirlsA;
@@ -2913,7 +2996,7 @@ Status: *Absent*`
       if (strengthEl) {
         if (hol) {
           strengthEl.innerHTML =
-            `Total Students: <strong>${totalSchoolStudents}</strong> (Boys: <strong>${sumBoysT}</strong>, Girls: <strong>${sumGirlsT}</strong>)<br>` +
+            `Total Students: <strong>${totalSchoolStudents}</strong> (Total Boys: <strong>${sumBoysT}</strong>, Total Girls: <strong>${sumGirlsT}</strong>)<br>` +
             `Holiday: <strong>${escapeHtmlSafe(hol.reason || 'School Holiday')}</strong> — No class attendance taken.`;
         } else {
           strengthEl.innerHTML =
@@ -3053,7 +3136,7 @@ Status: *Absent*`
           return `
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:3px 0; border-top:1px dashed #fecaca; font-size:12px;">
               <div style="min-width:0; flex:1; color:#7f1d1d;">
-                <strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> (${isFemaleStudent(s) ? 'F' : 'M'})
+                <strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> [<strong>${getStudentBgCode(s)}</strong>]
               </div>
               <div style="flex-shrink:0;">${phoneHtml}</div>
             </div>
@@ -3485,8 +3568,7 @@ Status: *Absent*`
       }
       syncSection('students', appState.students);
       resetStudentForm();
-      renderAdminStudents();
-      renderAttendanceTab();
+      renderAll();
       toast('Student profile saved');
     }
 
@@ -3505,10 +3587,10 @@ Status: *Absent*`
 
     function deleteStudentByAdmin(id) {
       if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
+      deletedStudentIds.add(String(id));
       appState.students = appState.students.filter(x => x.id !== id);
       syncSection('students', appState.students);
-      renderAdminStudents();
-      renderAttendanceTab();
+      renderAll();
       toast('Student deleted');
     }
 
@@ -3569,9 +3651,7 @@ Status: *Absent*`
       }
       appState.students = deduped;
       syncSection('students', appState.students);
-      renderAdminStudents();
-      renderAttendanceTab();
-      renderMdmsTab();
+      renderAll();
       toast(`Removed ${removed} duplicate student entries`);
     }
 
@@ -3586,9 +3666,7 @@ Status: *Absent*`
         return;
       }
       syncSection('students', appState.students);
-      renderAdminStudents();
-      renderAttendanceTab();
-      renderMdmsTab();
+      renderAll();
       toast(`Removed ${removed} sample/demo entries`);
     }
 
@@ -3608,9 +3686,7 @@ Status: *Absent*`
         return;
       }
       syncSection('students', appState.students);
-      renderAdminStudents();
-      renderAttendanceTab();
-      renderMdmsTab();
+      renderAll();
       toast(`Cleared ${removed} students from Class ${target}`);
     }
 
@@ -3802,9 +3878,7 @@ Status: *Absent*`
       document.getElementById('bulkChildLinesInput').value = '';
       const csvInp = document.getElementById('bulkChildCsvFile');
       if (csvInp) csvInp.value = '';
-      renderAdminStudents();
-      renderAttendanceTab();
-      renderMdmsTab();
+      renderAll();
       toast(`Uploaded ${addedCount} children to Class ${clsDiv}`);
     }
 
@@ -3818,20 +3892,9 @@ Status: *Absent*`
       return WEEKDAY_SHORT[dt.getDay()] || '';
     }
 
-    const WEEKDAY_ML = ['ഞായറാഴ്ച', 'തിങ്കളാഴ്ച', 'ചൊവ്വാഴ്ച', 'ബുധനാഴ്ച', 'വ്യാഴാഴ്ച', 'വെള്ളിയാഴ്ച', 'ശനിയാഴ്ച'];
-
-    function getWeekdayMl(dateStr) {
-      if (!dateStr) return '';
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      return WEEKDAY_ML[dt.getDay()] || '';
-    }
-
     function getWeekdayFullLabel(dateStr) {
       if (!dateStr) return '';
-      const en = getWeekdayName(dateStr);
-      const ml = getWeekdayMl(dateStr);
-      return ml && en ? `${ml} (${en})` : (ml || en || '');
+      return getWeekdayName(dateStr);
     }
 
     function getWeekdayName(dateStr) {
@@ -4701,7 +4764,7 @@ Status: *Absent*`
       const classOrder = new Map(DEFAULT_CLASSES.map((c, idx) => [c, idx]));
       const matches = (appState.students || [])
         .filter(s => {
-          if (selectedCls !== 'ALL' && s.classDiv !== selectedCls) return false;
+          if (selectedCls !== 'ALL' && normalizeClassDiv(s.classDiv) !== normalizeClassDiv(selectedCls)) return false;
           if (!query) return true;
           const name = String(s.name || '').toLowerCase();
           const adNo = String(s.admissionNo || '').toLowerCase();
@@ -5287,13 +5350,8 @@ Status: *Absent*`
       const cb2 = document.getElementById('adminHmStaffEditPfCb');
       appState.hmEditPastFuture = Boolean(cb1 && cb1.checked);
       appState.hmStaffEditPastFuture = Boolean(cb2 && cb2.checked);
-      saveLocal();
-      if (db && !applyingCloud) {
-        const nowIso = new Date().toISOString();
-        db.collection('psaups_simple_v1').doc('hmEditPastFuture').set({ data: appState.hmEditPastFuture, updatedAt: nowIso }).catch(() => {});
-        db.collection('psaups_simple_v1').doc('hmStaffEditPastFuture').set({ data: appState.hmStaffEditPastFuture, updatedAt: nowIso }).catch(() => {});
-        recordLastUpdated(nowIso);
-      }
+      syncSection('hmEditPastFuture', appState.hmEditPastFuture);
+      syncSection('hmStaffEditPastFuture', appState.hmStaffEditPastFuture);
       renderAttendanceTab();
       renderHmStaffAttendance();
       toast('Updated HM past/future edit authority');
@@ -5319,6 +5377,58 @@ Status: *Absent*`
       box.innerHTML = `<strong>Staff Directory (${list.length}):</strong><br>${namesHtml}`;
     }
 
+    function populateSubmitNoticeInputs() {
+      const cfg = appState.submitNoticeConfig || {};
+      const cb = document.getElementById('adminSubmitNoticeEnabledCb');
+      const uInp = document.getElementById('adminUnsubmittedNoticeInput');
+      const lInp = document.getElementById('adminLockedNoticeInput');
+      if (cb && document.activeElement !== cb) {
+        cb.checked = cfg.enabled !== false;
+      }
+      if (uInp && document.activeElement !== uInp) {
+        uInp.value = cfg.unsubmitted || 'Mark attendance & tap Confirm & Save.';
+      }
+      if (lInp && document.activeElement !== lInp) {
+        lInp.value = cfg.locked || 'Locked. Contact HM or Admin to edit.';
+      }
+    }
+
+    function saveSubmitNoticeByAdmin(e) {
+      e.preventDefault();
+      if (!isAdmin()) {
+        toast('Only Administrator can edit this notice');
+        return;
+      }
+      const cb = document.getElementById('adminSubmitNoticeEnabledCb');
+      const enabledVal = cb ? Boolean(cb.checked) : true;
+      const uVal = (document.getElementById('adminUnsubmittedNoticeInput').value || '').trim();
+      const lVal = (document.getElementById('adminLockedNoticeInput').value || '').trim();
+      if (!uVal || !lVal) {
+        toast('Enter both notice texts');
+        return;
+      }
+      appState.submitNoticeConfig = { enabled: enabledVal, unsubmitted: uVal, locked: lVal };
+      syncSection('submitNoticeConfig', appState.submitNoticeConfig);
+      renderAttendanceTab();
+      toast(enabledVal ? 'Submit notice enabled & updated' : 'Submit notice withdrawn');
+    }
+
+    function resetSubmitNoticeDefault() {
+      if (!isAdmin()) {
+        toast('Only Administrator can reset this notice');
+        return;
+      }
+      appState.submitNoticeConfig = {
+        enabled: true,
+        unsubmitted: 'Mark attendance & tap Confirm & Save.',
+        locked: 'Locked. Contact HM or Admin to edit.'
+      };
+      syncSection('submitNoticeConfig', appState.submitNoticeConfig);
+      populateSubmitNoticeInputs();
+      renderAttendanceTab();
+      toast('Reset to short default notice');
+    }
+
     function renderAll() {
       applySchoolBranding();
       renderLastUpdatedBadge();
@@ -5339,6 +5449,7 @@ Status: *Absent*`
         renderAdminHmSectionsControl();
         renderAdminHmEditAuthority();
         populateRolePinInputs();
+        populateSubmitNoticeInputs();
         renderAdminTeachers();
         renderAdminStudents();
       }
