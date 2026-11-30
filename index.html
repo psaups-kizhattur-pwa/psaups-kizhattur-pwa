@@ -647,7 +647,7 @@
         <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">Class Attendance Register</h2>
 
-          <div class="grid-2" style="margin-bottom:10px;">
+          <div class="grid-2" style="margin-bottom:8px;">
             <div>
               <label>Date</label>
               <input type="date" id="attDate" onchange="renderAttendanceTab()" />
@@ -657,6 +657,8 @@
               <select id="attClassSelect" class="field-select" onchange="renderAttendanceTab()"></select>
             </div>
           </div>
+
+          <div id="attSelectedDayBanner" style="background:#e6eef8; border:1.5px solid #93c5fd; border-left:5px solid var(--primary); color:var(--primary-dark); border-radius:10px; padding:8px 11px; margin-bottom:10px; font-size:12.5px; font-weight:800;"></div>
 
           <div id="holidayRedBanner" class="holiday-red-banner">
             <div style="font-weight:800; font-size:13.5px;">HOLIDAY DECLARED / അവധി ദിവസം</div>
@@ -1997,6 +1999,8 @@
       ensureAttMap(dateStr, clsDiv);
       appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`] = {
         submitted: true,
+        dayName: getWeekdayName(dateStr),
+        dayMl: getWeekdayMl(dateStr),
         confirmedBy: appState.session.userName,
         time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
       };
@@ -2025,6 +2029,11 @@ Status: *Absent*`
     function renderAttendanceTab() {
       const dateStr = document.getElementById('attDate').value || getLocalTodayStr();
       const clsDiv = document.getElementById('attClassSelect').value || '7-C';
+      const dayFull = getWeekdayFullLabel(dateStr);
+      const dayBanner = document.getElementById('attSelectedDayBanner');
+      if (dayBanner) {
+        dayBanner.textContent = `ദിനം: ${dayFull}  |  തീയതി: ${dateStr}  |  ക്ലാസ്: ${clsDiv}`;
+      }
       const list = getClassStudents(clsDiv);
       const map = ensureAttMap(dateStr, clsDiv);
 
@@ -2817,6 +2826,30 @@ Status: *Absent*`
     }
 
     const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    function getWeekdayShort(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return WEEKDAY_SHORT[dt.getDay()] || '';
+    }
+
+    const WEEKDAY_ML = ['ഞായറാഴ്ച', 'തിങ്കളാഴ്ച', 'ചൊവ്വാഴ്ച', 'ബുധനാഴ്ച', 'വ്യാഴാഴ്ച', 'വെള്ളിയാഴ്ച', 'ശനിയാഴ്ച'];
+
+    function getWeekdayMl(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return WEEKDAY_ML[dt.getDay()] || '';
+    }
+
+    function getWeekdayFullLabel(dateStr) {
+      if (!dateStr) return '';
+      const en = getWeekdayName(dateStr);
+      const ml = getWeekdayMl(dateStr);
+      return ml && en ? `${ml} (${en})` : (ml || en || '');
+    }
 
     function getWeekdayName(dateStr) {
       if (!dateStr) return '';
@@ -2835,7 +2868,7 @@ Status: *Absent*`
       const year = parseInt(yStr, 10) || new Date().getFullYear();
       const monthIdx = (parseInt(mStr, 10) || 1) - 1;
       const mName = MONTH_NAMES[monthIdx] || '';
-      return mName ? `${mName} ${year} (${year}-${String(monthIdx + 1).padStart(2, '0')})` : `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+      return mName ? `${mName} ${year} (${year}-${String(monthIdx + 1).padStart(2, '0')}) — Academic Year 2026–27` : `${year}-${String(monthIdx + 1).padStart(2, '0')} — Academic Year 2026–27`;
     }
 
     function computeMonthlyRegisterData(ym, clsDiv) {
@@ -3031,7 +3064,7 @@ Status: *Absent*`
             : `<span style="color:var(--muted);">-</span>`;
           tr.innerHTML = `
             <td><strong>${escapeHtmlSafe(dr.date)}</strong></td>
-            <td>${escapeHtmlSafe(dr.dayName)}</td>
+            <td>${escapeHtmlSafe(getWeekdayFullLabel(dr.date))}</td>
             <td>${escapeHtmlSafe(dr.statusText)}</td>
             <td>${paCell}</td>
           `;
