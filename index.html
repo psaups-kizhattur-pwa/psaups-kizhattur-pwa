@@ -260,6 +260,7 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .grid-2 > * { min-width: 0; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
 
     .nav-tabs {
       display: flex;
@@ -890,6 +891,8 @@
         </div>
       </div>
 
+      
+
       <div id="staffTab" class="tab-view">
         <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">School Staff Directory</h2>
@@ -929,8 +932,7 @@
           </div>
         </div>
       </div>
-
-      <div id="mdmsTab" class="tab-view">
+<div id="mdmsTab" class="tab-view">
         <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">MDMS Attendance Report (Read-Only)</h2>
           <p class="hint-text" style="margin-bottom:10px;">Class-wise &amp; Division-wise Boys, Girls, and Total Present. Editing is disabled.</p>
@@ -1645,7 +1647,11 @@
             if (JSON.stringify(appState[sec]) === JSON.stringify(d)) return;
             applyingCloud = true;
             try {
-              appState[sec] = d;
+              if (sec === 'students' && Array.isArray(d)) {
+                appState.students = d.map(s => ({ ...s, classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) }));
+              } else {
+                appState[sec] = d;
+              }
               saveLocal();
               applySchoolBranding();
               updateLoginTeacherPreview();
@@ -1662,7 +1668,12 @@
     }
 
     function loadInitial() {
-      try { appState.students = JSON.parse(localStorage.getItem(KEYS.students)) || [...DEFAULT_STUDENTS]; } catch { appState.students = [...DEFAULT_STUDENTS]; }
+      try {
+        const rawStu = JSON.parse(localStorage.getItem(KEYS.students));
+        appState.students = Array.isArray(rawStu)
+          ? rawStu.map(s => ({ ...s, classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) }))
+          : [...DEFAULT_STUDENTS];
+      } catch { appState.students = [...DEFAULT_STUDENTS]; }
       try { appState.attendance = JSON.parse(localStorage.getItem(KEYS.attendance)) || {}; } catch { appState.attendance = {}; }
       try { appState.teachers = JSON.parse(localStorage.getItem(KEYS.teachers)) || [...DEFAULT_TEACHERS]; } catch { appState.teachers = [...DEFAULT_TEACHERS]; }
       try { appState.holidays = JSON.parse(localStorage.getItem(KEYS.holidays)) || {}; } catch { appState.holidays = {}; }
@@ -2192,9 +2203,24 @@
       return (now.getHours() * 60 + now.getMinutes()) >= (10 * 60 + 40);
     }
 
+    function normalizeClassDiv(val) {
+      return String(val || '').trim().toUpperCase();
+    }
+
+    function normalizeGenderValue(val) {
+      const g = String(val || '').trim().toLowerCase();
+      if (g === 'f' || g === 'female' || g === 'girl' || g === 'g' || g === 'പെൺ') return 'Female';
+      return 'Male';
+    }
+
+    function isFemaleStudent(s) {
+      return normalizeGenderValue(s && s.gender) === 'Female';
+    }
+
     function getClassStudents(clsDiv) {
-      return appState.students
-        .filter(s => s.classDiv === clsDiv)
+      const target = normalizeClassDiv(clsDiv);
+      return (appState.students || [])
+        .filter(s => normalizeClassDiv(s.classDiv) === target)
         .sort((a, b) => (parseInt(a.rollNo, 10) || 999) - (parseInt(b.rollNo, 10) || 999));
     }
 
@@ -2282,7 +2308,7 @@
           absBox.innerHTML =
             `<div style="font-weight:800; color:var(--absent-fg); margin-bottom:4px;">Absent Students (${absCount}):</div>` +
             absentStudents.map((s, idx) =>
-              `<div style="padding:2px 0; border-bottom:1px dashed #fecaca; color:#7f1d1d;"><strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> (${s.gender === 'Female' ? 'F' : 'M'})</div>`
+              `<div style="padding:2px 0; border-bottom:1px dashed #fecaca; color:#7f1d1d;"><strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> (${isFemaleStudent(s) ? 'F' : 'M'})</div>`
             ).join('');
         }
       }
@@ -2384,12 +2410,12 @@ Status: *Absent*`
         hBanner.classList.remove('show');
       }
 
-      const boys = list.filter(s => String(s.gender).toLowerCase() === 'male');
-      const girls = list.filter(s => String(s.gender).toLowerCase() === 'female');
-      const bPres = boys.filter(s => map[s.id] === 'Present').length;
-      const gPres = girls.filter(s => map[s.id] === 'Present').length;
-      const totPres = list.filter(s => map[s.id] === 'Present').length;
-      const totAbs = list.length - totPres;
+      const girls = list.filter(s => isFemaleStudent(s));
+      const boys = list.filter(s => !isFemaleStudent(s));
+      const bPres = hol ? 0 : boys.filter(s => (map[s.id] || 'Present') === 'Present').length;
+      const gPres = hol ? 0 : girls.filter(s => (map[s.id] || 'Present') === 'Present').length;
+      const totPres = bPres + gPres;
+      const totAbs = hol ? 0 : (list.length - totPres);
 
       document.getElementById('boysPresentStat').textContent = `${bPres} / ${boys.length}`;
       document.getElementById('girlsPresentStat').textContent = `${gPres} / ${girls.length}`;
@@ -2543,7 +2569,7 @@ Status: *Absent*`
       tbody.innerHTML = '';
       if (clsBody) clsBody.innerHTML = '';
 
-      let sumBoysP = 0, sumBoysT = 0, sumGirlsP = 0, sumGirlsT = 0, sumTotP = 0;
+      let sumBoysP = 0, sumBoysT = 0, sumGirlsP = 0, sumGirlsT = 0, sumTotP = 0, recBoysT = 0, recGirlsT = 0;
       const missingClasses = [];
       const classTotals = {
         '5': { bp: 0, bt: 0, gp: 0, gt: 0, tp: 0, tt: 0 },
@@ -2554,8 +2580,8 @@ Status: *Absent*`
       DEFAULT_CLASSES.forEach(clsDiv => {
         const grade = clsDiv.split('-')[0];
         const stu = getClassStudents(clsDiv);
-        const boys = stu.filter(s => String(s.gender).toLowerCase() === 'male');
-        const girls = stu.filter(s => String(s.gender).toLowerCase() === 'female');
+        const girls = stu.filter(s => isFemaleStudent(s));
+        const boys = stu.filter(s => !isFemaleStudent(s));
         const sub = appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`];
         const map = appState.attendance[`${dateStr}__${clsDiv}`] || {};
 
@@ -2570,6 +2596,9 @@ Status: *Absent*`
         let gCount = `- / ${girls.length}`;
         let totCell = '-';
 
+        sumBoysT += boys.length;
+        sumGirlsT += girls.length;
+
         if (hol) {
           statusBadge = `<span class="status-pill pill-holiday">Holiday</span>`;
         } else if (sun) {
@@ -2580,9 +2609,11 @@ Status: *Absent*`
           const bp = boys.filter(s => (map[s.id] || 'Present') === 'Present').length;
           const gp = girls.filter(s => (map[s.id] || 'Present') === 'Present').length;
           const tp = bp + gp;
-          sumBoysP += bp; sumBoysT += boys.length;
-          sumGirlsP += gp; sumGirlsT += girls.length;
+          sumBoysP += bp;
+          sumGirlsP += gp;
           sumTotP += tp;
+          recBoysT += boys.length;
+          recGirlsT += girls.length;
           if (classTotals[grade]) {
             classTotals[grade].bp += bp;
             classTotals[grade].gp += gp;
@@ -2647,9 +2678,9 @@ Status: *Absent*`
       }
 
       const totalSchoolStudents = sumBoysT + sumGirlsT;
-      const sumBoysA = sumBoysT - sumBoysP;
-      const sumGirlsA = sumGirlsT - sumGirlsP;
-      const sumTotA = totalSchoolStudents - sumTotP;
+      const sumBoysA = Math.max(0, recBoysT - sumBoysP);
+      const sumGirlsA = Math.max(0, recGirlsT - sumGirlsP);
+      const sumTotA = sumBoysA + sumGirlsA;
 
       const strengthEl = document.getElementById('mdmsSchoolStrengthText');
       if (strengthEl) {
@@ -2692,30 +2723,29 @@ Status: *Absent*`
       const hol = appState.holidays && appState.holidays[dateStr];
       const sun = isSunday(dateStr);
 
-      const allStudents = appState.students || [];
-      const totalBoys = allStudents.filter(s => String(s.gender).toLowerCase() === 'male').length;
-      const totalGirls = allStudents.filter(s => String(s.gender).toLowerCase() === 'female').length;
-      const totalStudents = allStudents.length;
-
+      const targetClasses = filterCls === 'ALL' ? DEFAULT_CLASSES : [normalizeClassDiv(filterCls)];
+      let totalBoys = 0;
+      let totalGirls = 0;
       let presentBoys = 0;
       let presentGirls = 0;
       let absentBoys = 0;
       let absentGirls = 0;
       const classBlocks = [];
 
-      const targetClasses = filterCls === 'ALL' ? DEFAULT_CLASSES : [filterCls];
-
-      DEFAULT_CLASSES.forEach(clsDiv => {
+      targetClasses.forEach(clsDiv => {
         const stu = getClassStudents(clsDiv);
         const sub = appState.attendance && appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`];
         const map = (appState.attendance && appState.attendance[`${dateStr}__${clsDiv}`]) || {};
         const classAbsentees = [];
 
-        if (!hol && !sun && sub && sub.submitted) {
-          stu.forEach(s => {
-            const isBoy = String(s.gender).toLowerCase() === 'male';
+        stu.forEach(s => {
+          const isGirl = isFemaleStudent(s);
+          if (isGirl) totalGirls++;
+          else totalBoys++;
+
+          if (!hol && !sun && sub && sub.submitted) {
             const isPresent = (map[s.id] || 'Present') === 'Present';
-            if (isBoy) {
+            if (!isGirl) {
               if (isPresent) presentBoys++;
               else {
                 absentBoys++;
@@ -2728,18 +2758,17 @@ Status: *Absent*`
                 classAbsentees.push(s);
               }
             }
-          });
-        }
+          }
+        });
 
-        if (targetClasses.includes(clsDiv)) {
-          classBlocks.push({
-            clsDiv,
-            totalInClass: stu.length,
-            isSubmitted: Boolean(sub && sub.submitted),
-            absentees: classAbsentees
-          });
-        }
+        classBlocks.push({
+          clsDiv,
+          totalInClass: stu.length,
+          isSubmitted: Boolean(sub && sub.submitted),
+          absentees: classAbsentees
+        });
       });
+      const totalStudents = totalBoys + totalGirls;
 
       const totalPresent = presentBoys + presentGirls;
       const totalAbsent = absentBoys + absentGirls;
@@ -2797,7 +2826,7 @@ Status: *Absent*`
           return `
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:3px 0; border-top:1px dashed #fecaca; font-size:12px;">
               <div style="min-width:0; flex:1; color:#7f1d1d;">
-                <strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> (${s.gender === 'Female' ? 'F' : 'M'})
+                <strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> (${isFemaleStudent(s) ? 'F' : 'M'})
               </div>
               <div style="flex-shrink:0;">${phoneHtml}</div>
             </div>
@@ -3225,7 +3254,7 @@ Status: *Absent*`
           <td>${escapeHtmlSafe(s.rollNo || (idx + 1))}</td>
           <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong></td>
           <td>${escapeHtmlSafe(s.classDiv)}</td>
-          <td>${s.gender === 'Female' ? 'F' : 'M'}</td>
+          <td>${isFemaleStudent(s) ? 'F' : 'M'}</td>
           <td>
             <div class="status-group">
               <button type="button" class="btn-outline btn-sm" onclick="editStudentByAdmin('${s.id}')">Edit</button>
@@ -3283,8 +3312,10 @@ Status: *Absent*`
         return;
       }
 
+      const cleanClsDiv = normalizeClassDiv(clsDiv);
       const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       let addedCount = 0;
+      const touchedIds = new Set();
 
       lines.forEach((line, idx) => {
         const parts = parseCsvRowSimple(line);
@@ -3299,14 +3330,12 @@ Status: *Absent*`
           rollNo = parts[0];
           adNo = parts[1];
           name = parts[2];
-          const gRaw = parts[3].toUpperCase();
-          gender = (gRaw === 'F' || gRaw === 'FEMALE') ? 'Female' : 'Male';
+          gender = normalizeGenderValue(parts[3]);
           phone = parts[4];
         } else if (parts.length === 4) {
           rollNo = parts[0];
           name = parts[1];
-          const gRaw = parts[2].toUpperCase();
-          gender = (gRaw === 'F' || gRaw === 'FEMALE') ? 'Female' : 'Male';
+          gender = normalizeGenderValue(parts[2]);
           phone = parts[3];
         } else if (parts.length === 3) {
           rollNo = parts[0];
@@ -3317,22 +3346,28 @@ Status: *Absent*`
         }
 
         if (!name) return;
-        const cleanName = name.toUpperCase();
+        const cleanName = name.trim().toUpperCase();
+        const cleanAdNo = String(adNo || '').trim();
+        const validAdNo = cleanAdNo && !['0', '-', 'NA', 'N/A', 'NIL', 'NONE'].includes(cleanAdNo.toUpperCase());
+
         const existingIdx = appState.students.findIndex(
-          s => s.classDiv === clsDiv && (
-            (adNo && String(s.admissionNo || '').trim() === adNo) ||
-            (rollNo && String(s.rollNo || '').trim() === rollNo && String(s.name || '').toUpperCase() === cleanName)
+          s => !touchedIds.has(s.id) && normalizeClassDiv(s.classDiv) === cleanClsDiv && (
+            (validAdNo && String(s.admissionNo || '').trim() === cleanAdNo && String(s.name || '').trim().toUpperCase() === cleanName) ||
+            (rollNo && String(s.rollNo || '').trim() === String(rollNo).trim() && String(s.name || '').trim().toUpperCase() === cleanName)
           )
         );
 
+        const recId = existingIdx >= 0 ? appState.students[existingIdx].id : `st-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`;
+        touchedIds.add(recId);
+
         const rec = {
-          id: existingIdx >= 0 ? appState.students[existingIdx].id : `st-${Date.now()}-${idx}`,
-          rollNo: rollNo || String(idx + 1),
-          admissionNo: adNo || (existingIdx >= 0 ? appState.students[existingIdx].admissionNo : ''),
+          id: recId,
+          rollNo: String(rollNo || (idx + 1)).trim(),
+          admissionNo: cleanAdNo || (existingIdx >= 0 ? appState.students[existingIdx].admissionNo : ''),
           name: cleanName,
           gender,
-          classDiv: clsDiv,
-          phone: phone || (existingIdx >= 0 ? appState.students[existingIdx].phone : '')
+          classDiv: cleanClsDiv,
+          phone: String(phone || (existingIdx >= 0 ? appState.students[existingIdx].phone : '')).trim()
         };
 
         if (existingIdx >= 0) appState.students[existingIdx] = rec;
@@ -3388,7 +3423,7 @@ Status: *Absent*`
       return WEEKDAY_NAMES[dt.getDay()] || '';
     }
 
-    const MONTH_NAMES = [
+        const MONTH_NAMES = [
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December'
     ];
@@ -3519,7 +3554,7 @@ Status: *Absent*`
         return {
           rollNo: s.rollNo || (idx + 1),
           name: s.name || '',
-          gender: s.gender === 'Female' ? 'F' : 'M',
+          gender: isFemaleStudent(s) ? 'F' : 'M',
           present: pCnt,
           absent: aCnt,
           pct,
@@ -3880,7 +3915,7 @@ Status: *Absent*`
         }
         const fDoc = frame.contentWindow.document;
         fDoc.open();
-        fDoc.write(printHtml.replace(new RegExp('<scr' + 'ipt>[\\s\\S]*?</scr' + 'ipt>', 'i'), ''));
+        fDoc.write(printHtml.replace(new RegExp('<scr' + 'ipt>[\s\S]*?</scr' + 'ipt>', 'i'), ''));
         fDoc.close();
         setTimeout(() => {
           frame.contentWindow.focus();
@@ -3959,12 +3994,14 @@ Status: *Absent*`
       ctx.fillStyle = '#f4f6fb';
       ctx.fillRect(0, 0, W, H);
 
+      // Card container
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(24, 24, W - 48, H - 48);
       ctx.strokeStyle = '#cbd5e1';
       ctx.lineWidth = 2;
       ctx.strokeRect(24, 24, W - 48, H - 48);
 
+      // Header band
       ctx.fillStyle = '#0b2545';
       ctx.fillRect(24, 24, W - 48, 96);
       ctx.fillStyle = '#c89b3c';
@@ -3982,6 +4019,7 @@ Status: *Absent*`
       ctx.font = '700 13px "Plus Jakarta Sans", Arial, sans-serif';
       ctx.fillText('STUDENT PROFILE CARD', 48, 108);
 
+      // Student Name Banner
       ctx.fillStyle = '#e6eef8';
       ctx.fillRect(48, 140, W - 96, 54);
       ctx.fillStyle = '#071a33';
@@ -3992,7 +4030,7 @@ Status: *Absent*`
         ['Class & Division', clsDiv],
         ['Roll Number', s.rollNo || '-'],
         ['Admission Number', s.admissionNo || '-'],
-        ['Gender', s.gender === 'Female' ? 'Female' : 'Male'],
+        ['Gender', isFemaleStudent(s) ? 'Female' : 'Male'],
         ['Parent Phone', s.phone || '-'],
         ['Class Teacher', teacherName],
         ['Attendance Summary', `Present: ${att.present}  |  Absent: ${att.absent}  |  Attendance: ${att.pct}`]
@@ -4052,7 +4090,7 @@ Status: *Absent*`
             <td style="text-align:center;">${escapeHtmlSafe(s.rollNo || (idx + 1))}</td>
             <td style="text-align:center;">${escapeHtmlSafe(s.admissionNo || '-')}</td>
             <td><strong>${escapeHtmlSafe(s.name)}</strong></td>
-            <td style="text-align:center;">${s.gender === 'Female' ? 'Female' : 'Male'}</td>
+            <td style="text-align:center;">${isFemaleStudent(s) ? 'Female' : 'Male'}</td>
             <td>${escapeHtmlSafe(s.phone || '-')}</td>
             <td style="text-align:center;">${att.present} / ${att.total} (${att.pct})</td>
           </tr>
@@ -4154,6 +4192,9 @@ Status: *Absent*`
       const att = getStudentAttendanceSummary(s.id, clsDiv);
       const teacherName = getClassTeacherName(clsDiv);
       const phoneDigits = String(s.phone || '').replace(/\D/g, '');
+      const phoneHtml = phoneDigits
+        ? `<a href="tel:${phoneDigits}" style="color:var(--primary); font-weight:800; text-decoration:none;">${s.phone}</a>`
+        : '-';
 
       const safePhoneHtml = phoneDigits
         ? `<a href="tel:${escapeHtmlSafe(phoneDigits)}" style="color:var(--primary); font-weight:800; text-decoration:none;">${escapeHtmlSafe(s.phone)}</a>`
@@ -4167,7 +4208,7 @@ Status: *Absent*`
           <div style="padding:10px 12px; font-size:12.5px; line-height:1.7;">
             <div><strong>Class &amp; Division:</strong> ${escapeHtmlSafe(clsDiv)}</div>
             <div><strong>Admission No:</strong> ${escapeHtmlSafe(s.admissionNo || '-')}</div>
-            <div><strong>Gender:</strong> ${s.gender === 'Female' ? 'Female' : 'Male'}</div>
+            <div><strong>Gender:</strong> ${isFemaleStudent(s) ? 'Female' : 'Male'}</div>
             <div><strong>Parent Phone:</strong> ${safePhoneHtml}</div>
             <div><strong>Class Teacher:</strong> ${escapeHtmlSafe(teacherName)}</div>
             <div><strong>Attendance:</strong> Present ${att.present}, Absent ${att.absent} (<strong>${escapeHtmlSafe(att.pct)}</strong>)</div>
@@ -4216,7 +4257,7 @@ Status: *Absent*`
           <td><strong>${escapeHtmlSafe(s.rollNo || (idx + 1))}</strong></td>
           <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong></td>
           <td>${escapeHtmlSafe(s.admissionNo || '-')}</td>
-          <td>${s.gender === 'Female' ? 'F' : 'M'}</td>
+          <td>${isFemaleStudent(s) ? 'F' : 'M'}</td>
           <td>${phoneCell}</td>
           <td>
             <div class="status-group">
@@ -4279,7 +4320,7 @@ Status: *Absent*`
           <td><strong>${escapeHtmlSafe(s.rollNo || (idx + 1))}</strong></td>
           <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong></td>
           <td>${escapeHtmlSafe(s.admissionNo || '-')}</td>
-          <td>${s.gender === 'Female' ? 'F' : 'M'}</td>
+          <td>${isFemaleStudent(s) ? 'F' : 'M'}</td>
           <td>${phoneCell}</td>
           <td>
             <div class="status-group">
@@ -4423,12 +4464,7 @@ Status: *Absent*`
       renderHmHolidaysList();
       check1040Alert();
       renderAttendanceTab();
-      renderStaffTab();
       renderMdmsTab();
-      renderHmSchoolSummary();
-      renderHmStudentSearchTab();
-      renderMonthlyTab();
-      renderStudentProfilesTab();
       if (isAdmin()) {
         renderAdminTabPermissions();
         populateRolePinInputs();
@@ -4451,4 +4487,4 @@ Status: *Absent*`
   </script>
 </body>
 </html>
-```
+
