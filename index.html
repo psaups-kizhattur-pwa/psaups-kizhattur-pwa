@@ -736,7 +736,7 @@
           <div id="attLockBanner" class="lock-info-banner"></div>
           <div id="mlSubmitWarningBanner" class="att-alert-banner" style="background:#fffbeb; border-color:#f59e0b; border-left-color:#d97706; color:#78350f;">
             <div class="att-alert-title" style="color:#b45309;">ശ്രദ്ധിക്കുക: അറ്റൻഡൻസ് നിർബന്ധമായും സബ്മിറ്റ് ചെയ്യണം</div>
-            <div id="mlSubmitWarningText">ഹാജർ അടയാളപ്പെടുത്തിയ ശേഷം താഴെയുള്ള സേവ് ബട്ടൺ അമർത്തി ലോക്ക് ഉറപ്പാക്കിയാൽ മാത്രമേ അറ്റൻഡൻസ് സബ്മിറ്റ് ആവുകയുള്ളൂ. സബ്മിറ്റ് ചെയ്യാത്ത അറ്റൻഡൻസ് MDMS-ലും മാസാന്ത റിപ്പോർട്ടിലും കണക്കാക്കില്ല.</div>
+            <div id="mlSubmitWarningText">ഹാജർ അടയാളപ്പെടുത്തിയ ശേഷം താഴെയുള്ള <strong>കൺഫേം &amp; സേവ്</strong> ബട്ടൺ അമർത്തി ലോക്ക് ഉറപ്പാക്കിയാൽ മാത്രമേ അറ്റൻഡൻസ് സേവ് ആവുകയുള്ളൂ. കൺഫേം &amp; സേവ് ചെയ്യാത്ത അറ്റൻഡൻസ് MDMS-ലും മാസാന്ത റിപ്പോർട്ടിലും കണക്കാക്കില്ല.</div>
           </div>
 
           <div class="grid-2" style="margin-bottom:10px;">
@@ -1077,6 +1077,24 @@
       </div>
 
       <div id="adminTab" class="tab-view">
+        <div class="card" id="adminTabAccessCard">
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Role Tab Access Control (Admin Only)</h2>
+          <p class="hint-text" style="margin-bottom:8px;">Select a login role to remove or re-assign available tabs (for example, remove Student Profiles / profile search from MDMS).</p>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>Target Login Role</label>
+            <select id="adminPermRoleSelect" class="field-select" onchange="renderAdminTabPermissions()">
+              <option value="MDMS">MDMS (Read-Only)</option>
+              <option value="TEACHER">TEACHER (Class Teacher)</option>
+              <option value="HM">HM (Head Teacher)</option>
+            </select>
+          </div>
+          <div id="adminTabCheckboxesList" style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:8px 10px; margin-bottom:10px;"></div>
+          <div class="grid-2">
+            <button type="button" class="btn-outline" onclick="resetRoleTabPermissions()">Reset Role Default</button>
+            <button type="button" class="btn-primary" onclick="saveRoleTabPermissions()">Save Tab Access</button>
+          </div>
+        </div>
+
         <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">HM Staff Notices (Admin Withdraw Control)</h2>
           <p class="hint-text" style="margin-bottom:8px;">View or withdraw active notices issued by Head Teacher (HM).</p>
@@ -1373,6 +1391,7 @@
       holidays: 'psaups_simple_holidays_v1',
       notices: 'psaups_simple_notices_v1',
       branding: 'psaups_simple_branding_v1',
+      tabPermissions: 'psaups_simple_tab_perms_v1',
       session: 'psaups_simple_session_v1'
     };
 
@@ -1396,6 +1415,22 @@
       { id: 'st-5', rollNo: '1', admissionNo: '6101', name: 'ANANYA P', gender: 'Female', classDiv: '6-A', phone: '9847000002' }
     ];
 
+    const DEFAULT_TAB_PERMISSIONS = {
+      TEACHER: ['attendanceTab', 'monthlyTab', 'profilesTab'],
+      HM: ['attendanceTab', 'monthlyTab', 'profilesTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmNoticeTab'],
+      MDMS: ['monthlyTab', 'mdmsTab']
+    };
+
+    const ALL_MANAGEABLE_TABS = [
+      { id: 'attendanceTab', label: 'Attendance' },
+      { id: 'monthlyTab', label: 'Monthly Review' },
+      { id: 'profilesTab', label: 'Student Profiles (Profile Search)' },
+      { id: 'mdmsTab', label: 'MDMS Report' },
+      { id: 'hmAbsenteesTab', label: 'HM Absentees' },
+      { id: 'hmStudentSearchTab', label: 'HM Student Search' },
+      { id: 'hmNoticeTab', label: 'HM Holiday & Notice' }
+    ];
+
     let appState = {
       students: [],
       attendance: {},
@@ -1406,6 +1441,11 @@
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
         logo: ''
+      },
+      tabPermissions: {
+        TEACHER: [...DEFAULT_TAB_PERMISSIONS.TEACHER],
+        HM: [...DEFAULT_TAB_PERMISSIONS.HM],
+        MDMS: [...DEFAULT_TAB_PERMISSIONS.MDMS]
       },
       session: null
     };
@@ -1494,6 +1534,7 @@
         localStorage.setItem(KEYS.holidays, JSON.stringify(appState.holidays));
         localStorage.setItem(KEYS.notices, JSON.stringify(appState.notices));
         localStorage.setItem(KEYS.branding, JSON.stringify(appState.branding));
+        localStorage.setItem(KEYS.tabPermissions, JSON.stringify(appState.tabPermissions));
         recordLastUpdated();
       } catch (err) {
         toast('Storage full on device. Use a smaller logo image.');
@@ -1522,7 +1563,7 @@
         db = firebase.firestore();
         setSyncPill('Cloud Synced', false);
 
-        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding'].forEach(sec => {
+        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions'].forEach(sec => {
           db.collection('psaups_simple_v1').doc(sec).onSnapshot(snap => {
             if (!snap.exists) return;
             const rawDoc = snap.data() || {};
@@ -1557,6 +1598,16 @@
       try {
         const b = JSON.parse(localStorage.getItem(KEYS.branding));
         if (b && b.name) appState.branding = b;
+      } catch {}
+      try {
+        const tp = JSON.parse(localStorage.getItem(KEYS.tabPermissions));
+        if (tp && typeof tp === 'object') {
+          appState.tabPermissions = {
+            TEACHER: Array.isArray(tp.TEACHER) ? tp.TEACHER : [...DEFAULT_TAB_PERMISSIONS.TEACHER],
+            HM: Array.isArray(tp.HM) ? tp.HM : [...DEFAULT_TAB_PERMISSIONS.HM],
+            MDMS: Array.isArray(tp.MDMS) ? tp.MDMS : [...DEFAULT_TAB_PERMISSIONS.MDMS]
+          };
+        }
       } catch {}
       try { appState.session = JSON.parse(localStorage.getItem(KEYS.session)) || null; } catch { appState.session = null; }
 
@@ -1955,10 +2006,13 @@
       document.getElementById('activeRoleBadge').textContent =
         role === 'TEACHER' ? `${appState.session.userName} (${appState.session.assignedClass})` : role;
 
+      const perms = appState.tabPermissions || DEFAULT_TAB_PERMISSIONS;
+      const validIds = new Set(ALL_MANAGEABLE_TABS.map(t => t.id));
+      const filterValid = arr => (Array.isArray(arr) ? arr.filter(id => validIds.has(id)) : []);
       const tabMap = {
-        TEACHER: ['attendanceTab', 'monthlyTab', 'profilesTab'],
-        HM: ['attendanceTab', 'monthlyTab', 'profilesTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmNoticeTab'],
-        MDMS: ['monthlyTab', 'profilesTab', 'mdmsTab'],
+        TEACHER: filterValid(perms.TEACHER),
+        HM: filterValid(perms.HM),
+        MDMS: filterValid(perms.MDMS),
         ADMIN: ['attendanceTab', 'monthlyTab', 'profilesTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmNoticeTab', 'adminTab']
       };
       const mSel = document.getElementById('monthlyClassSelect');
@@ -2293,9 +2347,9 @@ Status: *Absent*`
       if (mlWarn && mlWarnTxt) {
         if (!hol && appState.session && appState.session.role === 'TEACHER') {
           if (isSubmitted) {
-            mlWarnTxt.innerHTML = 'ഈ ക്ലാസിന്റെ അറ്റൻഡൻസ് <strong>സബ്മിറ്റ് ചെയ്ത് ലോക്ക് ചെയ്തിട്ടുണ്ട്</strong>. ഇനി തിരുത്താൻ ടീച്ചർക്ക് കഴിയില്ല; മാറ്റം വേണമെങ്കിൽ ഹെഡ് ടീച്ചറെയോ അഡ്മിനെയോ സമീപിക്കുക.';
+            mlWarnTxt.innerHTML = 'ഈ ക്ലാസിന്റെ അറ്റൻഡൻസ് <strong>കൺഫേം &amp; സേവ് ചെയ്ത് ലോക്ക് ചെയ്തിട്ടുണ്ട്</strong>. ഇനി തിരുത്താൻ ടീച്ചർക്ക് കഴിയില്ല; മാറ്റം വേണമെങ്കിൽ ഹെഡ് ടീച്ചറെയോ അഡ്മിനെയോ സമീപിക്കുക.';
           } else {
-            mlWarnTxt.innerHTML = 'അറ്റൻഡൻസ് അടയാളപ്പെടുത്തിയ ശേഷം <strong>നിർബന്ധമായും സബ്മിറ്റ് ചെയ്ത് ലോക്ക് ഉറപ്പാക്കണം</strong>. സബ്മിറ്റ് ചെയ്യാതെ വിട്ടാൽ അറ്റൻഡൻസ് രേഖപ്പെടുത്തില്ല.';
+            mlWarnTxt.innerHTML = 'അറ്റൻഡൻസ് അടയാളപ്പെടുത്തിയ ശേഷം <strong>നിർബന്ധമായും കൺഫേം &amp; സേവ് ചെയ്ത് ലോക്ക് ഉറപ്പാക്കണം</strong>. കൺഫേം &amp; സേവ് ചെയ്യാതെ വിട്ടാൽ അറ്റൻഡൻസ് രേഖപ്പെടുത്തില്ല.';
           }
           mlWarn.classList.add('show');
         } else {
@@ -4106,6 +4160,70 @@ Status: *Absent*`
       });
     }
 
+    function getEffectiveRoleTabs(role) {
+      const perms = appState.tabPermissions || DEFAULT_TAB_PERMISSIONS;
+      const raw = Array.isArray(perms[role]) ? perms[role] : (DEFAULT_TAB_PERMISSIONS[role] || []);
+      const valid = new Set(ALL_MANAGEABLE_TABS.map(t => t.id));
+      return raw.filter(id => valid.has(id));
+    }
+
+    function renderAdminTabPermissions() {
+      const listBox = document.getElementById('adminTabCheckboxesList');
+      const roleSel = document.getElementById('adminPermRoleSelect');
+      if (!listBox || !roleSel || !isAdmin()) return;
+
+      const targetRole = roleSel.value || 'MDMS';
+      const activeTabs = new Set(getEffectiveRoleTabs(targetRole));
+
+      listBox.innerHTML = ALL_MANAGEABLE_TABS.map(t => {
+        const checked = activeTabs.has(t.id) ? 'checked' : '';
+        return `
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 4px; border-bottom:1px solid #e2e8f0; font-size:12.5px; font-weight:700; color:#0f172a; cursor:pointer;">
+            <span>${escapeHtmlSafe(t.label)}</span>
+            <input type="checkbox" class="role-tab-perm-cb" value="${escapeHtmlSafe(t.id)}" ${checked} style="width:18px; height:18px; min-height:18px; flex-shrink:0;" />
+          </label>
+        `;
+      }).join('');
+    }
+
+    function saveRoleTabPermissions() {
+      if (!isAdmin()) {
+        toast('Only Administrator can change tab permissions');
+        return;
+      }
+      const roleSel = document.getElementById('adminPermRoleSelect');
+      const targetRole = (roleSel && roleSel.value) || 'MDMS';
+      const checkedTabs = Array.from(document.querySelectorAll('.role-tab-perm-cb:checked')).map(cb => cb.value);
+
+      appState.tabPermissions = {
+        TEACHER: getEffectiveRoleTabs('TEACHER'),
+        HM: getEffectiveRoleTabs('HM'),
+        MDMS: getEffectiveRoleTabs('MDMS'),
+        [targetRole]: checkedTabs
+      };
+      syncSection('tabPermissions', appState.tabPermissions);
+      toast(`Updated tab access for ${targetRole}`);
+    }
+
+    function resetRoleTabPermissions() {
+      if (!isAdmin()) {
+        toast('Only Administrator can reset tab permissions');
+        return;
+      }
+      const roleSel = document.getElementById('adminPermRoleSelect');
+      const targetRole = (roleSel && roleSel.value) || 'MDMS';
+      const defaults = DEFAULT_TAB_PERMISSIONS[targetRole] || [];
+      appState.tabPermissions = {
+        TEACHER: getEffectiveRoleTabs('TEACHER'),
+        HM: getEffectiveRoleTabs('HM'),
+        MDMS: getEffectiveRoleTabs('MDMS'),
+        [targetRole]: [...defaults]
+      };
+      syncSection('tabPermissions', appState.tabPermissions);
+      renderAdminTabPermissions();
+      toast(`Reset ${targetRole} tabs to default`);
+    }
+
     function renderAll() {
       applySchoolBranding();
       renderLastUpdatedBadge();
@@ -4116,6 +4234,7 @@ Status: *Absent*`
       renderAttendanceTab();
       renderMdmsTab();
       if (isAdmin()) {
+        renderAdminTabPermissions();
         populateRolePinInputs();
         renderAdminTeachers();
         renderAdminStudents();
