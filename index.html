@@ -708,7 +708,10 @@
         <button type="button" class="btn tab-btn" data-tab="mdmsTab" onclick="switchTab('mdmsTab', this)">MDMS Report</button>
         <button type="button" class="btn tab-btn" data-tab="hmAbsenteesTab" onclick="switchTab('hmAbsenteesTab', this)">HM Absentees</button>
         <button type="button" class="btn tab-btn" data-tab="hmStudentSearchTab" onclick="switchTab('hmStudentSearchTab', this)">HM Student Search</button>
-        <button type="button" class="btn tab-btn" data-tab="hmNoticeTab" onclick="switchTab('hmNoticeTab', this)">HM Holiday &amp; Notice</button>
+        <button type="button" class="btn tab-btn" data-tab="hmHolidayTab" onclick="switchTab('hmHolidayTab', this)">HM Holidays</button>
+        <button type="button" class="btn tab-btn" data-tab="hmNoticeTab" onclick="switchTab('hmNoticeTab', this)">HM Staff Notice</button>
+        <button type="button" class="btn tab-btn" data-tab="hmStaffAttTab" onclick="switchTab('hmStaffAttTab', this)">HM Staff Attendance</button>
+        <button type="button" class="btn tab-btn" data-tab="hmResetAttTab" onclick="switchTab('hmResetAttTab', this)">HM Reset Attendance</button>
         <button type="button" class="btn tab-btn" data-tab="adminTab" onclick="switchTab('adminTab', this)">Admin (Teachers &amp; Students)</button>
       </div>
 
@@ -1057,8 +1060,8 @@
         </div>
       </div>
 
-      <div id="hmNoticeTab" class="tab-view">
-        <div class="card">
+      <div id="hmHolidayTab" class="tab-view">
+        <div class="card" id="hmHolidayCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">HM Holiday Marking (Pre-Mark Upcoming Holidays)</h2>
           <p class="hint-text" style="margin-bottom:8px;">Select any upcoming or current date and enter the holiday reason. Teachers will see the reason on that date.</p>
           <div class="form-group">
@@ -1079,8 +1082,10 @@
             <div id="hmScheduledHolidaysList"></div>
           </div>
         </div>
+      </div>
 
-        <div class="card">
+      <div id="hmNoticeTab" class="tab-view">
+        <div class="card" id="hmNoticeCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">Send Notice to Staff</h2>
           <form onsubmit="postStaffNotice(event)">
             <div class="form-group">
@@ -1100,8 +1105,50 @@
             <div id="hmSentNoticesList"></div>
           </div>
         </div>
+      </div>
 
-        <div class="card">
+      <div id="hmStaffAttTab" class="tab-view">
+        <div class="card" id="hmStaffAttCard">
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Staff Attendance Register (HM)</h2>
+          <p class="hint-text" style="margin-bottom:8px;">Select date, mark <strong>P</strong> / <strong>A</strong> / <strong>L</strong>, and choose leave type (CL, ML, Duty, Half-Day, etc.) when on Leave.</p>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <label>Attendance Date</label>
+              <input type="date" id="hmStaffAttDate" onchange="renderHmStaffAttendance()" />
+            </div>
+            <div>
+              <label>Filter Staff Type</label>
+              <select id="hmStaffTypeFilter" class="field-select" onchange="renderHmStaffAttendance()">
+                <option value="ALL">All Staff</option>
+                <option value="Permanent">Permanent</option>
+                <option value="Non-Permanent">Non-Permanent</option>
+              </select>
+            </div>
+          </div>
+          <div id="hmStaffAttSummaryText" style="background:#e6eef8; border:1px solid #93c5fd; border-radius:8px; padding:7px 9px; margin-bottom:8px; font-size:12px; font-weight:700; color:var(--primary-dark);"></div>
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; margin-bottom:6px;">
+            <button type="button" class="btn-outline btn-sm" onclick="markAllStaffAttendance('Present')">All Present</button>
+            <button type="button" class="btn-primary btn-sm" onclick="saveStaffAttendanceByHm()">Save Staff Attendance</button>
+          </div>
+          <button type="button" class="btn-wa btn-sm" style="width:100%; margin-bottom:8px;" onclick="downloadStaffPresentLeavePng()">Download Present &amp; Leave Summary (PNG)</button>
+          <div class="att-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Staff &amp; Designation</th>
+                  <th>Status</th>
+                  <th>Leave Type / Note</th>
+                </tr>
+              </thead>
+              <tbody id="hmStaffAttendanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="hmResetAttTab" class="tab-view">
+        <div class="card" id="hmResetAttCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--absent-fg); margin-bottom:4px;">HM Reset Attendance (Unlock / Clear)</h2>
           <p class="hint-text" style="margin-bottom:10px;">Reset submitted/locked attendance for a specific date and class so the class teacher can mark again.</p>
           <div class="grid-2" style="margin-bottom:10px;">
@@ -1131,9 +1178,29 @@
             </select>
           </div>
           <div id="adminTabCheckboxesList" style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:8px 10px; margin-bottom:10px;"></div>
-          <div class="grid-2">
+          <div class="grid-2" style="margin-bottom:10px;">
             <button type="button" class="btn-outline" onclick="resetRoleTabPermissions()">Reset Role Default</button>
             <button type="button" class="btn-primary" onclick="saveRoleTabPermissions()">Save Tab Access</button>
+          </div>
+
+          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <div style="font-size:12.5px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">HM Tab Contents Control (Admin Only)</div>
+            <p class="hint-text" style="margin-bottom:6px;">Choose which HM sections appear when active (Holidays, Staff Notice, Staff Attendance, Reset Attendance).</p>
+            <div id="adminHmSectionsCheckboxes" style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:8px 10px; margin-bottom:8px;"></div>
+            <button type="button" class="btn-primary btn-sm" style="width:100%; margin-bottom:10px;" onclick="saveHmSectionPermissions()">Save HM Tab Contents</button>
+
+            <div style="padding-top:8px; border-top:1px dashed #cbd5e1;">
+              <div style="font-size:12px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">HM Past &amp; Future Attendance Edit Authority (Admin Only)</div>
+              <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 4px; font-size:12px; font-weight:700; color:#0f172a; cursor:pointer;">
+                <span>Allow HM to edit/record Past &amp; Future Class Attendance</span>
+                <input type="checkbox" id="adminHmEditPfCb" style="width:18px; height:18px; min-height:18px; flex-shrink:0;" />
+              </label>
+              <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 4px; margin-bottom:6px; font-size:12px; font-weight:700; color:#0f172a; cursor:pointer;">
+                <span>Allow HM to edit/record Past &amp; Future Staff Attendance</span>
+                <input type="checkbox" id="adminHmStaffEditPfCb" style="width:18px; height:18px; min-height:18px; flex-shrink:0;" />
+              </label>
+              <button type="button" class="btn-primary btn-sm" style="width:100%;" onclick="saveHmEditAuthorityByAdmin()">Save HM Edit Authority</button>
+            </div>
           </div>
         </div>
 
@@ -1213,13 +1280,63 @@
         </div>
 
         <div class="card">
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">Change Administrator Password (Admin Only)</h2>
+          <p class="hint-text" style="margin-bottom:10px;">Update your Administrator login password. Saved locally and synced across devices.</p>
+          <form onsubmit="changeAdminPasswordByAdmin(event)">
+            <div class="form-group">
+              <label>Current Admin Password</label>
+              <input type="password" id="curAdminPassInput" placeholder="Enter current password" required />
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>New Password</label>
+                <input type="password" id="newAdminPassInput" placeholder="Min 4 characters" required />
+              </div>
+              <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" id="confirmAdminPassInput" placeholder="Re-enter new password" required />
+              </div>
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn-outline" onclick="resetAdminPasswordDefault()">Reset Default</button>
+              <button type="submit" class="btn-primary">Update Password</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Manage Teachers &amp; Staff (Admin Only)</h2>
-          <p class="hint-text" style="margin-bottom:8px;">Add class teachers or teachers without class charge (select <strong>No Class Charge</strong>; 4-digit PIN is optional for non-login staff).</p>
+          <p class="hint-text" style="margin-bottom:8px;">Only Administrator can add staff. Admin can also share/delegate Staff Add authority to a selected teacher below.</p>
+          <div id="adminStaffNamesDirectory" style="background:#e6eef8; border:1px solid #93c5fd; border-radius:8px; padding:7px 9px; margin-bottom:8px; font-size:11.5px; color:var(--primary-dark); line-height:1.45;"></div>
           <form id="teacherForm" onsubmit="saveClassTeacher(event)">
             <input type="hidden" id="editTeacherId" />
             <div class="form-group">
               <label>Teacher / Staff Name</label>
               <input type="text" id="tName" placeholder="Teacher full name" required />
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Staff Type (Permanent / Non-Permanent)</label>
+                <select id="tStaffType" class="field-select">
+                  <option value="Permanent">Permanent</option>
+                  <option value="Non-Permanent">Non-Permanent</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Designation</label>
+                <input type="text" id="tDesignation" list="designationSuggestions" placeholder="e.g. UPSA, Clerk, Peon, Specialist" />
+                <datalist id="designationSuggestions">
+                  <option value="Head Teacher (HM)">
+                  <option value="UPSA (UP Teacher)">
+                  <option value="LPSA (LP Teacher)">
+                  <option value="Specialist Teacher">
+                  <option value="Office Assistant">
+                  <option value="Clerk / Office Staff">
+                  <option value="Peon / Attendant">
+                  <option value="MDMS / Kitchen Staff">
+                  <option value="Guest / Daily Wage Staff">
+                </datalist>
+              </div>
             </div>
             <div class="grid-2">
               <div class="form-group">
@@ -1235,6 +1352,10 @@
               <label>Phone (WhatsApp / Call)</label>
               <input type="tel" id="tPhone" placeholder="10-digit mobile" />
             </div>
+            <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 4px; margin-bottom:8px; font-size:12px; font-weight:700; color:#0f172a; cursor:pointer;">
+              <span>Share Authority: Allow this Staff to Add/Manage Staff (Admin Delegation)</span>
+              <input type="checkbox" id="tCanManageStaff" style="width:18px; height:18px; min-height:18px; flex-shrink:0;" />
+            </label>
             <div class="grid-2">
               <button type="button" class="btn-outline" onclick="resetTeacherForm()">Clear</button>
               <button type="submit" class="btn-primary">Save Teacher / Staff</button>
@@ -1316,9 +1437,20 @@
             <button type="button" class="btn-primary btn-sm" style="width:100%; margin-top:6px;" onclick="uploadClassChildrenData()">Upload Children to Class</button>
           </div>
 
-          <div class="form-group" style="margin-top:10px;">
+          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <div style="font-size:12px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">Class-Wise Strength Audit &amp; Cleanup</div>
+            <div id="adminClassAuditSummary" style="background:#e6eef8; border:1px solid #93c5fd; border-radius:8px; padding:7px 9px; margin-bottom:8px; font-size:11.5px; color:var(--primary-dark); line-height:1.45;"></div>
+            <div class="grid-2" style="margin-bottom:6px;">
+              <button type="button" class="btn-outline btn-sm" onclick="removeDuplicateStudentsByAdmin()">Remove Duplicates</button>
+              <button type="button" class="btn-danger btn-sm" onclick="clearSelectedClassStudentsByAdmin()">Clear Filtered Class</button>
+            </div>
+            <button type="button" class="btn-outline btn-sm" style="width:100%; margin-bottom:8px;" onclick="removeDefaultSampleStudentsByAdmin()">Remove Sample/Demo Entries (st-1..st-5)</button>
+          </div>
+
+          <div class="form-group" style="margin-top:6px;">
             <label>Filter Students by Class</label>
             <select id="adminStuClassFilter" class="field-select" onchange="renderAdminStudents()"></select>
+            <div id="adminStuFilterCountText" class="hint-text" style="font-weight:700; color:var(--primary-dark); margin-top:4px;"></div>
           </div>
 
           <div class="att-table-wrap">
@@ -1437,9 +1569,21 @@
       <span>&#128269;</span>
       <span>Student</span>
     </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="hmHolidayTab" onclick="mobGo('hmHolidayTab', this)">
+      <span>&#128197;</span>
+      <span>Holidays</span>
+    </button>
     <button type="button" class="mob-nav-btn" data-mob-tab="hmNoticeTab" onclick="mobGo('hmNoticeTab', this)">
       <span>&#128226;</span>
-      <span>HM</span>
+      <span>Notice</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="hmStaffAttTab" onclick="mobGo('hmStaffAttTab', this)">
+      <span>&#128203;</span>
+      <span>Staff Att</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="hmResetAttTab" onclick="mobGo('hmResetAttTab', this)">
+      <span>&#128260;</span>
+      <span>Reset</span>
     </button>
     <button type="button" class="mob-nav-btn" data-mob-tab="adminTab" onclick="mobGo('adminTab', this)" style="display:none;">
       <span>&#9881;&#65039;</span>
@@ -1463,6 +1607,7 @@
       teachers: 'psaups_simple_teachers_v1',
       holidays: 'psaups_simple_holidays_v1',
       notices: 'psaups_simple_notices_v1',
+      staffAttendance: 'psaups_simple_staff_att_v1',
       branding: 'psaups_simple_branding_v1',
       tabPermissions: 'psaups_simple_tab_perms_v1',
       session: 'psaups_simple_session_v1'
@@ -1490,9 +1635,23 @@
 
     const DEFAULT_TAB_PERMISSIONS = {
       TEACHER: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab'],
-      HM: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmNoticeTab'],
+      HM: ['monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmHolidayTab', 'hmNoticeTab', 'hmStaffAttTab', 'hmResetAttTab'],
       MDMS: ['monthlyTab', 'mdmsTab']
     };
+
+    const DEFAULT_HM_SECTIONS = [
+      'hmHolidayCard',
+      'hmNoticeCard',
+      'hmStaffAttCard',
+      'hmResetAttCard'
+    ];
+
+    const ALL_HM_SECTIONS = [
+      { id: 'hmHolidayCard', label: 'HM Holiday Marking' },
+      { id: 'hmNoticeCard', label: 'Send Notice to Staff' },
+      { id: 'hmStaffAttCard', label: 'Staff Attendance Register' },
+      { id: 'hmResetAttCard', label: 'HM Reset Class Attendance' }
+    ];
 
     const ALL_MANAGEABLE_TABS = [
       { id: 'attendanceTab', label: 'Attendance' },
@@ -1502,7 +1661,10 @@
       { id: 'mdmsTab', label: 'MDMS Report' },
       { id: 'hmAbsenteesTab', label: 'HM Absentees' },
       { id: 'hmStudentSearchTab', label: 'HM Student Search' },
-      { id: 'hmNoticeTab', label: 'HM Holiday & Notice' }
+      { id: 'hmHolidayTab', label: 'HM Holidays' },
+      { id: 'hmNoticeTab', label: 'HM Staff Notice' },
+      { id: 'hmStaffAttTab', label: 'HM Staff Attendance' },
+      { id: 'hmResetAttTab', label: 'HM Reset Attendance' }
     ];
 
     let appState = {
@@ -1516,6 +1678,11 @@
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
         logo: ''
       },
+      staffAttendance: {},
+      hmSectionPermissions: [...DEFAULT_HM_SECTIONS],
+      hmEditPastFuture: false,
+      hmStaffEditPastFuture: false,
+      adminPassword: 'admin123',
       tabPermissions: {
         TEACHER: [...DEFAULT_TAB_PERMISSIONS.TEACHER],
         HM: [...DEFAULT_TAB_PERMISSIONS.HM],
@@ -1607,6 +1774,11 @@
         localStorage.setItem(KEYS.teachers, JSON.stringify(appState.teachers));
         localStorage.setItem(KEYS.holidays, JSON.stringify(appState.holidays));
         localStorage.setItem(KEYS.notices, JSON.stringify(appState.notices));
+        localStorage.setItem(KEYS.staffAttendance, JSON.stringify(appState.staffAttendance));
+        localStorage.setItem('psaups_simple_hm_sec_perms_v1', JSON.stringify(appState.hmSectionPermissions));
+        localStorage.setItem('psaups_simple_hm_edit_pf_v1', JSON.stringify(Boolean(appState.hmEditPastFuture)));
+        localStorage.setItem('psaups_simple_hm_st_edit_pf_v1', JSON.stringify(Boolean(appState.hmStaffEditPastFuture)));
+        localStorage.setItem('psaups_simple_admin_pass_v1', String(appState.adminPassword || 'admin123'));
         localStorage.setItem(KEYS.branding, JSON.stringify(appState.branding));
         localStorage.setItem(KEYS.tabPermissions, JSON.stringify(appState.tabPermissions));
         recordLastUpdated();
@@ -1637,7 +1809,7 @@
         db = firebase.firestore();
         setSyncPill('Cloud Synced', false);
 
-        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions'].forEach(sec => {
+        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword'].forEach(sec => {
           db.collection('psaups_simple_v1').doc(sec).onSnapshot(snap => {
             if (!snap.exists) return;
             const rawDoc = snap.data() || {};
@@ -1678,6 +1850,21 @@
       try { appState.teachers = JSON.parse(localStorage.getItem(KEYS.teachers)) || [...DEFAULT_TEACHERS]; } catch { appState.teachers = [...DEFAULT_TEACHERS]; }
       try { appState.holidays = JSON.parse(localStorage.getItem(KEYS.holidays)) || {}; } catch { appState.holidays = {}; }
       try { appState.notices = JSON.parse(localStorage.getItem(KEYS.notices)) || []; } catch { appState.notices = []; }
+      try { appState.staffAttendance = JSON.parse(localStorage.getItem(KEYS.staffAttendance)) || {}; } catch { appState.staffAttendance = {}; }
+      try {
+        const hsp = JSON.parse(localStorage.getItem('psaups_simple_hm_sec_perms_v1'));
+        if (Array.isArray(hsp)) appState.hmSectionPermissions = hsp;
+      } catch {}
+      try {
+        appState.hmEditPastFuture = JSON.parse(localStorage.getItem('psaups_simple_hm_edit_pf_v1')) === true;
+      } catch { appState.hmEditPastFuture = false; }
+      try {
+        appState.hmStaffEditPastFuture = JSON.parse(localStorage.getItem('psaups_simple_hm_st_edit_pf_v1')) === true;
+      } catch { appState.hmStaffEditPastFuture = false; }
+      try {
+        const savedPass = localStorage.getItem('psaups_simple_admin_pass_v1');
+        if (savedPass && String(savedPass).trim()) appState.adminPassword = String(savedPass).trim();
+      } catch {}
       try {
         const b = JSON.parse(localStorage.getItem(KEYS.branding));
         if (b && b.name) appState.branding = b;
@@ -1685,9 +1872,12 @@
       try {
         const tp = JSON.parse(localStorage.getItem(KEYS.tabPermissions));
         if (tp && typeof tp === 'object') {
+          const cleanHm = Array.isArray(tp.HM)
+            ? tp.HM.filter(id => id !== 'attendanceTab')
+            : [...DEFAULT_TAB_PERMISSIONS.HM];
           appState.tabPermissions = {
             TEACHER: Array.isArray(tp.TEACHER) ? tp.TEACHER : [...DEFAULT_TAB_PERMISSIONS.TEACHER],
-            HM: Array.isArray(tp.HM) ? tp.HM : [...DEFAULT_TAB_PERMISSIONS.HM],
+            HM: cleanHm,
             MDMS: Array.isArray(tp.MDMS) ? tp.MDMS : [...DEFAULT_TAB_PERMISSIONS.MDMS]
           };
         }
@@ -1695,7 +1885,7 @@
       try { appState.session = JSON.parse(localStorage.getItem(KEYS.session)) || null; } catch { appState.session = null; }
 
       const today = getLocalTodayStr();
-      ['attDate', 'mdmsDate', 'hmHolidayDate', 'hmResetAttDate', 'hmSummaryDate'].forEach(id => {
+      ['attDate', 'mdmsDate', 'hmHolidayDate', 'hmResetAttDate', 'hmSummaryDate', 'hmStaffAttDate'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = today;
       });
@@ -1842,7 +2032,7 @@
     }
 
     async function handleSchoolLogoUpload(e) {
-      if (!isAdmin()) { toast('Admin only'); return; }
+      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
@@ -1860,7 +2050,7 @@
 
     function saveSchoolBranding(e) {
       e.preventDefault();
-      if (!isAdmin()) { toast('Admin only'); return; }
+      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
       const nameVal = (document.getElementById('cfgSchoolName').value || '').trim();
       const subVal = (document.getElementById('cfgSchoolSub').value || '').trim();
       if (!nameVal) { toast('Enter school name'); return; }
@@ -1875,7 +2065,7 @@
     }
 
     function resetSchoolBranding() {
-      if (!isAdmin()) { toast('Admin only'); return; }
+      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
       appState.branding = {
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
@@ -1949,20 +2139,38 @@
       if (!appState.session) return { allowed: false, reason: 'Please login first.' };
       const role = appState.session.role;
       if (role === 'MDMS') return { allowed: false, reason: 'MDMS is Read-Only.' };
+      if (role === 'HM') return { allowed: false, reason: 'HM can view absentees and reset class attendance, not record or edit class attendance.' };
+      if (role === 'ADMIN') return { allowed: true, reason: '' };
 
       const todayStr = getLocalTodayStr();
-      const isAdminOrHm = (role === 'ADMIN' || role === 'HM');
       const isSubmitted = Boolean(appState.attendance && appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`]);
 
-      if (!isAdminOrHm) {
+      if (dateStr > todayStr) {
+        return { allowed: false, reason: 'Future attendance is not allowed. Only Administrator can edit.' };
+      }
+      if (dateStr < todayStr) {
+        return { allowed: false, reason: 'Past attendance is locked. Only Administrator can edit.' };
+      }
+      if (role === 'TEACHER' && isSubmitted) {
+        return { allowed: false, reason: 'Attendance already confirmed & locked. Only Administrator can edit today.' };
+      }
+      return { allowed: true, reason: '' };
+    }
+
+    function canModifyStaffAttendance(dateStr) {
+      if (!appState.session) return { allowed: false, reason: 'Please login first.' };
+      const role = appState.session.role;
+      if (role === 'ADMIN') return { allowed: true, reason: '' };
+      if (role !== 'HM') return { allowed: false, reason: 'Only HM or Administrator can mark staff attendance.' };
+
+      const todayStr = getLocalTodayStr();
+      const hmAllowedPastFuture = (appState.hmStaffEditPastFuture === true);
+      if (!hmAllowedPastFuture) {
         if (dateStr > todayStr) {
-          return { allowed: false, reason: 'Future attendance is not allowed.' };
+          return { allowed: false, reason: 'HM cannot mark future staff attendance unless permitted by Administrator.' };
         }
         if (dateStr < todayStr) {
-          return { allowed: false, reason: 'Only ADMIN or HM can edit past attendance.' };
-        }
-        if (isSubmitted) {
-          return { allowed: false, reason: 'Attendance already confirmed & locked. Only ADMIN or HM can edit.' };
+          return { allowed: false, reason: 'HM cannot mark or edit past staff attendance unless permitted by Administrator.' };
         }
       }
       return { allowed: true, reason: '' };
@@ -2000,7 +2208,8 @@
     function handleAdminLogin(e) {
       e.preventDefault();
       const pass = (document.getElementById('adminPassInput').value || '').trim();
-      if (pass !== 'admin123') {
+      const expectedPass = String(appState.adminPassword || 'admin123').trim();
+      if (pass !== expectedPass) {
         toast('Incorrect Admin password');
         return;
       }
@@ -2094,9 +2303,9 @@
       const filterValid = arr => (Array.isArray(arr) ? arr.filter(id => validIds.has(id)) : []);
       const tabMap = {
         TEACHER: filterValid(perms.TEACHER),
-        HM: filterValid(perms.HM),
+        HM: filterValid(perms.HM).filter(id => id !== 'attendanceTab'),
         MDMS: filterValid(perms.MDMS),
-        ADMIN: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmNoticeTab', 'adminTab']
+        ADMIN: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmHolidayTab', 'hmNoticeTab', 'hmStaffAttTab', 'hmResetAttTab', 'adminTab']
       };
       const mSel = document.getElementById('monthlyClassSelect');
       if (mSel) {
@@ -2134,6 +2343,23 @@
       }
 
       document.getElementById('attActionButtons').style.display = role === 'MDMS' ? 'none' : 'grid';
+
+      const isClickOpenRole = (role === 'ADMIN' || role === 'HM');
+      if (isClickOpenRole) {
+        const activeView = document.querySelector('.tab-view.active');
+        const currentActiveId = activeView ? activeView.id : '';
+        if (allowed.includes(currentActiveId)) {
+          const targetBtn = document.querySelector(`.tab-btn[data-tab="${currentActiveId}"]`);
+          switchTab(currentActiveId, targetBtn);
+          renderAll();
+        } else {
+          document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.mob-nav-btn').forEach(m => m.classList.remove('active'));
+          renderAll();
+        }
+        return;
+      }
 
       const activeView = document.querySelector('.tab-view.active');
       const currentActiveId = activeView ? activeView.id : '';
@@ -2515,6 +2741,7 @@ Status: *Absent*`
         `;
         tbody.appendChild(tr);
       });
+      renderStaffTeachersNameList();
     }
 
     let lastBeepAt = 0;
@@ -3015,6 +3242,22 @@ Status: *Absent*`
       boxes.forEach(b => { b.innerHTML = html; });
     }
 
+    function canAddOrManageStaff() {
+      if (!appState.session) return false;
+      if (appState.session.role === 'ADMIN') return true;
+      const role = appState.session.role;
+      if (role === 'HM') {
+        const hmRec = (appState.teachers || []).find(t => String(t.classCharge || '').toUpperCase() === 'HM');
+        return Boolean(hmRec && hmRec.canManageStaff);
+      }
+      if (role === 'TEACHER') {
+        const myCls = String(appState.session.assignedClass || '').toUpperCase();
+        const tRec = (appState.teachers || []).find(t => String(t.classCharge || '').toUpperCase() === myCls);
+        return Boolean(tRec && tRec.canManageStaff);
+      }
+      return false;
+    }
+
     function isAdmin() {
       return Boolean(appState.session && appState.session.role === 'ADMIN');
     }
@@ -3078,6 +3321,50 @@ Status: *Absent*`
       if (mdmsInp && document.activeElement !== mdmsInp) mdmsInp.value = mdmsRec.pin;
     }
 
+    function changeAdminPasswordByAdmin(e) {
+      e.preventDefault();
+      if (!isAdmin()) {
+        toast('Only Administrator can change Admin password');
+        return;
+      }
+      const curPass = (document.getElementById('curAdminPassInput').value || '').trim();
+      const newPass = (document.getElementById('newAdminPassInput').value || '').trim();
+      const confPass = (document.getElementById('confirmAdminPassInput').value || '').trim();
+      const expectedPass = String(appState.adminPassword || 'admin123').trim();
+
+      if (curPass !== expectedPass) {
+        toast('Current Admin password is incorrect');
+        return;
+      }
+      if (newPass.length < 4) {
+        toast('New password must be at least 4 characters');
+        return;
+      }
+      if (newPass !== confPass) {
+        toast('New password and confirmation do not match');
+        return;
+      }
+      appState.adminPassword = newPass;
+      syncSection('adminPassword', appState.adminPassword);
+      document.getElementById('curAdminPassInput').value = '';
+      document.getElementById('newAdminPassInput').value = '';
+      document.getElementById('confirmAdminPassInput').value = '';
+      toast('Administrator password updated');
+    }
+
+    function resetAdminPasswordDefault() {
+      if (!isAdmin()) {
+        toast('Only Administrator can reset Admin password');
+        return;
+      }
+      appState.adminPassword = 'admin123';
+      syncSection('adminPassword', appState.adminPassword);
+      document.getElementById('curAdminPassInput').value = '';
+      document.getElementById('newAdminPassInput').value = '';
+      document.getElementById('confirmAdminPassInput').value = '';
+      toast('Admin password reset to default');
+    }
+
     function saveRolePinsByAdmin(e) {
       e.preventDefault();
       if (!isAdmin()) {
@@ -3107,7 +3394,7 @@ Status: *Absent*`
 
     function saveClassTeacher(e) {
       e.preventDefault();
-      if (!isAdmin()) { toast('Admin only'); return; }
+      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
       const id = document.getElementById('editTeacherId').value;
       const chargeVal = document.getElementById('tClassCharge').value || 'NONE';
       const pinVal = document.getElementById('tPin').value.trim();
@@ -3119,12 +3406,18 @@ Status: *Absent*`
         toast('PIN must be 4 digits');
         return;
       }
+      const canDel = Boolean(document.getElementById('tCanManageStaff') && document.getElementById('tCanManageStaff').checked);
+      const stType = (document.getElementById('tStaffType') && document.getElementById('tStaffType').value) || 'Permanent';
+      const desig = (document.getElementById('tDesignation') && document.getElementById('tDesignation').value.trim()) || '';
       const rec = {
         id: id || 't-' + Date.now(),
         name: document.getElementById('tName').value.trim(),
+        staffType: stType,
+        designation: desig,
         classCharge: chargeVal,
         pin: pinVal,
-        phone: document.getElementById('tPhone').value.trim()
+        phone: document.getElementById('tPhone').value.trim(),
+        canManageStaff: canDel
       };
       if (id) {
         const i = appState.teachers.findIndex(x => x.id === id);
@@ -3139,18 +3432,24 @@ Status: *Absent*`
     }
 
     function editTeacher(id) {
-      if (!isAdmin()) return;
+      if (!canAddOrManageStaff()) return;
       const t = appState.teachers.find(x => x.id === id);
       if (!t) return;
       document.getElementById('editTeacherId').value = t.id;
       document.getElementById('tName').value = t.name;
+      const stTypeInp = document.getElementById('tStaffType');
+      if (stTypeInp) stTypeInp.value = t.staffType || 'Permanent';
+      const desigInp = document.getElementById('tDesignation');
+      if (desigInp) desigInp.value = t.designation || '';
       document.getElementById('tClassCharge').value = t.classCharge || 'NONE';
       document.getElementById('tPin').value = t.pin || '';
       document.getElementById('tPhone').value = t.phone || '';
+      const delCb = document.getElementById('tCanManageStaff');
+      if (delCb) delCb.checked = Boolean(t.canManageStaff);
     }
 
     function deleteTeacher(id) {
-      if (!isAdmin()) return;
+      if (!canAddOrManageStaff()) return;
       appState.teachers = appState.teachers.filter(x => x.id !== id);
       syncSection('teachers', appState.teachers);
       renderAdminTeachers();
@@ -3192,7 +3491,7 @@ Status: *Absent*`
     }
 
     function editStudentByAdmin(id) {
-      if (!isAdmin()) { toast('Admin only'); return; }
+      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
       const s = appState.students.find(x => x.id === id);
       if (!s) return;
       document.getElementById('editStudentId').value = s.id;
@@ -3205,7 +3504,7 @@ Status: *Absent*`
     }
 
     function deleteStudentByAdmin(id) {
-      if (!isAdmin()) { toast('Admin only'); return; }
+      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
       appState.students = appState.students.filter(x => x.id !== id);
       syncSection('students', appState.students);
       renderAdminStudents();
@@ -3239,13 +3538,132 @@ Status: *Absent*`
       });
     }
 
+    function canonicalStudentName(raw) {
+      return String(raw || '').toUpperCase().replace(/[^A-Z0-9ഀ-ൿ]/g, '');
+    }
+
+    function removeDuplicateStudentsByAdmin() {
+      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
+      const seenAd = new Set();
+      const seenNameCls = new Set();
+      const deduped = [];
+      let removed = 0;
+      (appState.students || []).forEach(s => {
+        const cls = normalizeClassDiv(s.classDiv);
+        const cName = canonicalStudentName(s.name);
+        const adNo = String(s.admissionNo || '').trim().toUpperCase();
+        const validAd = adNo && !['0', '-', 'NA', 'N/A', 'NIL', 'NONE'].includes(adNo);
+        const adKey = validAd ? `${cls}__AD__${adNo}` : '';
+        const nameKey = `${cls}__NM__${cName}__${normalizeGenderValue(s.gender)}`;
+        if ((adKey && seenAd.has(adKey)) || (cName && seenNameCls.has(nameKey))) {
+          removed++;
+        } else {
+          if (adKey) seenAd.add(adKey);
+          if (cName) seenNameCls.add(nameKey);
+          deduped.push({ ...s, classDiv: cls, gender: normalizeGenderValue(s.gender) });
+        }
+      });
+      if (!removed) {
+        toast('No duplicate student entries found');
+        return;
+      }
+      appState.students = deduped;
+      syncSection('students', appState.students);
+      renderAdminStudents();
+      renderAttendanceTab();
+      renderMdmsTab();
+      toast(`Removed ${removed} duplicate student entries`);
+    }
+
+    function removeDefaultSampleStudentsByAdmin() {
+      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
+      const sampleIds = new Set(['st-1', 'st-2', 'st-3', 'st-4', 'st-5']);
+      const before = (appState.students || []).length;
+      appState.students = (appState.students || []).filter(s => !sampleIds.has(String(s.id || '')));
+      const removed = before - appState.students.length;
+      if (!removed) {
+        toast('No sample/demo entries found');
+        return;
+      }
+      syncSection('students', appState.students);
+      renderAdminStudents();
+      renderAttendanceTab();
+      renderMdmsTab();
+      toast(`Removed ${removed} sample/demo entries`);
+    }
+
+    function clearSelectedClassStudentsByAdmin() {
+      if (!canAddOrManageStaff()) { toast('Only Administrator (or shared staff) can manage staff'); return; }
+      const filter = document.getElementById('adminStuClassFilter').value || 'ALL';
+      if (filter === 'ALL') {
+        toast('Select a specific class (e.g. 5-A) in Filter Students first');
+        return;
+      }
+      const target = normalizeClassDiv(filter);
+      const before = (appState.students || []).length;
+      appState.students = (appState.students || []).filter(s => normalizeClassDiv(s.classDiv) !== target);
+      const removed = before - appState.students.length;
+      if (!removed) {
+        toast(`No students found in Class ${target}`);
+        return;
+      }
+      syncSection('students', appState.students);
+      renderAdminStudents();
+      renderAttendanceTab();
+      renderMdmsTab();
+      toast(`Cleared ${removed} students from Class ${target}`);
+    }
+
     function renderAdminStudents() {
       const tbody = document.getElementById('adminStudentBody');
       if (!tbody) return;
       const filter = document.getElementById('adminStuClassFilter').value || 'ALL';
-      const list = appState.students
-        .filter(s => filter === 'ALL' || s.classDiv === filter)
+      const target = normalizeClassDiv(filter);
+      const list = (appState.students || [])
+        .filter(s => filter === 'ALL' || normalizeClassDiv(s.classDiv) === target)
         .sort((a, b) => (parseInt(a.rollNo, 10) || 999) - (parseInt(b.rollNo, 10) || 999));
+
+      const cntEl = document.getElementById('adminStuFilterCountText');
+      if (cntEl) {
+        const gCnt = list.filter(s => isFemaleStudent(s)).length;
+        const bCnt = list.length - gCnt;
+        cntEl.textContent = `Showing: ${list.length} students (Boys: ${bCnt}, Girls: ${gCnt})`;
+      }
+      const auditEl = document.getElementById('adminClassAuditSummary');
+      if (auditEl) {
+        const allList = appState.students || [];
+        const totG = allList.filter(s => isFemaleStudent(s)).length;
+        const totB = allList.length - totG;
+
+        const gradeSummaryHtml = ['5', '6', '7'].map(gr => {
+          const gStu = allList.filter(s => normalizeClassDiv(s.classDiv).startsWith(gr + '-'));
+          const gg = gStu.filter(s => isFemaleStudent(s)).length;
+          const gb = gStu.length - gg;
+          return `<strong>Class ${gr}:</strong> ${gStu.length} (Boys: ${gb}, Girls: ${gg})`;
+        }).join(' &nbsp;|&nbsp; ');
+
+        const divChips = DEFAULT_CLASSES.map(c => {
+          const cs = getClassStudents(c);
+          const cg = cs.filter(s => isFemaleStudent(s)).length;
+          const cb = cs.length - cg;
+          return `<strong>${c}:</strong> ${cs.length} (B:${cb}, G:${cg})`;
+        }).join(' &nbsp;|&nbsp; ');
+
+        const diffB = totB - 182;
+        const diffG = totG - 186;
+        const diffT = allList.length - 368;
+        const matchStatusHtml = (diffT === 0 && diffB === 0 && diffG === 0)
+          ? `<span style="color:var(--present-fg); font-weight:800;">&#10004; 368 (182 Boys + 186 Girls) കൃത്യമായി ഒത്തുപോകുന്നു!</span>`
+          : `<span style="color:var(--absent-fg); font-weight:800;">വ്യത്യാസം: Total ${diffT >= 0 ? '+' + diffT : diffT} (Boys: ${diffB >= 0 ? '+' + diffB : diffB}, Girls: ${diffG >= 0 ? '+' + diffG : diffG}) — Target: 368 (B:182, G:186)</span>`;
+
+        const unlisted = allList.filter(s => !DEFAULT_CLASSES.includes(normalizeClassDiv(s.classDiv)));
+        const unlistedNote = unlisted.length ? `<br><span style="color:var(--absent-fg);">Unlisted Class Entries: ${unlisted.length}</span>` : '';
+        auditEl.innerHTML =
+          `<strong>Total in Database: ${allList.length}</strong> (Boys: <strong>${totB}</strong>, Girls: <strong>${totG}</strong>)<br>` +
+          `${matchStatusHtml}<br>` +
+          `<div style="margin:4px 0; padding:4px 6px; background:#ffffff; border-radius:6px; border:1px solid #bfdbfe;">${gradeSummaryHtml}</div>` +
+          `${divChips}${unlistedNote}`;
+      }
 
       tbody.innerHTML = '';
       list.forEach((s, idx) => {
@@ -4337,7 +4755,7 @@ Status: *Absent*`
       const perms = appState.tabPermissions || DEFAULT_TAB_PERMISSIONS;
       const raw = Array.isArray(perms[role]) ? perms[role] : (DEFAULT_TAB_PERMISSIONS[role] || []);
       const valid = new Set(ALL_MANAGEABLE_TABS.map(t => t.id));
-      return raw.filter(id => valid.has(id));
+      return raw.filter(id => valid.has(id) && !(role === 'HM' && id === 'attendanceTab'));
     }
 
     function renderAdminTabPermissions() {
@@ -4347,8 +4765,11 @@ Status: *Absent*`
 
       const targetRole = roleSel.value || 'MDMS';
       const activeTabs = new Set(getEffectiveRoleTabs(targetRole));
+      const selectableTabs = targetRole === 'HM'
+        ? ALL_MANAGEABLE_TABS.filter(t => t.id !== 'attendanceTab')
+        : ALL_MANAGEABLE_TABS;
 
-      listBox.innerHTML = ALL_MANAGEABLE_TABS.map(t => {
+      listBox.innerHTML = selectableTabs.map(t => {
         const checked = activeTabs.has(t.id) ? 'checked' : '';
         return `
           <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 4px; border-bottom:1px solid #e2e8f0; font-size:12.5px; font-weight:700; color:#0f172a; cursor:pointer;">
@@ -4445,15 +4866,457 @@ Status: *Absent*`
         const phoneCell = digits
           ? `<a href="tel:${escapeHtmlSafe(digits)}" style="color:var(--primary); font-weight:700; text-decoration:none;">${escapeHtmlSafe(t.phone)}</a>`
           : `<span style="color:var(--muted);">-</span>`;
+        const desigText = t.designation ? `<br><span style="font-size:10.5px; color:#334155; font-weight:700;">${escapeHtmlSafe(t.designation)}</span>` : '';
+        const typeBadge = `<span style="display:inline-block; margin-top:2px; padding:1px 6px; border-radius:999px; font-size:10px; font-weight:800; background:${(t.staffType || 'Permanent') === 'Permanent' ? '#e6eef8' : '#fef3c7'}; color:${(t.staffType || 'Permanent') === 'Permanent' ? '#0b2545' : '#92400e'};">${escapeHtmlSafe(t.staffType || 'Permanent')}</span>`;
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${idx + 1}</strong></td>
-          <td class="wrap-cell"><strong>${escapeHtmlSafe(t.name || '-')}</strong></td>
-          <td>${escapeHtmlSafe(formatStaffRoleLabel(t.classCharge))}</td>
+          <td class="wrap-cell"><strong>${escapeHtmlSafe(t.name || '-')}</strong>${desigText}</td>
+          <td>${escapeHtmlSafe(formatStaffRoleLabel(t.classCharge))}<br>${typeBadge}</td>
           <td>${phoneCell}</td>
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    function parseStaffAttEntry(rawVal) {
+      if (rawVal && typeof rawVal === 'object') {
+        const st = rawVal.status || 'Present';
+        const defaultSess = st === 'Leave' ? 'FULL DAY' : '';
+        return {
+          status: st,
+          session: rawVal.session || defaultSess,
+          leaveType: rawVal.leaveType || ''
+        };
+      }
+      const st = rawVal || 'Present';
+      return { status: st, session: st === 'Leave' ? 'FULL DAY' : '', leaveType: '' };
+    }
+
+    function ensureStaffAttMap(dateStr) {
+      if (!appState.staffAttendance) appState.staffAttendance = {};
+      if (!appState.staffAttendance[dateStr]) appState.staffAttendance[dateStr] = {};
+      const map = appState.staffAttendance[dateStr];
+      (appState.teachers || []).forEach(t => {
+        if (!map[t.id]) {
+          map[t.id] = { status: 'Present', session: '', leaveType: '' };
+        } else if (typeof map[t.id] === 'string') {
+          const st = map[t.id];
+          map[t.id] = { status: st, session: st === 'Leave' ? 'FULL DAY' : '', leaveType: '' };
+        } else {
+          const parsed = parseStaffAttEntry(map[t.id]);
+          map[t.id] = parsed;
+        }
+      });
+      return map;
+    }
+
+    function setStaffMemberAtt(staffId, status) {
+      const dInp = document.getElementById('hmStaffAttDate');
+      const dateStr = (dInp && dInp.value) || getLocalTodayStr();
+      const perm = canModifyStaffAttendance(dateStr);
+      if (!perm.allowed) {
+        toast(perm.reason);
+        return;
+      }
+      const map = ensureStaffAttMap(dateStr);
+      const cur = parseStaffAttEntry(map[staffId]);
+      const nextLeave = status === 'Leave' ? (cur.leaveType || 'Casual Leave (CL)') : '';
+      const nextSess = status === 'Leave' ? (cur.session || 'FULL DAY') : '';
+      map[staffId] = { status, session: nextSess, leaveType: nextLeave };
+      saveLocal();
+      renderHmStaffAttendance();
+    }
+
+    function setStaffSessionPeriod(staffId, sessionVal) {
+      const dInp = document.getElementById('hmStaffAttDate');
+      const dateStr = (dInp && dInp.value) || getLocalTodayStr();
+      const perm = canModifyStaffAttendance(dateStr);
+      if (!perm.allowed) {
+        toast(perm.reason);
+        return;
+      }
+      const map = ensureStaffAttMap(dateStr);
+      const cur = parseStaffAttEntry(map[staffId]);
+      const cleanSess = sessionVal || 'FULL DAY';
+      const nextLeave = cleanSess === 'FULL DAY'
+        ? (cur.leaveType === 'Half-Day Leave' ? 'Casual Leave (CL)' : (cur.leaveType || 'Casual Leave (CL)'))
+        : 'Half-Day Leave';
+      map[staffId] = { status: 'Leave', session: cleanSess, leaveType: nextLeave };
+      saveLocal();
+      renderHmStaffAttendance();
+    }
+
+    function setStaffLeaveType(staffId, leaveTypeVal) {
+      const dInp = document.getElementById('hmStaffAttDate');
+      const dateStr = (dInp && dInp.value) || getLocalTodayStr();
+      const perm = canModifyStaffAttendance(dateStr);
+      if (!perm.allowed) {
+        toast(perm.reason);
+        return;
+      }
+      const map = ensureStaffAttMap(dateStr);
+      const cur = parseStaffAttEntry(map[staffId]);
+      const nextStatus = leaveTypeVal ? 'Leave' : cur.status;
+      const nextSess = leaveTypeVal === 'Half-Day Leave'
+        ? ((cur.session === 'FN' || cur.session === 'AN') ? cur.session : 'FN')
+        : (cur.session || 'FULL DAY');
+      map[staffId] = { status: nextStatus, session: nextSess, leaveType: leaveTypeVal || '' };
+      saveLocal();
+      renderHmStaffAttendance();
+    }
+
+    function markAllStaffAttendance(status) {
+      const dInp = document.getElementById('hmStaffAttDate');
+      const dateStr = (dInp && dInp.value) || getLocalTodayStr();
+      const perm = canModifyStaffAttendance(dateStr);
+      if (!perm.allowed) {
+        toast(perm.reason);
+        return;
+      }
+      const map = ensureStaffAttMap(dateStr);
+      (appState.teachers || []).forEach(t => {
+        map[t.id] = { status, session: status === 'Leave' ? 'FULL DAY' : '', leaveType: status === 'Leave' ? 'Casual Leave (CL)' : '' };
+      });
+      saveLocal();
+      renderHmStaffAttendance();
+      toast(`Marked all staff as ${status}`);
+    }
+
+    function saveStaffAttendanceByHm() {
+      const dInp = document.getElementById('hmStaffAttDate');
+      const dateStr = (dInp && dInp.value) || getLocalTodayStr();
+      const perm = canModifyStaffAttendance(dateStr);
+      if (!perm.allowed) {
+        toast(perm.reason);
+        return;
+      }
+      ensureStaffAttMap(dateStr);
+      syncSection('staffAttendance', appState.staffAttendance);
+      renderHmStaffAttendance();
+      toast(`Saved staff attendance for ${dateStr}`);
+    }
+
+    function downloadStaffPresentLeavePng() {
+      const dInp = document.getElementById('hmStaffAttDate');
+      const dateStr = (dInp && dInp.value) || getLocalTodayStr();
+      const typeSel = document.getElementById('hmStaffTypeFilter');
+      const typeFilter = (typeSel && typeSel.value) || 'ALL';
+      const allStaff = appState.teachers || [];
+      const staffList = allStaff.filter(t => typeFilter === 'ALL' || (t.staffType || 'Permanent') === typeFilter);
+      const savedDayMap = (appState.staffAttendance && appState.staffAttendance[dateStr]) || {};
+
+      const presentItems = [];
+      const leaveItems = [];
+      const absentItems = [];
+
+      staffList.forEach(t => {
+        const entry = parseStaffAttEntry(savedDayMap[t.id]);
+        const labelParts = [t.name || '-'];
+        if (t.designation) labelParts.push(t.designation);
+        if (t.classCharge && t.classCharge !== 'NONE') labelParts.push(t.classCharge);
+        const baseText = labelParts.join(' • ');
+
+        if (entry.status === 'Leave') {
+          const sessLabel = entry.session || 'FULL DAY';
+          const detailParts = [sessLabel];
+          if (entry.leaveType) detailParts.push(entry.leaveType);
+          leaveItems.push(`${baseText} [${detailParts.join(' • ')}]`);
+        } else if (entry.status === 'Absent') {
+          absentItems.push(baseText);
+        } else {
+          presentItems.push(baseText);
+        }
+      });
+
+      const W = 820;
+      const lineH = 26;
+      const pLines = Math.max(1, presentItems.length);
+      const lLines = Math.max(1, leaveItems.length);
+      const aLines = absentItems.length ? absentItems.length : 0;
+      const H = 250 + (pLines + lLines + aLines + (aLines ? 2 : 0)) * lineH;
+
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#f4f6fb';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(24, 24, W - 48, H - 48);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      // Header
+      ctx.fillStyle = '#0b2545';
+      ctx.fillRect(24, 24, W - 48, 92);
+      ctx.fillStyle = '#c89b3c';
+      ctx.fillRect(24, 112, W - 48, 5);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 22px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(getSchoolName(), 46, 62);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '700 14px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(`STAFF ATTENDANCE — PRESENT & LEAVE SUMMARY (${dateStr} | ${getWeekdayName(dateStr)})`, 46, 94);
+
+      let y = 148;
+
+      // Present Box
+      ctx.fillStyle = '#dcfce7';
+      ctx.fillRect(46, y - 22, W - 92, 32);
+      ctx.fillStyle = '#15803d';
+      ctx.font = '800 16px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(`PRESENT STAFF (${presentItems.length})`, 60, y);
+      y += 30;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '600 14px "Plus Jakarta Sans", Arial, sans-serif';
+      if (!presentItems.length) {
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('None marked as Present', 64, y);
+        y += lineH;
+      } else {
+        presentItems.forEach((txt, idx) => {
+          ctx.fillText(`${idx + 1}. ${txt}`, 64, y);
+          y += lineH;
+        });
+      }
+
+      y += 10;
+
+      // Leave Box
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(46, y - 22, W - 92, 32);
+      ctx.fillStyle = '#b45309';
+      ctx.font = '800 16px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(`ON LEAVE (${leaveItems.length})`, 60, y);
+      y += 30;
+
+      ctx.fillStyle = '#78350f';
+      ctx.font = '700 14px "Plus Jakarta Sans", Arial, sans-serif';
+      if (!leaveItems.length) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 14px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.fillText('No staff on Leave', 64, y);
+        y += lineH;
+      } else {
+        leaveItems.forEach((txt, idx) => {
+          ctx.fillText(`${idx + 1}. ${txt}`, 64, y);
+          y += lineH;
+        });
+      }
+
+      if (absentItems.length) {
+        y += 10;
+        ctx.fillStyle = '#fee2e2';
+        ctx.fillRect(46, y - 22, W - 92, 32);
+        ctx.fillStyle = '#b91c1c';
+        ctx.font = '800 15px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.fillText(`ABSENT (${absentItems.length})`, 60, y);
+        y += 30;
+
+        ctx.fillStyle = '#991b1b';
+        ctx.font = '600 14px "Plus Jakarta Sans", Arial, sans-serif';
+        absentItems.forEach((txt, idx) => {
+          ctx.fillText(`${idx + 1}. ${txt}`, 64, y);
+          y += lineH;
+        });
+      }
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 12px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(`Generated on ${getLocalTodayStr()}`, 46, H - 36);
+
+      triggerCanvasPngDownload(c, `Staff_Present_Leave_${dateStr}.png`);
+      toast('Downloaded Staff Present & Leave PNG');
+    }
+
+    function renderHmStaffAttendance() {
+      const tbody = document.getElementById('hmStaffAttendanceBody');
+      const sumEl = document.getElementById('hmStaffAttSummaryText');
+      if (!tbody) return;
+      const dInp = document.getElementById('hmStaffAttDate');
+      const dateStr = (dInp && dInp.value) || getLocalTodayStr();
+      const typeSel = document.getElementById('hmStaffTypeFilter');
+      const typeFilter = (typeSel && typeSel.value) || 'ALL';
+      const perm = canModifyStaffAttendance(dateStr);
+
+      const allStaff = appState.teachers || [];
+      const staffList = allStaff.filter(t => typeFilter === 'ALL' || (t.staffType || 'Permanent') === typeFilter);
+      const savedDayMap = (appState.staffAttendance && appState.staffAttendance[dateStr]) || {};
+      const isRecordedDay = Boolean(appState.staffAttendance && appState.staffAttendance[dateStr]);
+
+      let pCnt = 0, aCnt = 0, lCnt = 0;
+      staffList.forEach(t => {
+        const entry = parseStaffAttEntry(savedDayMap[t.id]);
+        if (entry.status === 'Absent') aCnt++;
+        else if (entry.status === 'Leave') lCnt++;
+        else pCnt++;
+      });
+
+      if (sumEl) {
+        const lockNote = !perm.allowed
+          ? `<br><span style="color:var(--absent-fg); font-weight:800;">${escapeHtmlSafe(perm.reason)}</span>`
+          : '';
+        const recBadge = isRecordedDay
+          ? ` <span style="color:var(--present-fg); font-weight:800;">[Recorded]</span>`
+          : ` <span style="color:#b45309; font-weight:800;">[Not Saved Yet]</span>`;
+        sumEl.innerHTML =
+          `Date: <strong>${escapeHtmlSafe(dateStr)}</strong>${recBadge} | Staff Shown: <strong>${staffList.length}</strong> &nbsp;|&nbsp; ` +
+          `<span style="color:var(--present-fg);">Present: <strong>${pCnt}</strong></span> &nbsp;|&nbsp; ` +
+          `<span style="color:var(--absent-fg);">Absent: <strong>${aCnt}</strong></span> &nbsp;|&nbsp; ` +
+          `<span style="color:#b45309;">Leave: <strong>${lCnt}</strong></span>${lockNote}`;
+      }
+
+      tbody.innerHTML = '';
+      if (!staffList.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No staff members in selected filter</td></tr>`;
+        return;
+      }
+
+      const leaveOptions = [
+        '',
+        'Casual Leave (CL)',
+        'Commuted Leave',
+        'Medical / Sick Leave (ML)',
+        'Earned / Privilege Leave (EL)',
+        'Duty Leave (OD)',
+        'Half-Day Leave',
+        'Maternity / Special Leave',
+        'Leave Without Allowance (LWA)'
+      ];
+
+      staffList.forEach((t, idx) => {
+        const entry = parseStaffAttEntry(savedDayMap[t.id]);
+        const st = entry.status;
+        const lv = entry.leaveType || '';
+        const tr = document.createElement('tr');
+
+        const statusCell = !perm.allowed
+          ? `<strong>${escapeHtmlSafe(st)}</strong>`
+          : `<div class="status-group">
+               <button type="button" class="att-btn present ${st === 'Present' ? 'active' : ''}" onclick="setStaffMemberAtt('${t.id}','Present')">P</button>
+               <button type="button" class="att-btn absent ${st === 'Absent' ? 'active' : ''}" onclick="setStaffMemberAtt('${t.id}','Absent')">A</button>
+               <button type="button" class="att-btn ${st === 'Leave' ? 'active' : ''}" style="${st === 'Leave' ? 'background:#d97706; color:#fff; border-color:#b45309;' : ''}" onclick="setStaffMemberAtt('${t.id}','Leave')">L</button>
+             </div>`;
+
+        let leaveCell = `<span style="color:var(--muted);">-</span>`;
+        if (st === 'Leave' || lv) {
+          const sessVal = entry.session || 'FULL DAY';
+          if (!perm.allowed) {
+            leaveCell = `<strong style="color:#b45309;">[${escapeHtmlSafe(sessVal)}] ${escapeHtmlSafe(lv || 'Leave')}</strong>`;
+          } else {
+            const sessBtns = ['FN', 'AN', 'FULL DAY'].map(sOpt => {
+              const active = sessVal === sOpt;
+              const styleStr = active
+                ? 'padding:4px 7px; min-height:28px; font-size:10.5px; font-weight:800; background:#0b2545; color:#fff; border:1.5px solid #0b2545; border-radius:6px;'
+                : 'padding:4px 7px; min-height:28px; font-size:10.5px; font-weight:700; background:#fff; color:#334155; border:1.5px solid #cbd5e1; border-radius:6px;';
+              return `<button type="button" style="${styleStr}" onclick="setStaffSessionPeriod('${t.id}','${sOpt}')">${escapeHtmlSafe(sOpt)}</button>`;
+            }).join('');
+            const optsHtml = leaveOptions.map(opt =>
+              `<option value="${escapeHtmlSafe(opt)}" ${lv === opt ? 'selected' : ''}>${opt ? escapeHtmlSafe(opt) : '-- Select Leave Type --'}</option>`
+            ).join('');
+            leaveCell = `<div style="display:flex; flex-direction:column; gap:4px; min-width:155px;"><div style="display:flex; gap:4px; flex-wrap:wrap;">${sessBtns}</div><select class="field-select" style="min-height:34px; padding:4px 6px; font-size:11.5px;" onchange="setStaffLeaveType('${t.id}', this.value)">${optsHtml}</select></div>`;
+          }
+        }
+
+        const subInfo = [
+          t.designation || '',
+          t.staffType || 'Permanent',
+          (t.classCharge && t.classCharge !== 'NONE') ? t.classCharge : ''
+        ].filter(Boolean).join(' • ');
+
+        tr.innerHTML = `
+          <td><strong>${idx + 1}</strong></td>
+          <td class="wrap-cell"><strong>${escapeHtmlSafe(t.name || '-')}</strong><br><span style="font-size:10.5px; color:#475569;">${escapeHtmlSafe(subInfo)}</span></td>
+          <td>${statusCell}</td>
+          <td>${leaveCell}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function applyHmSectionVisibility() {
+      const allowedSecs = new Set(Array.isArray(appState.hmSectionPermissions) ? appState.hmSectionPermissions : DEFAULT_HM_SECTIONS);
+      ALL_HM_SECTIONS.forEach(sec => {
+        const el = document.getElementById(sec.id);
+        if (el) el.style.display = allowedSecs.has(sec.id) ? 'block' : 'none';
+      });
+    }
+
+    function renderAdminHmSectionsControl() {
+      const box = document.getElementById('adminHmSectionsCheckboxes');
+      if (!box || !isAdmin()) return;
+      const active = new Set(Array.isArray(appState.hmSectionPermissions) ? appState.hmSectionPermissions : DEFAULT_HM_SECTIONS);
+      box.innerHTML = ALL_HM_SECTIONS.map(sec => {
+        const chk = active.has(sec.id) ? 'checked' : '';
+        return `
+          <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 4px; border-bottom:1px solid #e2e8f0; font-size:12px; font-weight:700; color:#0f172a; cursor:pointer;">
+            <span>${escapeHtmlSafe(sec.label)}</span>
+            <input type="checkbox" class="hm-sec-perm-cb" value="${escapeHtmlSafe(sec.id)}" ${chk} style="width:18px; height:18px; min-height:18px; flex-shrink:0;" />
+          </label>
+        `;
+      }).join('');
+    }
+
+    function saveHmSectionPermissions() {
+      if (!isAdmin()) { toast('Only Administrator can update HM tab contents'); return; }
+      const checked = Array.from(document.querySelectorAll('.hm-sec-perm-cb:checked')).map(cb => cb.value);
+      appState.hmSectionPermissions = checked;
+      syncSection('hmSectionPermissions', appState.hmSectionPermissions);
+      applyHmSectionVisibility();
+      toast('Updated HM tab contents');
+    }
+
+    function renderAdminHmEditAuthority() {
+      if (!isAdmin()) return;
+      const cb1 = document.getElementById('adminHmEditPfCb');
+      const cb2 = document.getElementById('adminHmStaffEditPfCb');
+      if (cb1) cb1.checked = appState.hmEditPastFuture === true;
+      if (cb2) cb2.checked = appState.hmStaffEditPastFuture === true;
+    }
+
+    function saveHmEditAuthorityByAdmin() {
+      if (!isAdmin()) { toast('Only Administrator can grant or revoke HM edit authority'); return; }
+      const cb1 = document.getElementById('adminHmEditPfCb');
+      const cb2 = document.getElementById('adminHmStaffEditPfCb');
+      appState.hmEditPastFuture = Boolean(cb1 && cb1.checked);
+      appState.hmStaffEditPastFuture = Boolean(cb2 && cb2.checked);
+      saveLocal();
+      if (db && !applyingCloud) {
+        const nowIso = new Date().toISOString();
+        db.collection('psaups_simple_v1').doc('hmEditPastFuture').set({ data: appState.hmEditPastFuture, updatedAt: nowIso }).catch(() => {});
+        db.collection('psaups_simple_v1').doc('hmStaffEditPastFuture').set({ data: appState.hmStaffEditPastFuture, updatedAt: nowIso }).catch(() => {});
+        recordLastUpdated(nowIso);
+      }
+      renderAttendanceTab();
+      renderHmStaffAttendance();
+      toast('Updated HM past/future edit authority');
+    }
+
+    function renderStaffTeachersNameList() {
+      const box = document.getElementById('adminStaffNamesDirectory');
+      if (!box) return;
+      const list = appState.teachers || [];
+      if (!list.length) {
+        box.innerHTML = '<strong>Staff Teachers:</strong> None added yet';
+        return;
+      }
+      const namesHtml = list.map((t, i) => {
+        const metaParts = [];
+        if (t.designation) metaParts.push(t.designation);
+        metaParts.push(t.staffType || 'Permanent');
+        if (t.classCharge && t.classCharge !== 'NONE') metaParts.push(`Charge: ${t.classCharge}`);
+        const metaStr = metaParts.length ? ` <span style="color:#334155;">[${escapeHtmlSafe(metaParts.join(' • '))}]</span>` : '';
+        const delBadge = t.canManageStaff ? ' <span style="color:var(--present-fg); font-weight:800;">[Staff-Add Shared]</span>' : '';
+        return `<strong>${i + 1}.</strong> ${escapeHtmlSafe(t.name || '-')}${metaStr}${delBadge}`;
+      }).join(' &nbsp;&bull;&nbsp; ');
+      box.innerHTML = `<strong>Staff Directory (${list.length}):</strong><br>${namesHtml}`;
     }
 
     function renderAll() {
@@ -4465,8 +5328,16 @@ Status: *Absent*`
       check1040Alert();
       renderAttendanceTab();
       renderMdmsTab();
+      applyHmSectionVisibility();
+      renderHmStaffAttendance();
+      if (canAddOrManageStaff()) {
+        renderStaffTeachersNameList();
+        renderAdminTeachers();
+      }
       if (isAdmin()) {
         renderAdminTabPermissions();
+        renderAdminHmSectionsControl();
+        renderAdminHmEditAuthority();
         populateRolePinInputs();
         renderAdminTeachers();
         renderAdminStudents();
