@@ -260,7 +260,6 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .grid-2 > * { min-width: 0; }
-    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
 
     .nav-tabs {
       display: flex;
@@ -704,6 +703,7 @@
         <button type="button" class="btn tab-btn active" data-tab="attendanceTab" onclick="switchTab('attendanceTab', this)">Attendance</button>
         <button type="button" class="btn tab-btn" data-tab="monthlyTab" onclick="switchTab('monthlyTab', this)">Monthly Review</button>
         <button type="button" class="btn tab-btn" data-tab="profilesTab" onclick="switchTab('profilesTab', this)">Student Profiles</button>
+        <button type="button" class="btn tab-btn" data-tab="staffTab" onclick="switchTab('staffTab', this)">Staff</button>
         <button type="button" class="btn tab-btn" data-tab="mdmsTab" onclick="switchTab('mdmsTab', this)">MDMS Report</button>
         <button type="button" class="btn tab-btn" data-tab="hmAbsenteesTab" onclick="switchTab('hmAbsenteesTab', this)">HM Absentees</button>
         <button type="button" class="btn tab-btn" data-tab="hmStudentSearchTab" onclick="switchTab('hmStudentSearchTab', this)">HM Student Search</button>
@@ -885,6 +885,46 @@
                 </tr>
               </thead>
               <tbody id="studentProfilesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="staffTab" class="tab-view">
+        <div class="card">
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">School Staff Directory</h2>
+          <p class="hint-text" style="margin-bottom:10px;">All school staff members, roles / class charges, and contact numbers.</p>
+
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>Filter by Role / Charge</label>
+              <select id="staffRoleFilterSelect" class="field-select" onchange="renderStaffTab()">
+                <option value="ALL">All Staff</option>
+                <option value="HM">Head Teacher (HM)</option>
+                <option value="MDMS">MDMS Coordinator</option>
+                <option value="CLASS">Class Teachers</option>
+                <option value="OTHER">Other Staff</option>
+              </select>
+            </div>
+            <div>
+              <label>Search Staff</label>
+              <input type="text" id="staffSearchInput" placeholder="Name, Class or Phone" oninput="renderStaffTab()" />
+            </div>
+          </div>
+
+          <div id="staffTotalCountBadge" class="hint-text" style="margin-bottom:8px; font-weight:700; color:var(--primary-dark);"></div>
+
+          <div class="att-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Staff Name</th>
+                  <th>Role / Class Charge</th>
+                  <th>Phone</th>
+                </tr>
+              </thead>
+              <tbody id="schoolStaffBody"></tbody>
             </table>
           </div>
         </div>
@@ -1127,39 +1167,66 @@
         </div>
 
         <div class="card">
-          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">HM &amp; MDMS Login PIN (Admin Only)</h2>
-          <p class="hint-text" style="margin-bottom:10px;">Set or update 4-digit PINs for Head Teacher (HM) and MDMS login.</p>
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">HM &amp; MDMS Details &amp; Login PIN (Admin Only)</h2>
+          <p class="hint-text" style="margin-bottom:10px;">Set or update Head Teacher (HM) and MDMS name, phone number, and 4-digit login PIN.</p>
           <form onsubmit="saveRolePinsByAdmin(event)">
-            <div class="grid-2">
+            <div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:9px; margin-bottom:10px;">
+              <div style="font-size:12px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">Head Teacher (HM)</div>
               <div class="form-group">
-                <label>HM 4-Digit PIN</label>
-                <input type="text" id="adminHmPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1111" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
+                <label>HM Name</label>
+                <input type="text" id="adminHmNameInput" placeholder="Head Teacher Name" required />
               </div>
-              <div class="form-group">
-                <label>MDMS 4-Digit PIN</label>
-                <input type="text" id="adminMdmsPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="2222" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
+              <div class="grid-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>HM Phone</label>
+                  <input type="tel" id="adminHmPhoneInput" placeholder="10-digit mobile" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>HM 4-Digit PIN</label>
+                  <input type="text" id="adminHmPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1111" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
+                </div>
               </div>
             </div>
-            <button type="submit" class="btn-primary" style="width:100%;">Save HM &amp; MDMS PINs</button>
+
+            <div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:9px; margin-bottom:10px;">
+              <div style="font-size:12px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">MDMS Coordinator</div>
+              <div class="form-group">
+                <label>MDMS Name</label>
+                <input type="text" id="adminMdmsNameInput" placeholder="MDMS Coordinator Name" required />
+              </div>
+              <div class="grid-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>MDMS Phone</label>
+                  <input type="tel" id="adminMdmsPhoneInput" placeholder="10-digit mobile" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>MDMS 4-Digit PIN</label>
+                  <input type="text" id="adminMdmsPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="2222" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width:100%;">Save HM &amp; MDMS Details &amp; PINs</button>
           </form>
         </div>
 
         <div class="card">
-          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">Manage Class Teachers (Admin Only)</h2>
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Manage Teachers &amp; Staff (Admin Only)</h2>
+          <p class="hint-text" style="margin-bottom:8px;">Add class teachers or teachers without class charge (select <strong>No Class Charge</strong>; 4-digit PIN is optional for non-login staff).</p>
           <form id="teacherForm" onsubmit="saveClassTeacher(event)">
             <input type="hidden" id="editTeacherId" />
             <div class="form-group">
-              <label>Teacher Name</label>
+              <label>Teacher / Staff Name</label>
               <input type="text" id="tName" placeholder="Teacher full name" required />
             </div>
             <div class="grid-2">
               <div class="form-group">
-                <label>Class Charge</label>
+                <label>Class Charge (Optional)</label>
                 <select id="tClassCharge" class="field-select"></select>
               </div>
               <div class="form-group">
-                <label>4-Digit PIN</label>
-                <input type="text" id="tPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
+                <label>4-Digit PIN (Optional if no charge)</label>
+                <input type="text" id="tPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
               </div>
             </div>
             <div class="form-group">
@@ -1168,7 +1235,7 @@
             </div>
             <div class="grid-2">
               <button type="button" class="btn-outline" onclick="resetTeacherForm()">Clear</button>
-              <button type="submit" class="btn-primary">Save Teacher</button>
+              <button type="submit" class="btn-primary">Save Teacher / Staff</button>
             </div>
           </form>
 
@@ -1356,6 +1423,10 @@
       <span>&#128100;</span>
       <span>Profiles</span>
     </button>
+    <button type="button" class="mob-nav-btn" data-mob-tab="staffTab" onclick="mobGo('staffTab', this)">
+      <span>&#128101;</span>
+      <span>Staff</span>
+    </button>
     <button type="button" class="mob-nav-btn" data-mob-tab="hmAbsenteesTab" onclick="mobGo('hmAbsenteesTab', this)">
       <span>&#128203;</span>
       <span>Absentees</span>
@@ -1416,8 +1487,8 @@
     ];
 
     const DEFAULT_TAB_PERMISSIONS = {
-      TEACHER: ['attendanceTab', 'monthlyTab', 'profilesTab'],
-      HM: ['attendanceTab', 'monthlyTab', 'profilesTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmNoticeTab'],
+      TEACHER: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab'],
+      HM: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmNoticeTab'],
       MDMS: ['monthlyTab', 'mdmsTab']
     };
 
@@ -1425,6 +1496,7 @@
       { id: 'attendanceTab', label: 'Attendance' },
       { id: 'monthlyTab', label: 'Monthly Review' },
       { id: 'profilesTab', label: 'Student Profiles (Profile Search)' },
+      { id: 'staffTab', label: 'School Staff' },
       { id: 'mdmsTab', label: 'MDMS Report' },
       { id: 'hmAbsenteesTab', label: 'HM Absentees' },
       { id: 'hmStudentSearchTab', label: 'HM Student Search' },
@@ -2013,7 +2085,7 @@
         TEACHER: filterValid(perms.TEACHER),
         HM: filterValid(perms.HM),
         MDMS: filterValid(perms.MDMS),
-        ADMIN: ['attendanceTab', 'monthlyTab', 'profilesTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmNoticeTab', 'adminTab']
+        ADMIN: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmNoticeTab', 'adminTab']
       };
       const mSel = document.getElementById('monthlyClassSelect');
       if (mSel) {
@@ -2052,18 +2124,47 @@
 
       document.getElementById('attActionButtons').style.display = role === 'MDMS' ? 'none' : 'grid';
 
-      const startTab = role === 'MDMS' ? 'mdmsTab' : (role === 'ADMIN' ? 'adminTab' : 'attendanceTab');
-      const startBtn = document.querySelector(`.tab-btn[data-tab="${startTab}"]`);
-      switchTab(startTab, startBtn);
+      const activeView = document.querySelector('.tab-view.active');
+      const currentActiveId = activeView ? activeView.id : '';
+      let targetTab = allowed.includes(currentActiveId) ? currentActiveId : '';
+      if (!targetTab) {
+        if (role === 'MDMS') targetTab = allowed.includes('mdmsTab') ? 'mdmsTab' : allowed[0];
+        else if (role === 'ADMIN') targetTab = 'adminTab';
+        else targetTab = allowed.includes('attendanceTab') ? 'attendanceTab' : allowed[0];
+      }
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${targetTab}"]`);
+      switchTab(targetTab, targetBtn);
       renderAll();
     }
 
+    function isTabAllowedForCurrentSession(tabId) {
+      if (!appState.session) return false;
+      const role = appState.session.role;
+      if (role === 'ADMIN') return true;
+      const perms = appState.tabPermissions || DEFAULT_TAB_PERMISSIONS;
+      const validIds = new Set(ALL_MANAGEABLE_TABS.map(t => t.id));
+      const allowed = Array.isArray(perms[role]) ? perms[role].filter(id => validIds.has(id)) : (DEFAULT_TAB_PERMISSIONS[role] || []);
+      return allowed.includes(tabId);
+    }
+
     function switchTab(tabId, btnEl) {
+      let resolvedTab = tabId;
+      if (!isTabAllowedForCurrentSession(resolvedTab)) {
+        const role = appState.session ? appState.session.role : '';
+        const fallback = (role === 'MDMS' && isTabAllowedForCurrentSession('mdmsTab'))
+          ? 'mdmsTab'
+          : (role === 'ADMIN' ? 'adminTab' : (ALL_MANAGEABLE_TABS.find(t => isTabAllowedForCurrentSession(t.id)) || { id: 'monthlyTab' }).id);
+        resolvedTab = fallback;
+      }
       document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      if (btnEl) btnEl.classList.add('active');
-      document.querySelectorAll('.mob-nav-btn').forEach(m => m.classList.toggle('active', m.getAttribute('data-mob-tab') === tabId));
+      const viewEl = document.getElementById(resolvedTab);
+      if (viewEl) viewEl.classList.add('active');
+      const activeBtn = btnEl && btnEl.getAttribute('data-tab') === resolvedTab
+        ? btnEl
+        : document.querySelector(`.tab-btn[data-tab="${resolvedTab}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+      document.querySelectorAll('.mob-nav-btn').forEach(m => m.classList.toggle('active', m.getAttribute('data-mob-tab') === resolvedTab));
       renderAll();
     }
 
@@ -2214,6 +2315,7 @@
 
       syncSection('attendance', appState.attendance);
       renderAttendanceTab();
+      renderStaffTab();
       renderMdmsTab();
       renderHmStudentSearchTab();
       renderHmSchoolSummary();
@@ -2294,6 +2396,7 @@ Status: *Absent*`
       document.getElementById('totPresentStat').textContent = `${totPres} / ${list.length}`;
       document.getElementById('totAbsentStat').textContent = `${totAbs}`;
 
+      const isSubmittedDay = Boolean(appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`]);
       const absCard = document.getElementById('dayAbsentSummaryCard');
       const absTitle = document.getElementById('dayAbsentSummaryTitle');
       const absListEl = document.getElementById('dayAbsentSummaryList');
@@ -2304,12 +2407,13 @@ Status: *Absent*`
         } else {
           const absStudents = list.filter(s => (map[s.id] || 'Present') === 'Absent');
           absCard.style.display = 'block';
-          absTitle.textContent = `Absent on ${dateStr} (${absStudents.length})`;
+          const lockTag = isSubmittedDay ? ' [Confirmed & Locked]' : '';
+          absTitle.textContent = `അവധിയിൽ ആയ കുട്ടികൾ (${dateStr} — ${absStudents.length} പേർ)${lockTag}`;
           if (!absStudents.length) {
-            absListEl.innerHTML = `<span style="color:var(--present-fg); font-weight:700;">ആരും ആബ്സെന്റ് അല്ല (All Present).</span>`;
+            absListEl.innerHTML = `<span style="color:var(--present-fg); font-weight:700;">ഇന്ന് ക്ലാസ്സിൽ ആരും അവധിയിൽ അല്ല (All Present).</span>`;
           } else {
             absListEl.innerHTML = absStudents
-              .map((s, i) => `<strong>${i + 1}.</strong> Roll ${escapeHtmlSafe(s.rollNo || '-')} — <strong>${escapeHtmlSafe(s.name)}</strong>`)
+              .map((s, i) => `<strong>${i + 1}.</strong> റോൾ ${escapeHtmlSafe(s.rollNo || '-')} — <strong>${escapeHtmlSafe(s.name)}</strong>`)
               .join('<br>');
           }
         }
@@ -2886,77 +2990,111 @@ Status: *Absent*`
       return Boolean(appState.session && appState.session.role === 'ADMIN');
     }
 
-    function getRolePinValue(roleTag, fallbackPin) {
+    function getRoleRecord(roleTag, fallbackName, fallbackPin) {
       const target = String(roleTag || '').toUpperCase();
       const matched = (appState.teachers || []).find(t => String(t.classCharge || '').toUpperCase() === target);
-      if (matched && /^[0-9]{4}$/.test(String(matched.pin || '').trim())) {
-        return String(matched.pin).trim();
-      }
-      return fallbackPin;
+      return {
+        name: (matched && matched.name) ? String(matched.name).trim() : fallbackName,
+        phone: (matched && matched.phone) ? String(matched.phone).trim() : '',
+        pin: (matched && /^[0-9]{4}$/.test(String(matched.pin || '').trim())) ? String(matched.pin).trim() : fallbackPin
+      };
     }
 
-    function setRolePinRecord(roleTag, roleName, newPin) {
+    function getRolePinValue(roleTag, fallbackPin) {
+      return getRoleRecord(roleTag, '', fallbackPin).pin;
+    }
+
+    function setRolePinRecord(roleTag, roleName, newPin, newPhone = '') {
       const target = String(roleTag || '').toUpperCase();
       const cleanPin = String(newPin || '').trim();
+      const cleanName = String(newPhone === undefined ? roleName : (roleName || '')).trim();
+      const cleanPhone = String(newPhone || '').trim();
       let found = false;
       appState.teachers = (appState.teachers || []).map(t => {
         if (String(t.classCharge || '').toUpperCase() === target) {
           found = true;
-          return { ...t, classCharge: target, pin: cleanPin };
+          return { ...t, name: cleanName || t.name, phone: cleanPhone, classCharge: target, pin: cleanPin };
         }
         return t;
       });
       if (!found) {
         appState.teachers.push({
           id: `role-${target.toLowerCase()}`,
-          name: roleName,
+          name: cleanName,
           classCharge: target,
           pin: cleanPin,
-          phone: ''
+          phone: cleanPhone
         });
       }
     }
 
     function populateRolePinInputs() {
+      const hmRec = getRoleRecord('HM', 'Head Teacher (HM)', '1111');
+      const mdmsRec = getRoleRecord('MDMS', 'MDMS Coordinator', '2222');
+
+      const hmNameInp = document.getElementById('adminHmNameInput');
+      const hmPhoneInp = document.getElementById('adminHmPhoneInput');
       const hmInp = document.getElementById('adminHmPinInput');
+
+      const mdmsNameInp = document.getElementById('adminMdmsNameInput');
+      const mdmsPhoneInp = document.getElementById('adminMdmsPhoneInput');
       const mdmsInp = document.getElementById('adminMdmsPinInput');
-      if (hmInp && document.activeElement !== hmInp) {
-        hmInp.value = getRolePinValue('HM', '1111');
-      }
-      if (mdmsInp && document.activeElement !== mdmsInp) {
-        mdmsInp.value = getRolePinValue('MDMS', '2222');
-      }
+
+      if (hmNameInp && document.activeElement !== hmNameInp) hmNameInp.value = hmRec.name;
+      if (hmPhoneInp && document.activeElement !== hmPhoneInp) hmPhoneInp.value = hmRec.phone;
+      if (hmInp && document.activeElement !== hmInp) hmInp.value = hmRec.pin;
+
+      if (mdmsNameInp && document.activeElement !== mdmsNameInp) mdmsNameInp.value = mdmsRec.name;
+      if (mdmsPhoneInp && document.activeElement !== mdmsPhoneInp) mdmsPhoneInp.value = mdmsRec.phone;
+      if (mdmsInp && document.activeElement !== mdmsInp) mdmsInp.value = mdmsRec.pin;
     }
 
     function saveRolePinsByAdmin(e) {
       e.preventDefault();
       if (!isAdmin()) {
-        toast('Only Administrator can change HM and MDMS PINs');
+        toast('Only Administrator can change HM and MDMS details');
         return;
       }
+      const hmName = (document.getElementById('adminHmNameInput').value || '').trim() || 'Head Teacher (HM)';
+      const hmPhone = (document.getElementById('adminHmPhoneInput').value || '').trim();
       const hmPin = (document.getElementById('adminHmPinInput').value || '').trim();
+
+      const mdmsName = (document.getElementById('adminMdmsNameInput').value || '').trim() || 'MDMS Coordinator';
+      const mdmsPhone = (document.getElementById('adminMdmsPhoneInput').value || '').trim();
       const mdmsPin = (document.getElementById('adminMdmsPinInput').value || '').trim();
+
       if (!/^[0-9]{4}$/.test(hmPin) || !/^[0-9]{4}$/.test(mdmsPin)) {
         toast('Enter valid 4-digit PINs for HM and MDMS');
         return;
       }
-      setRolePinRecord('HM', 'Head Teacher (HM)', hmPin);
-      setRolePinRecord('MDMS', 'MDMS Coordinator', mdmsPin);
+      setRolePinRecord('HM', hmName, hmPin, hmPhone);
+      setRolePinRecord('MDMS', mdmsName, mdmsPin, mdmsPhone);
       syncSection('teachers', appState.teachers);
       renderAdminTeachers();
+      renderStaffTab();
       populateRolePinInputs();
-      toast('HM and MDMS PINs updated');
+      toast('HM and MDMS details & PINs updated');
     }
 
     function saveClassTeacher(e) {
       e.preventDefault();
       if (!isAdmin()) { toast('Admin only'); return; }
       const id = document.getElementById('editTeacherId').value;
+      const chargeVal = document.getElementById('tClassCharge').value || 'NONE';
+      const pinVal = document.getElementById('tPin').value.trim();
+      if (chargeVal !== 'NONE' && !/^[0-9]{4}$/.test(pinVal)) {
+        toast('Enter valid 4-digit PIN for class teacher');
+        return;
+      }
+      if (pinVal && !/^[0-9]{4}$/.test(pinVal)) {
+        toast('PIN must be 4 digits');
+        return;
+      }
       const rec = {
         id: id || 't-' + Date.now(),
         name: document.getElementById('tName').value.trim(),
-        classCharge: document.getElementById('tClassCharge').value,
-        pin: document.getElementById('tPin').value.trim(),
+        classCharge: chargeVal,
+        pin: pinVal,
         phone: document.getElementById('tPhone').value.trim()
       };
       if (id) {
@@ -3059,7 +3197,7 @@ Status: *Absent*`
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>${escapeHtmlSafe(t.name)}</strong></td>
-          <td>${escapeHtmlSafe(t.classCharge || '-')}</td>
+          <td>${escapeHtmlSafe((t.classCharge && t.classCharge !== 'NONE') ? t.classCharge : 'No Charge')}</td>
           <td>${escapeHtmlSafe(t.pin || '-')}</td>
           <td>
             <div class="status-group">
@@ -3250,7 +3388,7 @@ Status: *Absent*`
       return WEEKDAY_NAMES[dt.getDay()] || '';
     }
 
-        const MONTH_NAMES = [
+    const MONTH_NAMES = [
       'January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December'
     ];
@@ -3742,7 +3880,7 @@ Status: *Absent*`
         }
         const fDoc = frame.contentWindow.document;
         fDoc.open();
-        fDoc.write(printHtml.replace(new RegExp('<scr' + 'ipt>[\s\S]*?</scr' + 'ipt>', 'i'), ''));
+        fDoc.write(printHtml.replace(new RegExp('<scr' + 'ipt>[\\s\\S]*?</scr' + 'ipt>', 'i'), ''));
         fDoc.close();
         setTimeout(() => {
           frame.contentWindow.focus();
@@ -3821,14 +3959,12 @@ Status: *Absent*`
       ctx.fillStyle = '#f4f6fb';
       ctx.fillRect(0, 0, W, H);
 
-      // Card container
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(24, 24, W - 48, H - 48);
       ctx.strokeStyle = '#cbd5e1';
       ctx.lineWidth = 2;
       ctx.strokeRect(24, 24, W - 48, H - 48);
 
-      // Header band
       ctx.fillStyle = '#0b2545';
       ctx.fillRect(24, 24, W - 48, 96);
       ctx.fillStyle = '#c89b3c';
@@ -3846,7 +3982,6 @@ Status: *Absent*`
       ctx.font = '700 13px "Plus Jakarta Sans", Arial, sans-serif';
       ctx.fillText('STUDENT PROFILE CARD', 48, 108);
 
-      // Student Name Banner
       ctx.fillStyle = '#e6eef8';
       ctx.fillRect(48, 140, W - 96, 54);
       ctx.fillStyle = '#071a33';
@@ -4019,9 +4154,6 @@ Status: *Absent*`
       const att = getStudentAttendanceSummary(s.id, clsDiv);
       const teacherName = getClassTeacherName(clsDiv);
       const phoneDigits = String(s.phone || '').replace(/\D/g, '');
-      const phoneHtml = phoneDigits
-        ? `<a href="tel:${phoneDigits}" style="color:var(--primary); font-weight:800; text-decoration:none;">${s.phone}</a>`
-        : '-';
 
       const safePhoneHtml = phoneDigits
         ? `<a href="tel:${escapeHtmlSafe(phoneDigits)}" style="color:var(--primary); font-weight:800; text-decoration:none;">${escapeHtmlSafe(s.phone)}</a>`
@@ -4202,6 +4334,9 @@ Status: *Absent*`
         [targetRole]: checkedTabs
       };
       syncSection('tabPermissions', appState.tabPermissions);
+      if (appState.session && appState.session.role === targetRole) {
+        applySession();
+      }
       toast(`Updated tab access for ${targetRole}`);
     }
 
@@ -4224,6 +4359,62 @@ Status: *Absent*`
       toast(`Reset ${targetRole} tabs to default`);
     }
 
+    function formatStaffRoleLabel(charge) {
+      const c = String(charge || '').trim().toUpperCase();
+      if (c === 'HM') return 'Head Teacher (HM)';
+      if (c === 'MDMS') return 'MDMS Coordinator';
+      if (!c || c === 'NONE') return 'Staff Member';
+      return `Class Teacher (${c})`;
+    }
+
+    function renderStaffTab() {
+      const tbody = document.getElementById('schoolStaffBody');
+      const countEl = document.getElementById('staffTotalCountBadge');
+      if (!tbody) return;
+
+      const roleFilter = (document.getElementById('staffRoleFilterSelect') && document.getElementById('staffRoleFilterSelect').value) || 'ALL';
+      const query = ((document.getElementById('staffSearchInput') && document.getElementById('staffSearchInput').value) || '').trim().toLowerCase();
+
+      const staffList = (appState.teachers || []).filter(t => {
+        const c = String(t.classCharge || '').trim().toUpperCase();
+        if (roleFilter === 'HM' && c !== 'HM') return false;
+        if (roleFilter === 'MDMS' && c !== 'MDMS') return false;
+        if (roleFilter === 'CLASS' && (!c || c === 'HM' || c === 'MDMS' || c === 'NONE')) return false;
+        if (roleFilter === 'OTHER' && (c && c !== 'NONE')) return false;
+
+        if (!query) return true;
+        const n = String(t.name || '').toLowerCase();
+        const roleTxt = formatStaffRoleLabel(t.classCharge).toLowerCase();
+        const ph = String(t.phone || '').toLowerCase();
+        return n.includes(query) || roleTxt.includes(query) || ph.includes(query);
+      });
+
+      if (countEl) {
+        countEl.textContent = `Total Staff Shown: ${staffList.length}`;
+      }
+
+      tbody.innerHTML = '';
+      if (!staffList.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No matching staff members found</td></tr>`;
+        return;
+      }
+
+      staffList.forEach((t, idx) => {
+        const digits = String(t.phone || '').replace(/\D/g, '');
+        const phoneCell = digits
+          ? `<a href="tel:${escapeHtmlSafe(digits)}" style="color:var(--primary); font-weight:700; text-decoration:none;">${escapeHtmlSafe(t.phone)}</a>`
+          : `<span style="color:var(--muted);">-</span>`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${idx + 1}</strong></td>
+          <td class="wrap-cell"><strong>${escapeHtmlSafe(t.name || '-')}</strong></td>
+          <td>${escapeHtmlSafe(formatStaffRoleLabel(t.classCharge))}</td>
+          <td>${phoneCell}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
     function renderAll() {
       applySchoolBranding();
       renderLastUpdatedBadge();
@@ -4232,7 +4423,12 @@ Status: *Absent*`
       renderHmHolidaysList();
       check1040Alert();
       renderAttendanceTab();
+      renderStaffTab();
       renderMdmsTab();
+      renderHmSchoolSummary();
+      renderHmStudentSearchTab();
+      renderMonthlyTab();
+      renderStudentProfilesTab();
       if (isAdmin()) {
         renderAdminTabPermissions();
         populateRolePinInputs();
@@ -4255,3 +4451,4 @@ Status: *Absent*`
   </script>
 </body>
 </html>
+```
