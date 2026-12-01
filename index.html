@@ -292,6 +292,134 @@
       border-color: var(--primary);
     }
 
+    .primary-group-bar {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .primary-group-bar.show {
+      display: grid;
+    }
+    .primary-group-btn {
+      min-height: 40px;
+      padding: 7px 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--primary-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .primary-group-btn.active {
+      background: linear-gradient(135deg, #071a33 0%, #0b2545 100%);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 8px rgba(11, 37, 69, 0.22);
+    }
+    .sub-tab-pills-bar {
+      display: none;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .sub-tab-pills-bar::-webkit-scrollbar { display: none; }
+    .sub-tab-pills-bar.show {
+      display: flex;
+    }
+    .sub-pill-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sub-pill-btn.active {
+      background: #fef3c7;
+      color: #78350f;
+      border-color: #d97706;
+      font-weight: 800;
+    }
+
+    .admin-ondemand-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .admin-ondemand-btn {
+      min-height: 76px;
+      padding: 8px 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      color: var(--primary-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      white-space: normal;
+      line-height: 1.2;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
+    }
+    .admin-ondemand-btn .hs-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      background: #e6eef8;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+    }
+    .admin-ondemand-btn.active {
+      background: linear-gradient(135deg, #071a33 0%, #0b2545 100%);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 6px 14px rgba(11, 37, 69, 0.24);
+    }
+    .admin-ondemand-btn.active .hs-icon {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fde68a;
+      border-color: rgba(253, 230, 138, 0.5);
+    }
+    .hs-customize-panel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+    }
+    .hs-order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
     .tab-view { display: none; }
     .tab-view.active { display: block; }
 
@@ -554,6 +682,309 @@
       gap: 4px;
     }
     .mobile-bottom-nav.hidden-nav { display: none !important; }
+
+    /* === WORLD-CLASS RESPONSIVE & ADAPTIVE LAYOUT (MOBILE / TABLET / LAPTOP / DESKTOP) === */
+    body {
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 28px;
+      }
+      .app-header {
+        max-width: 1280px;
+        border-radius: 0 0 16px 16px;
+        padding: 12px 20px;
+      }
+      .brand-logo {
+        width: 44px;
+        height: 44px;
+        font-size: 13px;
+      }
+      .brand-title {
+        font-size: 15.5px;
+      }
+      .brand-sub {
+        font-size: 11.5px;
+      }
+      .role-badge, .cloud-sync-pill {
+        font-size: 11px;
+        padding: 4px 10px;
+      }
+      .container {
+        max-width: 1280px;
+        margin-top: 14px;
+        margin-bottom: 24px;
+        border-radius: 18px;
+        padding: 18px 22px 32px;
+        min-height: calc(100vh - 96px);
+      }
+      #loginSection {
+        max-width: 520px;
+        margin: 18px auto;
+      }
+      .mobile-bottom-nav {
+        display: none !important;
+      }
+      .nav-tabs {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        gap: 8px;
+        padding: 8px 4px 10px;
+      }
+      .tab-btn {
+        font-size: 12.5px;
+        padding: 8px 14px;
+        min-height: 38px;
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .admin-ondemand-bar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .tab-launcher-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      table {
+        font-size: 13px;
+      }
+      th, td {
+        padding: 10px 10px;
+      }
+      td.wrap-cell {
+        max-width: 280px;
+      }
+      .card {
+        padding: 16px 18px;
+        margin-bottom: 16px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      #attendanceTab .grid-2:first-of-type {
+        grid-template-columns: repeat(2, minmax(220px, 340px));
+      }
+      .admin-ondemand-bar {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .theme-swatch-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+      .template-card-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
+
+    /* === DESIGN TEMPLATES & WORLD-CLASS UI SKINS === */
+    body.tpl-glass .card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.12);
+    }
+    body.tpl-glass .container {
+      background: rgba(244, 246, 251, 0.88);
+      backdrop-filter: blur(10px);
+    }
+
+    body.tpl-modern {
+      --radius: 18px;
+    }
+    body.tpl-modern .card {
+      border: none;
+      box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    body.tpl-modern button, body.tpl-modern .btn {
+      border-radius: 999px;
+    }
+
+    body.tpl-compact {
+      --radius: 8px;
+    }
+    body.tpl-compact .card {
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      box-shadow: none;
+      border: 1.5px solid #cbd5e1;
+    }
+    body.tpl-compact th, body.tpl-compact td {
+      padding: 5px 6px;
+      font-size: 11.5px;
+    }
+
+    body.tpl-dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      background: #020617;
+      color: #f1f5f9;
+    }
+    body.tpl-dark .container {
+      background: #0f172a;
+    }
+    body.tpl-dark .card,
+    body.tpl-dark .stat-card,
+    body.tpl-dark .modal-card {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    body.tpl-dark input, body.tpl-dark select, body.tpl-dark textarea {
+      background: #0f172a;
+      color: #f1f5f9;
+      border-color: #475569;
+    }
+    body.tpl-dark th {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    body.tpl-dark .btn-outline {
+      background: #1e293b;
+      color: #f1f5f9;
+      border-color: #475569;
+    }
+    body.tpl-dark .mobile-bottom-nav {
+      background: #1e293b;
+      border-top-color: #334155;
+    }
+    body.tpl-dark .mob-nav-btn {
+      color: #cbd5e1;
+    }
+
+    body.tpl-dark .role-card-btn {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+    body.tpl-dark .role-card-btn.selected {
+      background: #0b2545;
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    body.tpl-dark .role-panel {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    body.tpl-dark .admin-ondemand-btn,
+    body.tpl-dark .tab-launcher-tile {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+    body.tpl-dark .admin-ondemand-btn.active,
+    body.tpl-dark .tab-launcher-tile.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    body.tpl-dark .hs-customize-panel,
+    body.tpl-dark .hs-order-row,
+    body.tpl-dark #adminEmptyPromptBox {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    body.tpl-dark .tab-btn {
+      background: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    body.tpl-dark .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    body.tpl-dark .primary-group-btn,
+    body.tpl-dark .sub-pill-btn {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+    body.tpl-dark #mdmsSchoolStrengthBox,
+    body.tpl-dark #hmSchoolSummaryBody,
+    body.tpl-dark #monthlySelectedMonthBanner,
+    body.tpl-dark #adminClassAuditSummary,
+    body.tpl-dark #adminStaffNamesDirectory,
+    body.tpl-dark #hmStaffAttSummaryText,
+    body.tpl-dark #loginTeacherNamePreview {
+      background: #1e293b !important;
+      border-color: #3b82f6 !important;
+      color: #e0f2fe !important;
+    }
+
+
+    .theme-swatch-grid, .template-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .theme-swatch-btn, .template-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      min-height: 58px;
+    }
+    .theme-swatch-btn.active, .template-choice-btn.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(200, 155, 60, 0.35);
+      background: #f8fafc;
+    }
+    body.tpl-dark .theme-swatch-btn.active, body.tpl-dark .template-choice-btn.active {
+      background: #0f172a;
+    }
+    .swatch-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.18);
+      display: inline-block;
+    }
+
+    /* Maintenance Overlay & Banner */
+    .maint-public-banner {
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 60%, #dc2626 100%);
+      color: #ffffff;
+      border: 2px solid #fca5a5;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 25px rgba(185, 28, 28, 0.25);
+    }
+    .maint-admin-strip {
+      display: none;
+      background: linear-gradient(90deg, #991b1b, #dc2626);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 12px;
+      text-align: center;
+      border-bottom: 2px solid #fde047;
+    }
+    .maint-admin-strip.show {
+      display: block;
+    }
+
     .mob-nav-btn {
       flex: 1 1 0;
       background: transparent;
@@ -574,40 +1005,92 @@
       color: var(--primary-dark);
     }
 
-    @keyframes newBadgePulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
-      50% { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(217, 119, 6, 0); }
+    @keyframes newGlowPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 6px rgba(250, 204, 21, 0.85), 0 0 12px rgba(245, 158, 11, 0.65);
+      }
+      50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 10px rgba(254, 240, 138, 1), 0 0 18px rgba(245, 158, 11, 0.9);
+      }
     }
     .new-feature-pill {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      color: #ffffff;
-      font-size: 9px;
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 55%, #ea580c 100%);
+      color: #0f172a;
+      font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 0.4px;
-      padding: 1.5px 6px;
+      letter-spacing: 0.3px;
+      padding: 1.5px 7px;
       border-radius: 999px;
-      text-transform: uppercase;
+      border: 1px solid #fef08a;
       vertical-align: middle;
-      animation: newBadgePulse 2.2s infinite ease-in-out;
+      animation: newGlowPulse 1.6s infinite ease-in-out;
     }
     .mob-new-dot {
       position: absolute;
       top: 2px;
       right: 6px;
-      background: #d97706;
-      color: #fff;
-      font-size: 7.5px;
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+      color: #0f172a;
+      font-size: 8px;
       font-weight: 800;
-      padding: 0 4px;
+      padding: 0 5px;
       border-radius: 999px;
+      border: 1px solid #fef08a;
       line-height: 1.35;
+      animation: newGlowPulse 1.6s infinite ease-in-out;
     }
     .new-feature-card-highlight {
       border: 1.5px solid #f59e0b !important;
       background: linear-gradient(180deg, #fffbeb 0%, #ffffff 36%) !important;
+    }
+      .tab-launcher-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tab-launcher-tile {
+      min-height: 70px;
+      padding: 7px 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border-radius: 13px;
+      border: 1.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      color: var(--primary-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      line-height: 1.2;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
+    }
+    .tab-launcher-tile.active {
+      background: linear-gradient(135deg, #071a33 0%, #0b2545 100%);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .tab-launcher-tile .tl-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      background: #e6eef8;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+    }
+    .tab-launcher-tile.active .tl-ico {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fde68a;
+      border-color: rgba(253, 230, 138, 0.5);
     }
   </style>
 
@@ -632,10 +1115,21 @@
       <button type="button" class="btn-light btn-sm" id="logoutBtn" style="display:none;" onclick="logoutUser()">Logout</button>
     </div>
   </header>
+  <div id="adminMaintActiveStrip" class="maint-admin-strip">
+    &#9888;&#65039; MAINTENANCE MODE IS ACTIVE — Non-Admin logins (Teacher / HM / MDMS) are temporarily paused.
+  </div>
 
   <main class="container">
     <section id="loginSection">
-      <div class="card">
+      <div id="loginMaintenanceBanner" class="maint-public-banner" style="display:none;">
+        <div style="display:flex; align-items:center; gap:8px; font-size:15px; font-weight:800; margin-bottom:6px;">
+          <span style="font-size:20px;">&#128736;&#65039;</span>
+          <span id="loginMaintTitle">System Under Maintenance</span>
+        </div>
+        <div id="loginMaintMessage" style="font-size:12.5px; line-height:1.55; color:#fee2e2; font-weight:600;"></div>
+        <div id="loginMaintEta" style="margin-top:8px; display:inline-block; background:rgba(0,0,0,0.28); padding:4px 10px; border-radius:999px; font-size:11px; font-weight:800; color:#fde047;"></div>
+      </div>
+      <div class="card" id="loginRoleSelectionCard">
         <div class="login-logo-center" id="loginLogoBox" onclick="handleSecretLogoTap()" title="Tap 5 times for Admin Login">PS</div>
         <div class="login-heading" id="loginSchoolHeading">PSAUP SCHOOL KIZHATTUR</div>
         <div class="login-desc" style="font-weight:700; color:var(--primary); margin-top:4px; margin-bottom:10px;">Select Your Role</div>
@@ -739,20 +1233,27 @@
         <div id="staffNoticeBody"></div>
       </div>
 
+      <div class="primary-group-bar" id="adminPrimaryGroupBar">
+        <button type="button" class="primary-group-btn active" data-grp="ATT_MDMS" onclick="selectAdminGroup('ATT_MDMS')">Attendance &amp; MDMS</button>
+        <button type="button" class="primary-group-btn" data-grp="HM_OPS" onclick="selectAdminGroup('HM_OPS')">HM &amp; Reports</button>
+        <button type="button" class="primary-group-btn" data-grp="ADMIN_MGMT" onclick="selectAdminGroup('ADMIN_MGMT')">Admin &amp; Data</button>
+      </div>
+      <div class="sub-tab-pills-bar" id="adminSubTabPillsBar"></div>
       <div class="nav-tabs">
         <button type="button" class="btn tab-btn active" data-tab="attendanceTab" onclick="switchTab('attendanceTab', this)">Attendance</button>
-        <button type="button" class="btn tab-btn" data-tab="monthlyTab" onclick="switchTab('monthlyTab', this)">Monthly Review</button>
-        <button type="button" class="btn tab-btn" data-tab="profilesTab" onclick="switchTab('profilesTab', this)">Student Profiles</button>
+        <button type="button" class="btn tab-btn" id="seatingIntimationNavBtn" data-tab="seatingIntimationTab" style="display:none; border-color:#f59e0b; color:#1e3a8a; font-weight:800; background:#fffbeb;" onclick="switchTab('seatingIntimationTab', this)">Class 7 Seating <span class="new-feature-pill">New</span></button>
+        <button type="button" class="btn tab-btn" data-tab="monthlyTab" onclick="switchTab('monthlyTab', this)">Monthly Register</button>
+        <button type="button" class="btn tab-btn" data-tab="profilesTab" onclick="switchTab('profilesTab', this)">Student Records</button>
         <button type="button" class="btn tab-btn" data-tab="staffTab" onclick="switchTab('staffTab', this)">Staff</button>
         <button type="button" class="btn tab-btn" data-tab="teacherPinTab" onclick="switchTab('teacherPinTab', this)" style="border-color:#f59e0b;">Change My PIN <span class="new-feature-pill">NEW</span></button>
-        <button type="button" class="btn tab-btn" data-tab="mdmsTab" onclick="switchTab('mdmsTab', this)">MDMS Report</button>
-        <button type="button" class="btn tab-btn" data-tab="hmAbsenteesTab" onclick="switchTab('hmAbsenteesTab', this)">HM Absentees</button>
-        <button type="button" class="btn tab-btn" data-tab="hmStudentSearchTab" onclick="switchTab('hmStudentSearchTab', this)">HM Student Search</button>
-        <button type="button" class="btn tab-btn" data-tab="hmHolidayTab" onclick="switchTab('hmHolidayTab', this)">HM Holidays</button>
-        <button type="button" class="btn tab-btn" data-tab="hmNoticeTab" onclick="switchTab('hmNoticeTab', this)">HM Staff Notice</button>
-        <button type="button" class="btn tab-btn" data-tab="hmStaffAttTab" onclick="switchTab('hmStaffAttTab', this)">HM Staff Attendance</button>
-        <button type="button" class="btn tab-btn" data-tab="hmResetAttTab" onclick="switchTab('hmResetAttTab', this)">HM Reset Attendance</button>
-        <button type="button" class="btn tab-btn" data-tab="adminTab" onclick="switchTab('adminTab', this)">Admin (Teachers &amp; Students)</button>
+        <button type="button" class="btn tab-btn" data-tab="mdmsTab" onclick="switchTab('mdmsTab', this)">MDMS Summary</button>
+        <button type="button" class="btn tab-btn" data-tab="hmAbsenteesTab" onclick="switchTab('hmAbsenteesTab', this)">Absentee Reports</button>
+        <button type="button" class="btn tab-btn" data-tab="hmStudentSearchTab" onclick="switchTab('hmStudentSearchTab', this)">Student Directory</button>
+        <button type="button" class="btn tab-btn" data-tab="hmHolidayTab" onclick="switchTab('hmHolidayTab', this)">Holiday Calendar</button>
+        <button type="button" class="btn tab-btn" data-tab="hmNoticeTab" onclick="switchTab('hmNoticeTab', this)">Staff Circulars</button>
+        <button type="button" class="btn tab-btn" data-tab="hmStaffAttTab" onclick="switchTab('hmStaffAttTab', this)">Staff Attendance</button>
+        <button type="button" class="btn tab-btn" data-tab="hmResetAttTab" onclick="switchTab('hmResetAttTab', this)">Attendance Unlock</button>
+        <button type="button" class="btn tab-btn" data-tab="adminTab" onclick="switchTab('adminTab', this)">System Setup</button>
       </div>
 
       <div id="attendanceTab" class="tab-view active">
@@ -771,6 +1272,7 @@
           </div>
 
           <div id="attSelectedDayBanner" style="background:linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border:1.5px solid #f59e0b; border-left:5px solid #d97706; color:#78350f; border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:13.5px; font-weight:800; letter-spacing:0.2px; box-shadow:0 2px 6px rgba(217,119,6,0.14);"></div>
+          <div id="seatingNewFacilityCallout" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; border-left:5px solid #d97706; color:#78350f; border-radius:10px; padding:8px 11px; margin-bottom:10px; font-size:12px; font-weight:700;"></div>
 
           <div id="holidayRedBanner" class="holiday-red-banner">
             <div style="font-weight:800; font-size:13.5px;">HOLIDAY DECLARED / അവധി ദിവസം</div>
@@ -826,6 +1328,56 @@
           </div>
         </div>
 
+      </div>
+
+
+
+
+      <div id="seatingIntimationTab" class="tab-view">
+
+        <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-left:5px solid #2563eb; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:12px; color:#1e3a8a; font-weight:700;">
+          അറിയിപ്പ്: ഇത് ഒഫീഷ്യൽ അറ്റൻഡൻസുമായി നേരിട്ട് ബന്ധപ്പെട്ടതല്ല; ഇത് നോക്കിയ ശേഷം അതാത് ടീച്ചർമാർ <strong>Attendance</strong> ടാബിൽ ഒഫീഷ്യൽ അറ്റൻഡൻസ് രേഖപ്പെടുത്തി <strong>Confirm &amp; Save</strong> ചെയ്താൽ മതി. (Informal seating intimation only — not directly linked to official attendance.)
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Date</label>
+            <input type="date" id="seatingTabDate" onchange="syncSeatingDateAndRender(this.value)" />
+          </div>
+          <div>
+            <label>Division</label>
+            <input type="text" id="seatingTabDivLabel" readonly style="background:#f1f5f9; font-weight:800; color:var(--primary-dark);" />
+          </div>
+        </div>
+        <div class="card new-feature-card-highlight" id="sharedSeatingIntimationCard" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin:0;">Shared Seating Intimation (7-C &amp; 7-D)</h2>
+              <span class="new-feature-pill">New</span>
+            </div>
+            <span class="role-badge" style="background:#dbeafe; color:#1e3a8a; border-color:#93c5fd;">Reference Only</span>
+          </div>
+          <p class="hint-text" style="margin-bottom:8px;">
+            Tick (&#10003;) students currently seated in your room from the counterpart division; unchecked = Absent. Share intimation first so both teachers can mark official attendance accurately. Official attendance authority remains strictly with each class teacher.
+          </p>
+
+          <div id="sharedSeatingAddBox" style="border:1px dashed #93c5fd; background:#f8fafc; border-radius:10px; padding:8px 10px; margin-bottom:10px;">
+            <label style="margin-bottom:4px;" id="sharedSeatingAddLabel">Select Counterpart Division Students Seated Here</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <select id="sharedSeatingAddSelect" class="field-select" style="flex:1; min-height:38px; padding:6px 8px; font-size:13px;"></select>
+              <button type="button" class="btn-outline btn-sm" onclick="addSharedSeatingStudent()">+ Add</button>
+            </div>
+          </div>
+
+          <div id="sharedSeatingTickList" style="border:1px solid var(--border); background:#ffffff; border-radius:10px; padding:6px 10px; margin-bottom:8px;"></div>
+
+          <div id="sharedSeatingSummaryBar" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:7px 10px; margin-bottom:8px; font-size:12px; font-weight:700; color:#0f172a;"></div>
+
+          <button type="button" class="btn-primary btn-sm" id="shareSeatingIntimationBtn" style="width:100%; margin-bottom:10px;" onclick="shareSharedSeatingIntimation()">
+            Share Seating Intimation
+          </button>
+
+          <div id="receivedSeatingIntimationBox" style="border:1px solid #bfdbfe; background:#eff6ff; border-radius:10px; padding:8px 10px; font-size:12px; color:#0f172a;"></div>
+        </div>
       </div>
 
       <div id="teacherPinTab" class="tab-view">
@@ -923,7 +1475,7 @@
 
       <div id="profilesTab" class="tab-view">
         <div class="card">
-          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Student Profiles</h2>
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Student Records</h2>
           <p class="hint-text" style="margin-bottom:10px;">View student details, download individual profile as PNG, or download the full class register as PDF.</p>
 
           <div class="grid-2" style="margin-bottom:10px;">
@@ -1071,6 +1623,24 @@
       </div>
 
       <div id="hmAbsenteesTab" class="tab-view">
+                <div class="card" id="adminHmAbsLauncherCard" style="display:none; padding:10px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+            <strong style="font-size:12.5px; color:var(--primary-dark);">HM Reports Launcher</strong>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:1px 6px; font-size:10px;" onclick="focusHmAbsClassFilter('ALL')">All (5-7)</button>
+              <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:1px 6px; font-size:10px;" onclick="focusHmAbsClassFilter('7-C')">7-C</button>
+              <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:1px 6px; font-size:10px;" onclick="focusHmAbsClassFilter('7-D')">7-D</button>
+            </div>
+          </div>
+          <div class="tab-launcher-grid" id="adminHmAbsTiles">
+            <button type="button" class="tab-launcher-tile active" data-hmf="ALL" onclick="focusHmAbsClassFilter('ALL')"><span class="tl-ico">&#127979;</span><span>All Classes</span></button>
+            <button type="button" class="tab-launcher-tile" data-hmf="5" onclick="focusHmAbsGradeFilter('5')"><span class="tl-ico">5</span><span>Std 5</span></button>
+            <button type="button" class="tab-launcher-tile" data-hmf="6" onclick="focusHmAbsGradeFilter('6')"><span class="tl-ico">6</span><span>Std 6</span></button>
+            <button type="button" class="tab-launcher-tile" data-hmf="7" onclick="focusHmAbsGradeFilter('7')"><span class="tl-ico">7</span><span>Std 7</span></button>
+            <button type="button" class="tab-launcher-tile" onclick="switchTab('hmStudentSearchTab', document.querySelector('.tab-btn[data-tab="hmStudentSearchTab"]'))"><span class="tl-ico">&#128269;</span><span>Student Search</span></button>
+            <button type="button" class="tab-launcher-tile" onclick="switchTab('adminTab', document.querySelector('.tab-btn[data-tab="adminTab"]'))"><span class="tl-ico">&#9881;&#65039;</span><span>Admin Grid</span></button>
+          </div>
+        </div>
         <div class="card" id="hmSchoolSummaryCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">HM School Strength &amp; Class-Wise Absentees</h2>
           <p class="hint-text" style="margin-bottom:8px;">Total students (Boys &amp; Girls), Present / Absent counts, and exact absentee list per class for the selected date.</p>
@@ -1127,6 +1697,17 @@
       </div>
 
       <div id="hmHolidayTab" class="tab-view">
+                <div class="card" id="adminHmHolLauncherCard" style="display:none; padding:10px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+            <strong style="font-size:12.5px; color:var(--primary-dark);">Holiday Quick Actions</strong>
+            <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:1px 6px; font-size:10px;" onclick="setHolidayDateToday()">Today</button>
+          </div>
+          <div class="tab-launcher-grid">
+            <button type="button" class="tab-launcher-tile" onclick="quickPresetHoliday('Public Holiday')"><span class="tl-ico">&#128197;</span><span>Public Holiday</span></button>
+            <button type="button" class="tab-launcher-tile" onclick="quickPresetHoliday('Rain / Weather Holiday')"><span class="tl-ico">&#127783;&#65039;</span><span>Rain Holiday</span></button>
+            <button type="button" class="tab-launcher-tile" onclick="clearHolidayByHm()"><span class="tl-ico">&#10060;</span><span>Clear Date</span></button>
+          </div>
+        </div>
         <div class="card" id="hmHolidayCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">HM Holiday Marking (Pre-Mark Upcoming Holidays)</h2>
           <p class="hint-text" style="margin-bottom:8px;">Select any upcoming or current date and enter the holiday reason. Teachers will see the reason on that date.</p>
@@ -1174,6 +1755,17 @@
       </div>
 
       <div id="hmStaffAttTab" class="tab-view">
+                <div class="card" id="adminHmStaffLauncherCard" style="display:none; padding:10px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+            <strong style="font-size:12.5px; color:var(--primary-dark);">Staff Register Quick Grid</strong>
+            <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:1px 6px; font-size:10px;" onclick="downloadStaffPresentLeavePng()">Summary PNG</button>
+          </div>
+          <div class="tab-launcher-grid">
+            <button type="button" class="tab-launcher-tile" onclick="markAllStaffAttendance('Present')"><span class="tl-ico">&#9989;</span><span>All Present</span></button>
+            <button type="button" class="tab-launcher-tile" onclick="saveStaffAttendanceByHm()"><span class="tl-ico">&#128190;</span><span>Save Register</span></button>
+            <button type="button" class="tab-launcher-tile" onclick="switchTab('staffTab', document.querySelector('.tab-btn[data-tab="staffTab"]'))"><span class="tl-ico">&#128101;</span><span>Staff List</span></button>
+          </div>
+        </div>
         <div class="card" id="hmStaffAttCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Staff Attendance Register (HM)</h2>
           <p class="hint-text" style="margin-bottom:8px;">Select date, mark <strong>P</strong> / <strong>A</strong> / <strong>L</strong>, and choose leave type (CL, ML, Duty, Half-Day, etc.) when on Leave.</p>
@@ -1232,7 +1824,23 @@
       </div>
 
       <div id="adminTab" class="tab-view">
-        <div class="card" id="adminTabAccessCard">
+        <div class="card" style="margin-bottom:10px; padding:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
+            <div style="font-size:13px; font-weight:800; color:var(--primary-dark);">Home Screen Launcher (Tap to Open)</div>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn-outline btn-sm" style="min-height:28px; padding:2px 7px; font-size:10.5px;" onclick="smartSortHomeGrid()">Smart Sort</button>
+              <button type="button" class="btn-outline btn-sm" style="min-height:28px; padding:2px 7px; font-size:10.5px;" onclick="toggleHomeGridArrange()">Arrange</button>
+            </div>
+          </div>
+          <p class="hint-text" style="margin-bottom:8px;">ഹോം സ്ക്രീൻ ഐക്കൺ പോലെ ടാബുകൾ ക്രമീകരിക്കാം. ആവശ്യമുള്ളതിൽ ടച്ച് ചെയ്യുമ്പോൾ മാത്രം വിവരങ്ങൾ തുറക്കും.</p>
+          <div id="adminHomeArrangeBox" class="hs-customize-panel" style="display:none;"></div>
+          <div class="admin-ondemand-bar" id="adminOnDemandBar"></div>
+          <div id="adminEmptyPromptBox" style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; padding:14px 10px; text-align:center; font-size:12px; color:var(--muted); font-weight:700;">
+            മുകളിലെ ഏതെങ്കിലും ഒരു ടാബിൽ ടച്ച് ചെയ്യുക — അപ്പോൾ മാത്രമേ ആ വിഭാഗത്തിലെ വിവരങ്ങൾ കാണിക്കൂ.
+          </div>
+        </div>
+
+        <div class="card" data-admin-sec="access" style="display:none;" id="adminTabAccessCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Role Tab Access Control (Admin Only)</h2>
           <p class="hint-text" style="margin-bottom:8px;">Select a login role to remove or re-assign available tabs (for example, remove Student Profiles / profile search from MDMS).</p>
           <div class="form-group" style="margin-bottom:8px;">
@@ -1270,13 +1878,88 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" data-admin-sec="design" style="display:none;" id="adminDesignAndMaintCard">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin:0;">Design, Colors, Templates &amp; Maintenance (Admin Only)</h2>
+            <span class="new-feature-pill">PRO STUDIO</span>
+          </div>
+          <p class="hint-text" style="margin-bottom:10px;">
+            Customize global app color themes, layout templates (Responsive Mobile/Laptop), and temporarily pause the app during system maintenance with a live notice to users.
+          </p>
+
+          <!-- PART A: MAINTENANCE MODE CONTROL -->
+          <div style="border:2px solid #fca5a5; background:#fef2f2; border-radius:12px; padding:11px 12px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <strong style="font-size:13px; color:#991b1b;">&#128736;&#65039; App Maintenance Mode (Temporary Pause)</strong>
+              <span id="adminMaintStatusPill" class="status-pill pill-recorded">LIVE / ACTIVE</span>
+            </div>
+            <p class="hint-text" style="color:#7f1d1d; margin-bottom:8px;">
+              When enabled, Teacher, HM, and MDMS users are temporarily paused and shown your maintenance notice. Only Administrator can log in.
+            </p>
+            <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 9px; margin-bottom:8px; font-size:12.5px; font-weight:800; color:#991b1b; cursor:pointer; background:#ffffff; border:1.5px solid #f87171; border-radius:9px;">
+              <span>Enable Maintenance Mode (Pause App for Users)</span>
+              <input type="checkbox" id="adminMaintEnabledCb" style="width:20px; height:20px; min-height:20px; flex-shrink:0;" />
+            </label>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label style="color:#7f1d1d;">Maintenance Notice Title</label>
+              <input type="text" id="adminMaintTitleInput" placeholder="e.g. അപ്ലിക്കേഷൻ അപ്ഡേറ്റ് / മെയിന്റനൻസ് നടക്കുന്നു" />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label style="color:#7f1d1d;">Message to Staff &amp; Users (Malayalam / English)</label>
+              <textarea id="adminMaintMsgInput" rows="3" placeholder="സാങ്കേതിക നവീകരണ പ്രവർത്തനങ്ങൾ നടക്കുന്നതിനാൽ അപ്ലിക്കേഷൻ താൽക്കാലികമായി നിർത്തിവച്ചിരിക്കുന്നു. അല്പസമയത്തിനകം പ്രവർത്തനക്ഷമമാകുന്നതാണ്."></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label style="color:#7f1d1d;">Expected Resume Time (Optional)</label>
+              <input type="text" id="adminMaintEtaInput" placeholder="e.g. Today at 4:00 PM / അല്പസമയത്തിനകം" />
+            </div>
+            <button type="button" class="btn-danger" style="width:100%; font-weight:800;" onclick="saveMaintenanceSettingsByAdmin()">
+              Save Maintenance Status &amp; Notify Users
+            </button>
+          </div>
+
+          <!-- PART B: COLOR THEMES -->
+          <div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:12px; padding:11px 12px; margin-bottom:12px;">
+            <strong style="display:block; font-size:13px; color:var(--primary-dark); margin-bottom:6px;">&#127912; Color Palette &amp; Brand Theme</strong>
+            <div class="theme-swatch-grid" id="adminThemeSwatchGrid"></div>
+
+            <div class="grid-3" style="margin-top:8px;">
+              <div class="form-group" style="margin-bottom:4px;">
+                <label>Primary Color</label>
+                <input type="color" id="cfgPrimaryColor" value="#0b2545" style="height:40px; padding:3px; cursor:pointer;" onchange="previewCustomColors()" />
+              </div>
+              <div class="form-group" style="margin-bottom:4px;">
+                <label>Accent / Gold Color</label>
+                <input type="color" id="cfgAccentColor" value="#c89b3c" style="height:40px; padding:3px; cursor:pointer;" onchange="previewCustomColors()" />
+              </div>
+              <div class="form-group" style="margin-bottom:4px;">
+                <label>Background Tint</label>
+                <input type="color" id="cfgBgColor" value="#f4f6fb" style="height:40px; padding:3px; cursor:pointer;" onchange="previewCustomColors()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- PART C: UI TEMPLATES & RESPONSIVE MODE -->
+          <div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:12px; padding:11px 12px; margin-bottom:10px;">
+            <strong style="display:block; font-size:13px; color:var(--primary-dark); margin-bottom:6px;">&#10024; UI Layout Template &amp; Device Adaptation</strong>
+            <div class="template-card-grid" id="adminTemplateChoiceGrid"></div>
+            <div class="hint-text" style="margin-top:4px;">
+              <strong>Auto-Responsive Active:</strong> Automatically adapts between Mobile Phone view (&lt;768px), Tablet view, and full-width Laptop/Desktop view (&ge;1024px).
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" class="btn-outline" onclick="resetAppDesignByAdmin()">Reset Default Theme</button>
+            <button type="button" class="btn-primary" onclick="saveAppDesignByAdmin()">Apply &amp; Sync Design</button>
+          </div>
+        </div>
+
+        <div class="card" data-admin-sec="notices" style="display:none;">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">HM Staff Notices (Admin Withdraw Control)</h2>
           <p class="hint-text" style="margin-bottom:8px;">View or withdraw active notices issued by Head Teacher (HM).</p>
           <div id="adminSentNoticesList"></div>
         </div>
 
-        <div class="card">
+        <div class="card" data-admin-sec="branding" style="display:none;">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">School Name &amp; Logo (Admin Only)</h2>
           <form onsubmit="saveSchoolBranding(event)">
             <div class="form-group">
@@ -1301,7 +1984,7 @@
           </form>
         </div>
 
-        <div class="card">
+        <div class="card" data-admin-sec="roles" style="display:none;">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">HM &amp; MDMS Details &amp; Login PIN (Admin Only)</h2>
           <p class="hint-text" style="margin-bottom:10px;">Set or update Head Teacher (HM) and MDMS name, phone number, and 4-digit login PIN.</p>
           <form onsubmit="saveRolePinsByAdmin(event)">
@@ -1345,7 +2028,7 @@
           </form>
         </div>
 
-        <div class="card">
+        <div class="card" data-admin-sec="roles" style="display:none;">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">Change Administrator Password (Admin Only)</h2>
           <p class="hint-text" style="margin-bottom:10px;">Update your Administrator login password. Saved locally and synced across devices.</p>
           <form onsubmit="changeAdminPasswordByAdmin(event)">
@@ -1370,7 +2053,7 @@
           </form>
         </div>
 
-        <div class="card">
+        <div class="card" data-admin-sec="teachers" style="display:none;">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Manage Teachers &amp; Staff (Admin Only)</h2>
           <p class="hint-text" style="margin-bottom:8px;">Only Administrator can add staff. Admin can also share/delegate Staff Add authority to a selected teacher below.</p>
           <div id="adminStaffNamesDirectory" style="background:#e6eef8; border:1px solid #93c5fd; border-radius:8px; padding:7px 9px; margin-bottom:8px; font-size:11.5px; color:var(--primary-dark); line-height:1.45;"></div>
@@ -1443,7 +2126,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" data-admin-sec="students" style="display:none;">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">Manage Students &amp; Profile (Admin Only)</h2>
           <form id="studentForm" onsubmit="saveStudentByAdmin(event)">
             <input type="hidden" id="editStudentId" />
@@ -1539,7 +2222,38 @@
           </div>
         </div>
 
-        <div class="card" id="adminAbsentAlertLogCard">
+        <div class="card" data-admin-sec="seating" style="display:none;" id="adminSharedSeatingCard">
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Class 7 Seating Intimation Student Assignment (Admin Only)</h2>
+          <p class="hint-text" style="margin-bottom:8px;">
+            Assign which counterpart students each teacher (7-C or 7-D) will check in their Seating Intimation tab. Only 7-C and 7-D teachers can access this tab; other logins cannot view it.
+          </p>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <label>Target Teacher Login</label>
+              <select id="adminSeatingTargetDiv" class="field-select" onchange="renderAdminSeatingAssignment()">
+                <option value="7-D">7-D Teacher (seats from 7-C)</option>
+                <option value="7-C">7-C Teacher (seats from 7-D)</option>
+              </select>
+            </div>
+            <div>
+              <label>Add Counterpart Student</label>
+              <select id="adminSeatingStudentSelect" class="field-select"></select>
+            </div>
+          </div>
+
+          <button type="button" class="btn-outline btn-sm" style="width:100%; margin-bottom:10px;" onclick="assignSharedSeatingStudentByAdmin()">
+            + Assign Student to Teacher
+          </button>
+
+          <div id="adminAssignedSeatingList" style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:8px 10px; margin-bottom:8px; font-size:12px;"></div>
+
+          <button type="button" class="btn-primary btn-sm" style="width:100%;" onclick="saveSharedSeatingAssignmentsByAdmin()">
+            Save Assigned Students for Teacher
+          </button>
+        </div>
+
+        <div class="card" data-admin-sec="logs" style="display:none;" id="adminAbsentAlertLogCard">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
             <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin:0;">Daily Absent Message Sent Log (Admin Only)</h2>
             <span id="adminAbsentAlertCountBadge" style="font-size:11px; font-weight:800; color:var(--present-fg);">Sent: 0 / Absent: 0</span>
@@ -1573,7 +2287,7 @@
           </div>
         </div>
 
-        <div class="card" id="adminLoginAndClassOverviewCard">
+        <div class="card" data-admin-sec="logs" style="display:none;" id="adminLoginAndClassOverviewCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Live Users, Devices &amp; Login/Logout Log (Admin Only)</h2>
           <p class="hint-text" style="margin-bottom:8px;">See who is live now, which device was used, and login &amp; logout timestamps.</p>
 
@@ -1636,7 +2350,7 @@
           </div>
         </div>
 
-        <div class="card" id="adminTeacherPinControlCard">
+        <div class="card" data-admin-sec="teachers" style="display:none;" id="adminTeacherPinControlCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Class Teacher PIN Access &amp; PIN List (Admin Only)</h2>
           <p class="hint-text" style="margin-bottom:8px;">View all teachers' current 4-digit PINs and control whether class teachers can change their own PIN.</p>
           <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; margin-bottom:8px; font-size:12px; font-weight:700; color:#0f172a; cursor:pointer; background:var(--surface-alt); border:1px solid var(--border); border-radius:8px;">
@@ -1657,7 +2371,7 @@
           </div>
         </div>
 
-        <div class="card" id="adminSubmitNoticeCard">
+        <div class="card" data-admin-sec="access" style="display:none;" id="adminSubmitNoticeCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Attendance Submit Notice (Admin Control)</h2>
           <p class="hint-text" style="margin-bottom:8px;">Grant or withdraw the teacher submit reminder anytime, or edit its short text.</p>
           <form onsubmit="saveSubmitNoticeByAdmin(event)">
@@ -1756,6 +2470,11 @@
       <span>&#9989;</span>
       <span>Attendance</span>
     </button>
+    <button type="button" class="mob-nav-btn" id="mobSeatingIntimationBtn" data-mob-tab="seatingIntimationTab" style="display:none; position:relative;" onclick="mobGo('seatingIntimationTab', this)">
+      <span class="mob-new-dot">NEW</span>
+      <span>&#129309;</span>
+      <span>Seating 7C/7D</span>
+    </button>
     <button type="button" class="mob-nav-btn" data-mob-tab="mdmsTab" onclick="mobGo('mdmsTab', this)">
       <span>&#127858;</span>
       <span>MDMS</span>
@@ -1832,6 +2551,8 @@
       loginLogs: 'psaups_simple_login_logs_v1',
       activeSessions: 'psaups_simple_active_sessions_v1',
       absentAlertLogs: 'psaups_simple_absent_alert_logs_v1',
+      sharedSeatingIntimations: 'psaups_simple_shared_seating_v1',
+      sharedSeatingAssignments: 'psaups_simple_shared_seating_assign_v1',
       session: 'psaups_simple_session_v1'
     };
 
@@ -1877,17 +2598,17 @@
 
     const ALL_MANAGEABLE_TABS = [
       { id: 'attendanceTab', label: 'Attendance' },
-      { id: 'monthlyTab', label: 'Monthly Review' },
+      { id: 'monthlyTab', label: 'Monthly Register' },
       { id: 'profilesTab', label: 'Student Profiles (Profile Search)' },
       { id: 'staffTab', label: 'School Staff' },
       { id: 'teacherPinTab', label: 'Change My PIN (Change Teacher PIN — NEW)' },
-      { id: 'mdmsTab', label: 'MDMS Report' },
-      { id: 'hmAbsenteesTab', label: 'HM Absentees' },
-      { id: 'hmStudentSearchTab', label: 'HM Student Search' },
-      { id: 'hmHolidayTab', label: 'HM Holidays' },
-      { id: 'hmNoticeTab', label: 'HM Staff Notice' },
-      { id: 'hmStaffAttTab', label: 'HM Staff Attendance' },
-      { id: 'hmResetAttTab', label: 'HM Reset Attendance' }
+      { id: 'mdmsTab', label: 'MDMS Summary' },
+      { id: 'hmAbsenteesTab', label: 'Absentee Reports' },
+      { id: 'hmStudentSearchTab', label: 'Student Directory' },
+      { id: 'hmHolidayTab', label: 'Holiday Calendar' },
+      { id: 'hmNoticeTab', label: 'Staff Circulars' },
+      { id: 'hmStaffAttTab', label: 'Staff Attendance' },
+      { id: 'hmResetAttTab', label: 'Attendance Unlock' }
     ];
 
     let appState = {
@@ -1905,6 +2626,20 @@
       hmSectionPermissions: [...DEFAULT_HM_SECTIONS],
       hmEditPastFuture: false,
       hmStaffEditPastFuture: false,
+      uiThemeConfig: {
+        presetId: 'royal-navy',
+        templateId: 'classic',
+        primary: '#0b2545',
+        primaryDark: '#071a33',
+        accent: '#c89b3c',
+        bg: '#f4f6fb'
+      },
+      maintenanceConfig: {
+        enabled: false,
+        title: 'അപ്ലിക്കേഷൻ അപ്ഡേറ്റ് / മെയിന്റനൻസ് നടക്കുന്നു',
+        message: 'സാങ്കേതിക നവീകരണ പ്രവർത്തനങ്ങൾ നടക്കുന്നതിനാൽ അപ്ലിക്കേഷൻ താൽക്കാലികമായി നിർത്തിവച്ചിരിക്കുന്നു. അല്പസമയത്തിനകം പ്രവർത്തനക്ഷമമാകുന്നതാണ്.',
+        eta: 'അല്പസമയത്തിനകം'
+      },
       adminPassword: 'admin123',
       allowTeacherPinChange: true,
       submitNoticeConfig: {
@@ -1920,6 +2655,8 @@
       loginLogs: [],
       activeSessions: {},
       absentAlertLogs: [],
+      sharedSeatingIntimations: {},
+      sharedSeatingAssignments: {},
       session: null
     };
 
@@ -2011,6 +2748,8 @@
         localStorage.setItem('psaups_simple_hm_sec_perms_v1', JSON.stringify(appState.hmSectionPermissions));
         localStorage.setItem('psaups_simple_hm_edit_pf_v1', JSON.stringify(Boolean(appState.hmEditPastFuture)));
         localStorage.setItem('psaups_simple_hm_st_edit_pf_v1', JSON.stringify(Boolean(appState.hmStaffEditPastFuture)));
+        localStorage.setItem('psaups_simple_ui_theme_v1', JSON.stringify(appState.uiThemeConfig || {}));
+        localStorage.setItem('psaups_simple_maint_cfg_v1', JSON.stringify(appState.maintenanceConfig || {}));
         localStorage.setItem('psaups_simple_admin_pass_v1', String(appState.adminPassword || 'admin123'));
         localStorage.setItem('psaups_simple_allow_tpin_change_v1', JSON.stringify(Boolean(appState.allowTeacherPinChange)));
         localStorage.setItem('psaups_simple_submit_notice_v1', JSON.stringify(appState.submitNoticeConfig || {}));
@@ -2019,6 +2758,8 @@
         localStorage.setItem(KEYS.loginLogs, JSON.stringify(appState.loginLogs || []));
         localStorage.setItem(KEYS.activeSessions, JSON.stringify(appState.activeSessions || {}));
         localStorage.setItem(KEYS.absentAlertLogs, JSON.stringify(appState.absentAlertLogs || []));
+        localStorage.setItem(KEYS.sharedSeatingIntimations, JSON.stringify(appState.sharedSeatingIntimations || {}));
+        localStorage.setItem(KEYS.sharedSeatingAssignments, JSON.stringify(appState.sharedSeatingAssignments || {}));
         if (!skipUpdatedBadge) recordLastUpdated();
       } catch (err) {
         toast('Storage full on device. Use a smaller logo image.');
@@ -2081,7 +2822,7 @@
         db = firebase.firestore();
         setSyncPill('Cloud Synced', false);
 
-        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword', 'submitNoticeConfig', 'allowTeacherPinChange', 'loginLogs', 'activeSessions', 'absentAlertLogs'].forEach(sec => {
+        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword', 'submitNoticeConfig', 'allowTeacherPinChange', 'loginLogs', 'activeSessions', 'absentAlertLogs', 'sharedSeatingIntimations', 'sharedSeatingAssignments', 'uiThemeConfig', 'maintenanceConfig'].forEach(sec => {
           db.collection('psaups_simple_v1').doc(sec).onSnapshot(snap => {
             if (!snap.exists) return;
             const rawDoc = snap.data() || {};
@@ -2101,6 +2842,8 @@
               hadPreLaunch = purgePreLaunchData(false);
               saveLocal(isPresence);
               applySchoolBranding();
+              applyUiThemeAndTemplate();
+              applyMaintenanceState();
               updateLoginTeacherPreview();
               if (appState.session) renderAll();
             } finally {
@@ -2224,6 +2967,18 @@
         appState.hmStaffEditPastFuture = JSON.parse(localStorage.getItem('psaups_simple_hm_st_edit_pf_v1')) === true;
       } catch { appState.hmStaffEditPastFuture = false; }
       try {
+        const utc = JSON.parse(localStorage.getItem('psaups_simple_ui_theme_v1'));
+        if (utc && typeof utc === 'object') {
+          appState.uiThemeConfig = { ...appState.uiThemeConfig, ...utc };
+        }
+      } catch {}
+      try {
+        const mc = JSON.parse(localStorage.getItem('psaups_simple_maint_cfg_v1'));
+        if (mc && typeof mc === 'object') {
+          appState.maintenanceConfig = { ...appState.maintenanceConfig, ...mc };
+        }
+      } catch {}
+      try {
         const savedPass = localStorage.getItem('psaups_simple_admin_pass_v1');
         if (savedPass && String(savedPass).trim()) appState.adminPassword = String(savedPass).trim();
       } catch {}
@@ -2270,6 +3025,14 @@
         const rawAlerts = JSON.parse(localStorage.getItem(KEYS.absentAlertLogs));
         appState.absentAlertLogs = Array.isArray(rawAlerts) ? rawAlerts : [];
       } catch { appState.absentAlertLogs = []; }
+      try {
+        const rawSeating = JSON.parse(localStorage.getItem(KEYS.sharedSeatingIntimations));
+        appState.sharedSeatingIntimations = (rawSeating && typeof rawSeating === 'object') ? rawSeating : {};
+      } catch { appState.sharedSeatingIntimations = {}; }
+      try {
+        const rawSeatingAssign = JSON.parse(localStorage.getItem(KEYS.sharedSeatingAssignments));
+        appState.sharedSeatingAssignments = (rawSeatingAssign && typeof rawSeatingAssign === 'object') ? rawSeatingAssign : {};
+      } catch { appState.sharedSeatingAssignments = {}; }
       try { appState.session = JSON.parse(localStorage.getItem(KEYS.session)) || null; } catch { appState.session = null; }
 
       const rawToday = getLocalTodayStr();
@@ -2760,6 +3523,12 @@
 
     function handleLogin(e, role) {
       e.preventDefault();
+      if (isMaintenanceActive() && role !== 'ADMIN') {
+        const mc = appState.maintenanceConfig || {};
+        toast(mc.title || 'App is temporarily paused for maintenance');
+        applyMaintenanceState();
+        return;
+      }
       if (role === 'TEACHER') {
         const clsDiv = `${document.getElementById('loginClass').value}-${document.getElementById('loginDiv').value}`;
         const pin = (document.getElementById('teacherPinInput').value || '').trim();
@@ -2827,6 +3596,8 @@
         markLogoutInLoginLogs(prevSess);
       }
       appState.session = null;
+      touchedTabIds.clear();
+      activeAdminOnDemandSec = '';
       localStorage.removeItem(KEYS.session);
       updateLivePresenceHeartbeat(true);
       document.getElementById('dashboardSection').style.display = 'none';
@@ -2839,6 +3610,12 @@
     function applySession() {
       if (!appState.session) return;
       const role = appState.session.role;
+      if (isMaintenanceActive() && role !== 'ADMIN') {
+        logoutUser();
+        applyMaintenanceState();
+        toast('App is currently under maintenance');
+        return;
+      }
       document.getElementById('loginSection').style.display = 'none';
       document.getElementById('dashboardSection').style.display = 'block';
       document.getElementById('logoutBtn').style.display = 'inline-flex';
@@ -2892,6 +3669,16 @@
         attSel.disabled = true;
       } else {
         attSel.disabled = false;
+      }
+
+      const activeClsDiv = normalizeClassDiv((attSel && attSel.value) || (appState.session && appState.session.assignedClass) || '');
+      const is7Cor7DTeacher = Boolean(role === 'TEACHER' && getCounterpartDivision(activeClsDiv));
+      const seatTabBtn = document.getElementById('seatingIntimationNavBtn');
+      const seatMobBtn = document.getElementById('mobSeatingIntimationBtn');
+      if (seatTabBtn) seatTabBtn.style.display = is7Cor7DTeacher ? 'inline-flex' : 'none';
+      if (seatMobBtn) seatMobBtn.style.display = is7Cor7DTeacher ? 'flex' : 'none';
+      if (!is7Cor7DTeacher && document.getElementById('seatingIntimationTab').classList.contains('active')) {
+        switchTab('attendanceTab', document.querySelector('.tab-btn[data-tab="attendanceTab"]'));
       }
 
       document.getElementById('attActionButtons').style.display = role === 'MDMS' ? 'none' : 'grid';
@@ -2957,7 +3744,12 @@
         : document.querySelector(`.tab-btn[data-tab="${resolvedTab}"]`);
       if (activeBtn) activeBtn.classList.add('active');
       document.querySelectorAll('.mob-nav-btn').forEach(m => m.classList.toggle('active', m.getAttribute('data-mob-tab') === resolvedTab));
-      renderAll();
+      touchedTabIds.add(resolvedTab);
+      renderAdminGroupUI(resolvedTab);
+      renderActiveTabOnDemand(resolvedTab);
+      renderLastUpdatedBadge();
+      renderNoticeBanner();
+      check1040Alert();
     }
 
     function mobGo(tabId, btnEl) {
@@ -3318,8 +4110,22 @@ Status: *Absent*`
         `;
         tbody.appendChild(tr);
       });
+      const seatCallout = document.getElementById('seatingNewFacilityCallout');
+      if (seatCallout) {
+        const is7Cor7D = Boolean(appState.session && appState.session.role === 'TEACHER' && getCounterpartDivision(clsDiv));
+        const cpDiv = getCounterpartDivision(clsDiv);
+        if (is7Cor7D && cpDiv) {
+          seatCallout.style.display = 'block';
+          seatCallout.innerHTML =
+            `<span class="new-feature-pill" style="margin-right:6px;">New</span>` +
+            `<strong>Class 7 Seating</strong> ടാബിൽ <strong>${escapeHtmlSafe(cpDiv)}</strong> ക്ലാസ്സിലെ കുട്ടികളുടെ സീറ്റിംഗ് ഇൻ്റിമേഷൻ അയക്കാനും കാണാനുമുള്ള പുതിയ സൗകര്യം ലഭ്യമാണ്.`;
+        } else {
+          seatCallout.style.display = 'none';
+        }
+      }
       renderStaffTeachersNameList();
       renderTeacherPinChangeSection();
+      renderSharedSeatingIntimation(dateStr, clsDiv);
     }
 
     let lastBeepAt = 0;
@@ -6024,9 +6830,12 @@ Status: *Absent*`
 
     function applyHmSectionVisibility() {
       const allowedSecs = new Set(Array.isArray(appState.hmSectionPermissions) ? appState.hmSectionPermissions : DEFAULT_HM_SECTIONS);
+      const role = appState.session ? appState.session.role : '';
       ALL_HM_SECTIONS.forEach(sec => {
         const el = document.getElementById(sec.id);
-        if (el) el.style.display = allowedSecs.has(sec.id) ? 'block' : 'none';
+        if (!el) return;
+        const shouldShow = (role === 'ADMIN' && sec.id === 'hmStaffAttCard') ? true : allowedSecs.has(sec.id);
+        el.style.display = shouldShow ? 'block' : 'none';
       });
     }
 
@@ -6540,31 +7349,679 @@ Status: *Absent*`
       renderAdminAbsentAlertLog();
     }
 
-    function renderAll() {
-      applySchoolBranding();
-      renderLastUpdatedBadge();
-      renderNoticeBanner();
-      renderHmSentNotices();
-      renderHmHolidaysList();
-      check1040Alert();
-      renderAttendanceTab();
-      renderMdmsTab();
-      applyHmSectionVisibility();
-      renderHmStaffAttendance();
-      if (canAddOrManageStaff()) {
+    
+    function getCounterpartDivision(clsDiv) {
+      const c = normalizeClassDiv(clsDiv);
+      if (c === '7-C') return '7-D';
+      if (c === '7-D') return '7-C';
+      return '';
+    }
+
+    function getAssignedSeatingStudentIds(hostDiv, sourceDiv) {
+      const h = normalizeClassDiv(hostDiv);
+      const s = normalizeClassDiv(sourceDiv);
+      if (!appState.sharedSeatingAssignments || typeof appState.sharedSeatingAssignments !== 'object') {
+        appState.sharedSeatingAssignments = {};
+      }
+      const key = `${h}__FROM_${s}`;
+      const raw = appState.sharedSeatingAssignments[key];
+      const validIds = new Set(getClassStudents(s).map(st => String(st.id)));
+      return Array.from(new Set((Array.isArray(raw) ? raw : []).map(String).filter(id => validIds.has(id))));
+    }
+
+    function renderAdminSeatingAssignment() {
+      if (!isAdmin()) return;
+      const divSel = document.getElementById('adminSeatingTargetDiv');
+      const stuSel = document.getElementById('adminSeatingStudentSelect');
+      const listBox = document.getElementById('adminAssignedSeatingList');
+      if (!divSel || !stuSel || !listBox) return;
+
+      const hostDiv = normalizeClassDiv(divSel.value || '7-D');
+      const sourceDiv = getCounterpartDivision(hostDiv) || '7-C';
+      const assignedIds = getAssignedSeatingStudentIds(hostDiv, sourceDiv);
+      const sourceStudents = getClassStudents(sourceDiv);
+      const byId = new Map(sourceStudents.map(st => [String(st.id), st]));
+
+      const available = sourceStudents.filter(st => !assignedIds.includes(String(st.id)));
+      stuSel.innerHTML = available.length
+        ? available.map(st => `<option value="${escapeHtmlSafe(st.id)}">${escapeHtmlSafe(st.name)}</option>`).join('')
+        : `<option value="">All Class ${escapeHtmlSafe(sourceDiv)} students assigned</option>`;
+
+      if (!assignedIds.length) {
+        listBox.innerHTML = `<div class="hint-text" style="text-align:center; padding:6px;">No Class ${escapeHtmlSafe(sourceDiv)} students assigned to Class ${escapeHtmlSafe(hostDiv)} teacher yet.</div>`;
+      } else {
+        listBox.innerHTML =
+          `<div style="font-weight:800; color:var(--primary-dark); margin-bottom:5px;">Assigned Class ${escapeHtmlSafe(sourceDiv)} Students for ${escapeHtmlSafe(hostDiv)} Teacher (${assignedIds.length}):</div>` +
+          assignedIds.map((sid, idx) => {
+            const st = byId.get(String(sid));
+            if (!st) return '';
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; border-bottom:1px dashed #cbd5e1;">
+                <span><strong>${idx + 1}.</strong> ${escapeHtmlSafe(st.name)}</span>
+                <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:2px 7px; font-size:10.5px;" onclick="unassignSharedSeatingStudentByAdmin('${escapeHtmlSafe(st.id)}')">Remove</button>
+              </div>
+            `;
+          }).join('');
+      }
+    }
+
+    function assignSharedSeatingStudentByAdmin() {
+      if (!isAdmin()) { toast('Only Administrator can assign students'); return; }
+      const hostDiv = normalizeClassDiv((document.getElementById('adminSeatingTargetDiv') && document.getElementById('adminSeatingTargetDiv').value) || '7-D');
+      const sourceDiv = getCounterpartDivision(hostDiv) || '7-C';
+      const stuSel = document.getElementById('adminSeatingStudentSelect');
+      const sid = stuSel ? String(stuSel.value || '') : '';
+      if (!sid) { toast('Select a student to assign'); return; }
+      const key = `${hostDiv}__FROM_${sourceDiv}`;
+      const cur = getAssignedSeatingStudentIds(hostDiv, sourceDiv);
+      if (!cur.includes(sid)) cur.push(sid);
+      appState.sharedSeatingAssignments[key] = cur;
+      saveLocal();
+      renderAdminSeatingAssignment();
+      toast(`Assigned student to ${hostDiv} teacher`);
+    }
+
+    function unassignSharedSeatingStudentByAdmin(studentId) {
+      if (!isAdmin()) { toast('Only Administrator can remove assigned students'); return; }
+      const hostDiv = normalizeClassDiv((document.getElementById('adminSeatingTargetDiv') && document.getElementById('adminSeatingTargetDiv').value) || '7-D');
+      const sourceDiv = getCounterpartDivision(hostDiv) || '7-C';
+      const key = `${hostDiv}__FROM_${sourceDiv}`;
+      const cur = getAssignedSeatingStudentIds(hostDiv, sourceDiv).filter(id => String(id) !== String(studentId));
+      appState.sharedSeatingAssignments[key] = cur;
+      saveLocal();
+      renderAdminSeatingAssignment();
+      toast('Removed student from assignment');
+    }
+
+    function saveSharedSeatingAssignmentsByAdmin() {
+      if (!isAdmin()) { toast('Only Administrator can save seating assignments'); return; }
+      const hostDiv = normalizeClassDiv((document.getElementById('adminSeatingTargetDiv') && document.getElementById('adminSeatingTargetDiv').value) || '7-D');
+      const sourceDiv = getCounterpartDivision(hostDiv) || '7-C';
+      const key = `${hostDiv}__FROM_${sourceDiv}`;
+      const list = getAssignedSeatingStudentIds(hostDiv, sourceDiv);
+      appState.sharedSeatingAssignments[key] = list;
+      syncSection('sharedSeatingAssignments', appState.sharedSeatingAssignments);
+      renderAll();
+      toast(`Saved seating list (${list.length}) for ${hostDiv} teacher`);
+    }
+
+    function getSeatingRecordKey(dateStr, hostDiv, sourceDiv) {
+      return `${dateStr}__HOST_${normalizeClassDiv(hostDiv)}__SRC_${normalizeClassDiv(sourceDiv)}`;
+    }
+
+    function ensureSeatingDraft(dateStr, hostDiv, sourceDiv) {
+      const key = getSeatingRecordKey(dateStr, hostDiv, sourceDiv);
+      if (!appState.sharedSeatingIntimations || typeof appState.sharedSeatingIntimations !== 'object') {
+        appState.sharedSeatingIntimations = {};
+      }
+      const adminAssignedIds = getAssignedSeatingStudentIds(hostDiv, sourceDiv);
+      if (!appState.sharedSeatingIntimations[key]) {
+        const checkedMap = {};
+        adminAssignedIds.forEach(id => { checkedMap[id] = true; });
+        appState.sharedSeatingIntimations[key] = {
+          date: dateStr,
+          hostDiv: normalizeClassDiv(hostDiv),
+          sourceDiv: normalizeClassDiv(sourceDiv),
+          studentIds: [...adminAssignedIds],
+          checkedMap,
+          presentIds: [],
+          absentIds: [],
+          shared: false,
+          sharedBy: '',
+          sharedAt: ''
+        };
+      }
+      const rec = appState.sharedSeatingIntimations[key];
+      // Strictly follow Administrator's assigned list for this host/source pair
+      const assignedSet = new Set(adminAssignedIds);
+      const orderedIds = [
+        ...adminAssignedIds,
+        ...(rec.studentIds || []).map(String).filter(id => assignedSet.has(id) && !adminAssignedIds.includes(id))
+      ];
+      rec.studentIds = Array.from(new Set(orderedIds));
+      if (!rec.checkedMap || typeof rec.checkedMap !== 'object') rec.checkedMap = {};
+      const nextChecked = {};
+      rec.studentIds.forEach(id => {
+        nextChecked[id] = Boolean(rec.checkedMap[id]);
+      });
+      rec.checkedMap = nextChecked;
+      rec.presentIds = rec.studentIds.filter(id => Boolean(rec.checkedMap[id]));
+      rec.absentIds = rec.studentIds.filter(id => !Boolean(rec.checkedMap[id]));
+      return rec;
+    }
+
+    function toggleSharedSeatingTick(studentId, isChecked) {
+      const dateStr = (document.getElementById('seatingTabDate') && document.getElementById('seatingTabDate').value) ||
+        (document.getElementById('attDate') && document.getElementById('attDate').value) || getLocalTodayStr();
+      const hostDiv = normalizeClassDiv((appState.session && appState.session.assignedClass) ||
+        (document.getElementById('attClassSelect') && document.getElementById('attClassSelect').value) || '');
+      const sourceDiv = getCounterpartDivision(hostDiv);
+      if (!sourceDiv || !appState.session || appState.session.role !== 'TEACHER') {
+        toast('Only 7-C and 7-D class teachers can mark seating intimation');
+        return;
+      }
+      const perm = canModifyAttendance(dateStr, hostDiv);
+      if (!perm.allowed) {
+        toast(perm.reason);
+        renderSharedSeatingIntimation(dateStr, hostDiv);
+        return;
+      }
+      const rec = ensureSeatingDraft(dateStr, hostDiv, sourceDiv);
+      const sid = String(studentId);
+      if (!rec.studentIds.includes(sid)) return;
+      rec.checkedMap[sid] = Boolean(isChecked);
+      rec.presentIds = rec.studentIds.filter(id => Boolean(rec.checkedMap[id]));
+      rec.absentIds = rec.studentIds.filter(id => !Boolean(rec.checkedMap[id]));
+      saveLocal();
+      renderSharedSeatingIntimation(dateStr, hostDiv);
+    }
+
+    function shareSharedSeatingIntimation() {
+      const dateStr = (document.getElementById('seatingTabDate') && document.getElementById('seatingTabDate').value) ||
+        (document.getElementById('attDate') && document.getElementById('attDate').value) || getLocalTodayStr();
+      const hostDiv = normalizeClassDiv((appState.session && appState.session.assignedClass) ||
+        (document.getElementById('attClassSelect') && document.getElementById('attClassSelect').value) || '');
+      const sourceDiv = getCounterpartDivision(hostDiv);
+      if (!sourceDiv || !appState.session || appState.session.role !== 'TEACHER') {
+        toast('Only 7-C and 7-D class teachers can share seating intimation');
+        return;
+      }
+      const perm = canModifyAttendance(dateStr, hostDiv);
+      if (!perm.allowed) {
+        toast(perm.reason);
+        return;
+      }
+      const rec = ensureSeatingDraft(dateStr, hostDiv, sourceDiv);
+      rec.presentIds = rec.studentIds.filter(id => Boolean(rec.checkedMap[id]));
+      rec.absentIds = rec.studentIds.filter(id => !Boolean(rec.checkedMap[id]));
+      rec.shared = true;
+      rec.sharedBy = appState.session.userName || `Class ${hostDiv} Teacher`;
+      rec.sharedAt = formatNowStamp();
+      syncSection('sharedSeatingIntimations', appState.sharedSeatingIntimations);
+      renderSharedSeatingIntimation(dateStr, hostDiv);
+      toast(`Shared Seating Intimation with Class ${sourceDiv}`);
+    }
+
+    function syncSeatingDateAndRender(newDateStr) {
+      if (!newDateStr) return;
+      const attDateEl = document.getElementById('attDate');
+      if (attDateEl) attDateEl.value = newDateStr;
+      const clsDiv = (appState.session && appState.session.role === 'TEACHER')
+        ? appState.session.assignedClass
+        : ((document.getElementById('attClassSelect') && document.getElementById('attClassSelect').value) || '');
+      renderSharedSeatingIntimation(newDateStr, clsDiv);
+    }
+
+    function renderSharedSeatingIntimation(dateStr, clsDiv) {
+      const card = document.getElementById('sharedSeatingIntimationCard');
+      if (!card) return;
+      const role = appState.session ? appState.session.role : '';
+      const hostDiv = normalizeClassDiv(role === 'TEACHER' ? appState.session.assignedClass : clsDiv);
+      const sourceDiv = getCounterpartDivision(hostDiv);
+      const eligible = Boolean(role === 'TEACHER' && sourceDiv);
+
+      const seatTabBtn = document.getElementById('seatingIntimationNavBtn');
+      const seatMobBtn = document.getElementById('mobSeatingIntimationBtn');
+      if (seatTabBtn) seatTabBtn.style.display = eligible ? 'inline-flex' : 'none';
+      if (seatMobBtn) seatMobBtn.style.display = eligible ? 'flex' : 'none';
+
+      if (!eligible) {
+        card.style.display = 'none';
+        const tabView = document.getElementById('seatingIntimationTab');
+        if (tabView && tabView.classList.contains('active')) {
+          switchTab('attendanceTab', document.querySelector('.tab-btn[data-tab="attendanceTab"]'));
+        }
+        return;
+      }
+
+      const sDateInp = document.getElementById('seatingTabDate');
+      if (sDateInp && document.activeElement !== sDateInp) {
+        sDateInp.min = OFFICIAL_LAUNCH_DATE;
+        sDateInp.value = dateStr;
+      }
+      const sDivLbl = document.getElementById('seatingTabDivLabel');
+      if (sDivLbl) {
+        sDivLbl.value = `${hostDiv} (Counterpart: ${sourceDiv})`;
+      }
+
+      card.style.display = 'block';
+
+      const perm = canModifyAttendance(dateStr, hostDiv);
+      const isReadOnly = !perm.allowed || isHoliday(dateStr);
+      const rec = ensureSeatingDraft(dateStr, hostDiv, sourceDiv);
+      const sourceStudents = getClassStudents(sourceDiv);
+      const studentById = new Map(sourceStudents.map(s => [String(s.id), s]));
+
+      // Teachers do not add/remove students themselves; Administrator assigns them
+      const addBox = document.getElementById('sharedSeatingAddBox');
+      if (addBox) addBox.style.display = 'none';
+
+      const listBox = document.getElementById('sharedSeatingTickList');
+      if (listBox) {
+        if (!rec.studentIds.length) {
+          listBox.innerHTML = `<div class="hint-text" style="text-align:center; padding:8px;">No Class ${escapeHtmlSafe(sourceDiv)} students assigned by Administrator for Class ${escapeHtmlSafe(hostDiv)} yet.</div>`;
+        } else {
+          listBox.innerHTML = rec.studentIds.map(sid => {
+            const s = studentById.get(String(sid));
+            if (!s) return '';
+            const isChecked = Boolean(rec.checkedMap[String(sid)]);
+            const statusText = isChecked
+              ? `<span style="color:var(--present-fg); font-weight:800;">Present</span>`
+              : `<span style="color:var(--absent-fg); font-weight:800;">Absent</span>`;
+            return `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 2px; border-bottom:1px dashed #e2e8f0; font-size:12px;">
+                <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:${isReadOnly ? 'default' : 'pointer'}; flex:1; min-width:0; color:#0f172a; font-weight:700;">
+                  <input type="checkbox" ${isChecked ? 'checked' : ''} ${isReadOnly ? 'disabled' : ''} onchange="toggleSharedSeatingTick('${escapeHtmlSafe(s.id)}', this.checked)" style="width:18px; height:18px; min-height:18px; flex-shrink:0;" />
+                  <span style="white-space:normal; word-break:break-word;"><strong>${escapeHtmlSafe(s.name)}</strong> (${statusText})</span>
+                </label>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const presentStudents = rec.presentIds.map(id => studentById.get(String(id))).filter(Boolean);
+      const absentStudents = rec.absentIds.map(id => studentById.get(String(id))).filter(Boolean);
+      const sumBar = document.getElementById('sharedSeatingSummaryBar');
+      if (sumBar) {
+        const shareTag = rec.shared
+          ? `<div style="font-size:11px; color:var(--present-fg); margin-top:3px;">Shared by ${escapeHtmlSafe(rec.sharedBy || 'Teacher')} (${escapeHtmlSafe(rec.sharedAt || '')})</div>`
+          : `<div style="font-size:11px; color:#b45309; margin-top:3px;">Not shared yet — tap Share Seating Intimation.</div>`;
+        const pNames = presentStudents.length ? presentStudents.map(s => s.name).join(', ') : 'None';
+        const aNames = absentStudents.length ? absentStudents.map(s => s.name).join(', ') : 'None';
+        sumBar.innerHTML =
+          `<div style="font-size:11.5px; color:#15803d; white-space:normal;">Present: <strong>${escapeHtmlSafe(pNames)}</strong></div>` +
+          `<div style="font-size:11.5px; color:#b91c1c; margin-top:3px; white-space:normal;">Absent: <strong>${escapeHtmlSafe(aNames)}</strong></div>` +
+          shareTag;
+      }
+
+      const shareBtn = document.getElementById('shareSeatingIntimationBtn');
+      if (shareBtn) {
+        shareBtn.style.display = (isReadOnly || !rec.studentIds.length) ? 'none' : 'inline-flex';
+      }
+
+      // Show incoming intimation shared BY counterpart division
+      const incomingKey = getSeatingRecordKey(dateStr, sourceDiv, hostDiv);
+      const incomingRec = appState.sharedSeatingIntimations[incomingKey];
+      const incBox = document.getElementById('receivedSeatingIntimationBox');
+      if (incBox) {
+        const sourceClassStudents = getClassStudents(sourceDiv);
+        const allStudentsById = new Map((appState.students || []).map(s => [String(s.id), s]));
+        const sourceById = new Map(sourceClassStudents.map(s => [String(s.id), s]));
+        const resolveIncomingStudent = id => sourceById.get(String(id)) || allStudentsById.get(String(id));
+        if (incomingRec && incomingRec.shared && Array.isArray(incomingRec.studentIds) && incomingRec.studentIds.length) {
+          const pList = (incomingRec.presentIds || []).map(resolveIncomingStudent).filter(Boolean);
+          const aList = (incomingRec.absentIds || []).map(resolveIncomingStudent).filter(Boolean);
+          incBox.innerHTML =
+            `<div style="font-weight:800; color:var(--primary-dark); margin-bottom:3px;">Received from Class ${escapeHtmlSafe(sourceDiv)} (${escapeHtmlSafe(incomingRec.sharedAt || '')})</div>` +
+            `<div style="color:var(--present-fg); font-weight:700; white-space:normal;">Present: ${escapeHtmlSafe(pList.map(s => s.name).join(', ') || 'None')}</div>` +
+            `<div style="color:var(--absent-fg); font-weight:700; margin-top:2px; white-space:normal;">Absent: ${escapeHtmlSafe(aList.map(s => s.name).join(', ') || 'None')}</div>` +
+            `<div style="font-size:11px; color:var(--muted); margin-top:4px;">Review this intimation before marking your official register in the Attendance tab.</div>`;
+        } else {
+          incBox.innerHTML = `<div style="color:var(--muted);">No seating intimation received from Class ${escapeHtmlSafe(sourceDiv)} for ${escapeHtmlSafe(dateStr)} yet.</div>`;
+        }
+      }
+    }
+
+    const ADMIN_TAB_GROUPS = {
+      ATT_MDMS: {
+        label: 'Attendance & MDMS',
+        defaultTab: 'attendanceTab',
+        tabs: [
+          { id: 'attendanceTab', label: 'Attendance' },
+          { id: 'mdmsTab', label: 'MDMS Summary' },
+          { id: 'monthlyTab', label: 'Monthly Register' }
+        ]
+      },
+      HM_OPS: {
+        label: 'HM & Reports',
+        defaultTab: 'hmAbsenteesTab',
+        tabs: [
+          { id: 'hmAbsenteesTab', label: 'Absentee Reports' },
+          { id: 'hmStudentSearchTab', label: 'Student Directory' },
+          { id: 'hmHolidayTab', label: 'Holiday Calendar' },
+          { id: 'hmNoticeTab', label: 'Staff Circulars' },
+          { id: 'hmStaffAttTab', label: 'Staff Attendance' },
+          { id: 'hmResetAttTab', label: 'Attendance Unlock' },
+          { id: 'profilesTab', label: 'Student Records' },
+          { id: 'staffTab', label: 'Staff' }
+        ]
+      },
+      ADMIN_MGMT: {
+        label: 'Admin & Data',
+        defaultTab: 'adminTab',
+        tabs: [
+          { id: 'adminTab', label: 'System Setup' }
+        ]
+      }
+    };
+
+    let activeAdminGroupKey = 'ATT_MDMS';
+
+    function findAdminGroupForTab(tabId) {
+      for (const [grpKey, grp] of Object.entries(ADMIN_TAB_GROUPS)) {
+        if (grp.tabs.some(t => t.id === tabId)) return grpKey;
+      }
+      return 'ATT_MDMS';
+    }
+
+    function renderAdminGroupUI(currentTabId = '') {
+      const grpBar = document.getElementById('adminPrimaryGroupBar');
+      const pillBar = document.getElementById('adminSubTabPillsBar');
+      const rawTabsEl = document.querySelector('.nav-tabs');
+      const isAdminSession = Boolean(appState.session && appState.session.role === 'ADMIN');
+
+      if (!isAdminSession) {
+        if (grpBar) grpBar.classList.remove('show');
+        if (pillBar) {
+          pillBar.classList.remove('show');
+          pillBar.innerHTML = '';
+        }
+        if (rawTabsEl) rawTabsEl.style.display = '';
+        return;
+      }
+
+      if (currentTabId) {
+        activeAdminGroupKey = findAdminGroupForTab(currentTabId);
+      } else {
+        const actView = document.querySelector('.tab-view.active');
+        if (actView && actView.id) activeAdminGroupKey = findAdminGroupForTab(actView.id);
+      }
+
+      if (grpBar) {
+        grpBar.classList.add('show');
+        grpBar.querySelectorAll('.primary-group-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-grp') === activeAdminGroupKey);
+        });
+      }
+
+      if (rawTabsEl) rawTabsEl.style.display = 'none';
+
+      const grpObj = ADMIN_TAB_GROUPS[activeAdminGroupKey] || ADMIN_TAB_GROUPS.ATT_MDMS;
+      const activeView = document.querySelector('.tab-view.active');
+      const activeTabId = currentTabId || (activeView ? activeView.id : grpObj.defaultTab);
+
+      if (pillBar) {
+        pillBar.classList.add('show');
+        pillBar.innerHTML = grpObj.tabs.map(t => {
+          const isAct = t.id === activeTabId ? 'active' : '';
+          return `<button type="button" class="sub-pill-btn ${isAct}" onclick="switchTab('${t.id}', document.querySelector('.tab-btn[data-tab="${t.id}"]'))">${escapeHtmlSafe(t.label)}</button>`;
+        }).join('');
+      }
+      syncHeaderHeightVar();
+    }
+
+    const HOME_GRID_STORAGE_KEY = 'psaups_simple_admin_home_grid_v1';
+    const DEFAULT_HOME_TILES = [
+      { key: 'students', label: 'Students & Upload', icon: '&#127891;' },
+      { key: 'teachers', label: 'Teachers & PINs', icon: '&#128105;&#8205;&#127979;' },
+      { key: 'logs', label: 'Live & Alert Logs', icon: '&#128202;' },
+      { key: 'seating', label: '7-C/7-D Seating', icon: '&#129309;' },
+      { key: 'access', label: 'Tab & HM Access', icon: '&#128272;' },
+      { key: 'roles', label: 'HM/MDMS & Pass', icon: '&#128273;' },
+      { key: 'branding', label: 'Name & Logo', icon: '&#127979;' },
+      { key: 'design', label: 'Design & Maint.', icon: '&#127912;' },
+      { key: 'notices', label: 'Staff Notices', icon: '&#128226;' }
+    ];
+
+    let activeAdminOnDemandSec = '';
+    let homeGridArrangeMode = false;
+
+    function loadHomeGridConfig() {
+      const fallback = {
+        order: DEFAULT_HOME_TILES.map(t => t.key),
+        hidden: [],
+        tapCounts: {}
+      };
+      try {
+        const raw = JSON.parse(localStorage.getItem(HOME_GRID_STORAGE_KEY));
+        if (!raw || typeof raw !== 'object') return fallback;
+        const validKeys = new Set(DEFAULT_HOME_TILES.map(t => t.key));
+        const ordered = Array.isArray(raw.order) ? raw.order.filter(k => validKeys.has(k)) : [];
+        DEFAULT_HOME_TILES.forEach(t => {
+          if (!ordered.includes(t.key)) ordered.push(t.key);
+        });
+        return {
+          order: ordered,
+          hidden: Array.isArray(raw.hidden) ? raw.hidden.filter(k => validKeys.has(k)) : [],
+          tapCounts: (raw.tapCounts && typeof raw.tapCounts === 'object') ? raw.tapCounts : {}
+        };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveHomeGridConfig(cfg) {
+      try {
+        localStorage.setItem(HOME_GRID_STORAGE_KEY, JSON.stringify(cfg));
+      } catch {}
+    }
+
+    function renderHomeScreenGrid() {
+      const bar = document.getElementById('adminOnDemandBar');
+      if (!bar) return;
+      const cfg = loadHomeGridConfig();
+      const tileMap = new Map(DEFAULT_HOME_TILES.map(t => [t.key, t]));
+      const hiddenSet = new Set(cfg.hidden || []);
+      const visibleKeys = (cfg.order || []).filter(k => !hiddenSet.has(k));
+
+      bar.innerHTML = visibleKeys.map(k => {
+        const t = tileMap.get(k);
+        if (!t) return '';
+        const isAct = activeAdminOnDemandSec === t.key ? 'active' : '';
+        return `<button type="button" class="admin-ondemand-btn ${isAct}" data-asec="${t.key}" onclick="openAdminSection('${t.key}')"><span class="hs-icon">${t.icon}</span><span>${t.label}</span></button>`;
+      }).join('');
+
+      const arrangeBox = document.getElementById('adminHomeArrangeBox');
+      if (!arrangeBox) return;
+      if (!homeGridArrangeMode) {
+        arrangeBox.style.display = 'none';
+        return;
+      }
+      arrangeBox.style.display = 'block';
+      arrangeBox.innerHTML =
+        `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">` +
+        `<strong style="font-size:11.5px; color:var(--primary-dark);">Home Screen Layout (Move / Hide)</strong>` +
+        `<button type="button" class="btn-outline btn-sm" style="min-height:24px; padding:1px 6px; font-size:10px;" onclick="resetHomeGridLayout()">Reset</button>` +
+        `</div>` +
+        (cfg.order || []).map((k, idx) => {
+          const t = tileMap.get(k);
+          if (!t) return '';
+          const isHidden = hiddenSet.has(k);
+          return `
+            <div class="hs-order-row" style="${isHidden ? 'opacity:0.55;' : ''}">
+              <span>${t.icon} ${t.label}</span>
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:1px 6px; font-size:10.5px;" onclick="moveHomeTile('${k}', -1)" ${idx === 0 ? 'disabled' : ''}>&#8593;</button>
+                <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:1px 6px; font-size:10.5px;" onclick="moveHomeTile('${k}', 1)" ${idx === cfg.order.length - 1 ? 'disabled' : ''}>&#8595;</button>
+                <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:1px 7px; font-size:10px;" onclick="toggleHideHomeTile('${k}')">${isHidden ? 'Show' : 'Hide'}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+    }
+
+    function toggleHomeGridArrange() {
+      homeGridArrangeMode = !homeGridArrangeMode;
+      renderHomeScreenGrid();
+    }
+
+    function moveHomeTile(key, delta) {
+      const cfg = loadHomeGridConfig();
+      const idx = cfg.order.indexOf(key);
+      if (idx < 0) return;
+      const nextIdx = idx + delta;
+      if (nextIdx < 0 || nextIdx >= cfg.order.length) return;
+      const [item] = cfg.order.splice(idx, 1);
+      cfg.order.splice(nextIdx, 0, item);
+      saveHomeGridConfig(cfg);
+      renderHomeScreenGrid();
+    }
+
+    function toggleHideHomeTile(key) {
+      const cfg = loadHomeGridConfig();
+      const hidden = new Set(cfg.hidden || []);
+      if (hidden.has(key)) hidden.delete(key);
+      else hidden.add(key);
+      cfg.hidden = Array.from(hidden);
+      if (activeAdminOnDemandSec === key && hidden.has(key)) {
+        activeAdminOnDemandSec = '';
+      }
+      saveHomeGridConfig(cfg);
+      applyAdminOnDemandVisibility();
+    }
+
+    function smartSortHomeGrid() {
+      const cfg = loadHomeGridConfig();
+      const counts = cfg.tapCounts || {};
+      const priority = { students: 3, teachers: 2, logs: 1 };
+      cfg.order.sort((a, b) => {
+        const scoreA = (counts[a] || 0) * 10 + (priority[a] || 0);
+        const scoreB = (counts[b] || 0) * 10 + (priority[b] || 0);
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return DEFAULT_HOME_TILES.findIndex(t => t.key === a) - DEFAULT_HOME_TILES.findIndex(t => t.key === b);
+      });
+      saveHomeGridConfig(cfg);
+      renderHomeScreenGrid();
+      toast('Frequently used tabs moved to top');
+    }
+
+    function resetHomeGridLayout() {
+      const cfg = loadHomeGridConfig();
+      cfg.order = DEFAULT_HOME_TILES.map(t => t.key);
+      cfg.hidden = [];
+      saveHomeGridConfig(cfg);
+      applyAdminOnDemandVisibility();
+      toast('Home screen layout reset');
+    }
+
+    function openAdminSection(secKey) {
+      if (!isAdmin()) return;
+      if (activeAdminOnDemandSec !== secKey) {
+        const cfg = loadHomeGridConfig();
+        cfg.tapCounts = cfg.tapCounts || {};
+        cfg.tapCounts[secKey] = (cfg.tapCounts[secKey] || 0) + 1;
+        saveHomeGridConfig(cfg);
+      }
+      activeAdminOnDemandSec = (activeAdminOnDemandSec === secKey) ? '' : secKey;
+      applyAdminOnDemandVisibility();
+    }
+
+    function applyAdminOnDemandVisibility() {
+      const isAdminSession = Boolean(appState.session && appState.session.role === 'ADMIN');
+      if (!isAdminSession) return;
+      renderHomeScreenGrid();
+      const cards = document.querySelectorAll('#adminTab .card[data-admin-sec]');
+      let anyVisible = false;
+      cards.forEach(c => {
+        const match = Boolean(activeAdminOnDemandSec) && c.getAttribute('data-admin-sec') === activeAdminOnDemandSec;
+        c.style.display = match ? 'block' : 'none';
+        if (match) anyVisible = true;
+      });
+      const promptBox = document.getElementById('adminEmptyPromptBox');
+      if (promptBox) {
+        promptBox.style.display = anyVisible ? 'none' : 'block';
+      }
+      if (activeAdminOnDemandSec === 'students') {
+        renderAdminStudents();
+      } else if (activeAdminOnDemandSec === 'teachers') {
         renderStaffTeachersNameList();
         renderAdminTeachers();
-      }
-      if (isAdmin()) {
+        renderAdminTeacherPinDirectory();
+      } else if (activeAdminOnDemandSec === 'logs') {
+        renderAdminClassLoginOverview();
+        renderAdminAbsentAlertLog();
+      } else if (activeAdminOnDemandSec === 'seating') {
+        renderAdminSeatingAssignment();
+      } else if (activeAdminOnDemandSec === 'access') {
         renderAdminTabPermissions();
         renderAdminHmSectionsControl();
         renderAdminHmEditAuthority();
-        populateRolePinInputs();
         populateSubmitNoticeInputs();
-        renderAdminClassLoginOverview();
-        renderAdminTeacherPinDirectory();
-        renderAdminTeachers();
-        renderAdminStudents();
+      } else if (activeAdminOnDemandSec === 'roles') {
+        populateRolePinInputs();
+      } else if (activeAdminOnDemandSec === 'design') {
+        renderAdminDesignAndMaintStudio();
+      } else if (activeAdminOnDemandSec === 'notices') {
+        renderHmSentNotices();
+      }
+    }
+
+    function selectAdminGroup(grpKey) {
+      if (!isAdmin()) return;
+      const grpObj = ADMIN_TAB_GROUPS[grpKey] || ADMIN_TAB_GROUPS.ATT_MDMS;
+      activeAdminGroupKey = grpKey;
+      renderAdminGroupUI(grpObj.defaultTab);
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${grpObj.defaultTab}"]`);
+      switchTab(grpObj.defaultTab, targetBtn);
+    }
+
+    const touchedTabIds = new Set();
+
+    function getActiveTabId() {
+      const act = document.querySelector('.tab-view.active');
+      return act ? act.id : '';
+    }
+
+    function renderActiveTabOnDemand(tabId) {
+      if (!tabId) return;
+      if (tabId === 'attendanceTab') {
+        renderAttendanceTab();
+      } else if (tabId === 'seatingIntimationTab') {
+        const dStr = (document.getElementById('seatingTabDate') && document.getElementById('seatingTabDate').value) ||
+          (document.getElementById('attDate') && document.getElementById('attDate').value) || getLocalTodayStr();
+        const cStr = (appState.session && appState.session.role === 'TEACHER')
+          ? appState.session.assignedClass
+          : ((document.getElementById('attClassSelect') && document.getElementById('attClassSelect').value) || '7-C');
+        renderSharedSeatingIntimation(dStr, cStr);
+      } else if (tabId === 'monthlyTab') {
+        renderMonthlyTab();
+      } else if (tabId === 'profilesTab') {
+        renderStudentProfilesTab();
+      } else if (tabId === 'staffTab') {
+        renderStaffTab();
+      } else if (tabId === 'teacherPinTab') {
+        renderTeacherPinChangeSection();
+      } else if (tabId === 'mdmsTab') {
+        renderMdmsTab();
+      } else if (tabId === 'hmAbsenteesTab') {
+        renderHmSchoolSummary();
+      } else if (tabId === 'hmStudentSearchTab') {
+        renderHmStudentSearchTab();
+      } else if (tabId === 'hmHolidayTab') {
+        applyHmSectionVisibility();
+        renderHmHolidaysList();
+      } else if (tabId === 'hmNoticeTab') {
+        applyHmSectionVisibility();
+        renderHmSentNotices();
+      } else if (tabId === 'hmStaffAttTab') {
+        applyHmSectionVisibility();
+        renderHmStaffAttendance();
+      } else if (tabId === 'hmResetAttTab') {
+        applyHmSectionVisibility();
+      } else if (tabId === 'adminTab') {
+        applyAdminOnDemandVisibility();
+      }
+    }
+
+    function renderAll() {
+      applyUiThemeAndTemplate();
+      applyMaintenanceState();
+      renderAdminGroupUI();
+      applySchoolBranding();
+      renderLastUpdatedBadge();
+      renderNoticeBanner();
+      check1040Alert();
+
+      const curTab = getActiveTabId();
+      if (curTab && touchedTabIds.has(curTab)) {
+        renderActiveTabOnDemand(curTab);
+      }
+
+      if (isAdmin()) {
+        renderAdminExtraTabLaunchers();
+      } else {
+        hideAdminExtraTabLaunchers();
       }
     }
 
@@ -6584,6 +8041,8 @@ Status: *Absent*`
     }
     applyBrowserRecommendationText();
     loadInitial();
+    applyUiThemeAndTemplate();
+    applyMaintenanceState();
     setupInlinePwaManifest();
     applySchoolBranding();
     updateLiveDateTime();
@@ -6613,6 +8072,303 @@ Status: *Absent*`
       updateLivePresenceHeartbeat(false);
       applySession();
     }
+
+    function hideAdminExtraTabLaunchers() {
+      ['adminHmAbsLauncherCard', 'adminHmHolLauncherCard', 'adminHmStaffLauncherCard'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
+
+    function renderAdminExtraTabLaunchers() {
+      const show = isAdmin();
+      ['adminHmAbsLauncherCard', 'adminHmHolLauncherCard', 'adminHmStaffLauncherCard'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = show ? 'block' : 'none';
+      });
+    }
+
+    function focusHmAbsClassFilter(clsCode) {
+      const sel = document.getElementById('hmAbsentClassFilter');
+      if (sel) {
+        sel.value = clsCode || 'ALL';
+        renderHmSchoolSummary();
+      }
+      document.querySelectorAll('#adminHmAbsTiles .tab-launcher-tile').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-hmf') === (clsCode || 'ALL'));
+      });
+    }
+
+    function focusHmAbsGradeFilter(gradeDigit) {
+      const firstInGrade = DEFAULT_CLASSES.find(c => c.startsWith(gradeDigit + '-'));
+      if (firstInGrade) focusHmAbsClassFilter(firstInGrade);
+      document.querySelectorAll('#adminHmAbsTiles .tab-launcher-tile').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-hmf') === gradeDigit);
+      });
+    }
+
+    function setHolidayDateToday() {
+      const inp = document.getElementById('hmHolidayDate');
+      if (inp) inp.value = getLocalTodayStr();
+    }
+
+    function quickPresetHoliday(reasonText) {
+      const rInp = document.getElementById('hmHolidayReason');
+      if (rInp) {
+        rInp.value = reasonText;
+        rInp.focus();
+      }
+    }
+
+
+    /* === DESIGN STUDIO, TEMPLATES & MAINTENANCE ENGINE === */
+    const UI_THEME_PRESETS = [
+      { id: 'royal-navy', name: 'Royal Navy & Gold', primary: '#0b2545', primaryDark: '#071a33', accent: '#c89b3c', bg: '#f4f6fb' },
+      { id: 'emerald-kerala', name: 'Emerald Green', primary: '#064e3b', primaryDark: '#022c22', accent: '#d97706', bg: '#f0fdf4' },
+      { id: 'indigo-aurora', name: 'Indigo & Sky', primary: '#1e1b4b', primaryDark: '#0f0c29', accent: '#0ea5e9', bg: '#eef2ff' },
+      { id: 'crimson-scholar', name: 'Maroon & Gold', primary: '#7f1d1d', primaryDark: '#450a0a', accent: '#eab308', bg: '#fef2f2' },
+      { id: 'ocean-teal', name: 'Ocean Teal', primary: '#115e59', primaryDark: '#042f2e', accent: '#f59e0b', bg: '#f0fdfa' },
+      { id: 'slate-executive', name: 'Executive Slate', primary: '#1e293b', primaryDark: '#0f172a', accent: '#38bdf8', bg: '#f8fafc' }
+    ];
+
+    const UI_LAYOUT_TEMPLATES = [
+      { id: 'classic', name: 'Classic Institutional', desc: 'Clean structured school register view' },
+      { id: 'modern', name: 'Modern Pill & Card', desc: 'Rounded soft shadows & pill buttons' },
+      { id: 'glass', name: 'Glassmorphism Pro', desc: 'Translucent frosted cards & depth' },
+      { id: 'compact', name: 'Compact High-Density', desc: 'Fits maximum rows on screen' },
+      { id: 'dark', name: 'Midnight Dark Mode', desc: 'Eye-friendly dark slate interface' }
+    ];
+
+    function darkenHexColor(hex, factor = 0.72) {
+      const clean = String(hex || '#0b2545').replace('#', '');
+      if (clean.length !== 6) return '#071a33';
+      const r = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(0, 2), 16) * factor)));
+      const g = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(2, 4), 16) * factor)));
+      const b = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(4, 6), 16) * factor)));
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function applyUiThemeAndTemplate() {
+      const cfg = appState.uiThemeConfig || {
+        presetId: 'royal-navy',
+        templateId: 'classic',
+        primary: '#0b2545',
+        primaryDark: '#071a33',
+        accent: '#c89b3c',
+        bg: '#f4f6fb'
+      };
+      const primary = cfg.primary || '#0b2545';
+      const primaryDark = cfg.primaryDark || darkenHexColor(primary, 0.72);
+      const accent = cfg.accent || '#c89b3c';
+      const bg = cfg.bg || '#f4f6fb';
+      const tpl = cfg.templateId || 'classic';
+
+      const root = document.documentElement;
+      root.style.setProperty('--primary', primary);
+      root.style.setProperty('--primary-dark', primaryDark);
+      root.style.setProperty('--accent', accent);
+      if (tpl !== 'dark') {
+        root.style.setProperty('--bg', bg);
+      }
+
+      const hdr = document.querySelector('.app-header');
+      if (hdr) {
+        hdr.style.background = `linear-gradient(135deg, ${primaryDark} 0%, ${primary} 70%, ${primaryDark} 100%)`;
+        hdr.style.borderBottomColor = accent;
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', primary);
+
+      document.body.classList.remove('tpl-classic', 'tpl-modern', 'tpl-glass', 'tpl-compact', 'tpl-dark');
+      document.body.classList.add('tpl-' + tpl);
+    }
+
+    function isMaintenanceActive() {
+      return Boolean(appState.maintenanceConfig && appState.maintenanceConfig.enabled === true);
+    }
+
+    function applyMaintenanceState() {
+      const active = isMaintenanceActive();
+      const mc = appState.maintenanceConfig || {};
+      const strip = document.getElementById('adminMaintActiveStrip');
+      if (strip) strip.classList.toggle('show', active);
+
+      const banner = document.getElementById('loginMaintenanceBanner');
+      const roleCard = document.getElementById('loginRoleSelectionCard');
+      if (banner) {
+        if (active) {
+          banner.style.display = 'block';
+          const tEl = document.getElementById('loginMaintTitle');
+          const mEl = document.getElementById('loginMaintMessage');
+          const eEl = document.getElementById('loginMaintEta');
+          if (tEl) tEl.textContent = mc.title || 'System Under Maintenance';
+          if (mEl) mEl.textContent = mc.message || 'App is temporarily paused for maintenance.';
+          if (eEl) {
+            if (mc.eta && String(mc.eta).trim()) {
+              eEl.style.display = 'inline-block';
+              eEl.textContent = 'Expected Resume: ' + mc.eta;
+            } else {
+              eEl.style.display = 'none';
+            }
+          }
+          if (roleCard) {
+            roleCard.style.opacity = '0.52';
+            roleCard.style.pointerEvents = 'none';
+          }
+        } else {
+          banner.style.display = 'none';
+          if (roleCard) {
+            roleCard.style.opacity = '1';
+            roleCard.style.pointerEvents = 'auto';
+          }
+        }
+      }
+
+      // If non-admin is currently logged in while maintenance gets enabled via cloud sync, pause immediately
+      if (active && appState.session && appState.session.role !== 'ADMIN') {
+        logoutUser();
+        toast(mc.title || 'App paused for maintenance by Administrator');
+      }
+    }
+
+    function renderAdminDesignAndMaintStudio() {
+      if (!isAdmin()) return;
+      const cfg = appState.uiThemeConfig || {};
+      const mc = appState.maintenanceConfig || {};
+
+      // Maintenance inputs
+      const cb = document.getElementById('adminMaintEnabledCb');
+      const pill = document.getElementById('adminMaintStatusPill');
+      const tInp = document.getElementById('adminMaintTitleInput');
+      const mInp = document.getElementById('adminMaintMsgInput');
+      const eInp = document.getElementById('adminMaintEtaInput');
+
+      if (cb) cb.checked = Boolean(mc.enabled);
+      if (pill) {
+        pill.textContent = mc.enabled ? 'PAUSED (MAINTENANCE)' : 'LIVE / ACTIVE';
+        pill.className = 'status-pill ' + (mc.enabled ? 'pill-missing' : 'pill-recorded');
+      }
+      if (tInp && document.activeElement !== tInp) tInp.value = mc.title || '';
+      if (mInp && document.activeElement !== mInp) mInp.value = mc.message || '';
+      if (eInp && document.activeElement !== eInp) eInp.value = mc.eta || '';
+
+      // Theme Swatches
+      const swatchGrid = document.getElementById('adminThemeSwatchGrid');
+      if (swatchGrid) {
+        swatchGrid.innerHTML = UI_THEME_PRESETS.map(p => {
+          const isAct = (cfg.presetId || 'royal-navy') === p.id ? 'active' : '';
+          return `
+            <button type="button" class="theme-swatch-btn ${isAct}" onclick="selectThemePreset('${p.id}')">
+              <div class="swatch-dots">
+                <span class="swatch-dot" style="background:${p.primary};"></span>
+                <span class="swatch-dot" style="background:${p.accent};"></span>
+                <span class="swatch-dot" style="background:${p.bg};"></span>
+              </div>
+              <span style="font-size:11.5px; font-weight:800;">${escapeHtmlSafe(p.name)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Color pickers
+      const pCol = document.getElementById('cfgPrimaryColor');
+      const aCol = document.getElementById('cfgAccentColor');
+      const bCol = document.getElementById('cfgBgColor');
+      if (pCol) pCol.value = cfg.primary || '#0b2545';
+      if (aCol) aCol.value = cfg.accent || '#c89b3c';
+      if (bCol) bCol.value = cfg.bg || '#f4f6fb';
+
+      // Templates
+      const tplGrid = document.getElementById('adminTemplateChoiceGrid');
+      if (tplGrid) {
+        tplGrid.innerHTML = UI_LAYOUT_TEMPLATES.map(t => {
+          const isAct = (cfg.templateId || 'classic') === t.id ? 'active' : '';
+          return `
+            <button type="button" class="template-choice-btn ${isAct}" onclick="selectLayoutTemplate('${t.id}')">
+              <strong style="font-size:12px;">${escapeHtmlSafe(t.name)}</strong>
+              <span style="font-size:10px; color:var(--muted); font-weight:600; line-height:1.25;">${escapeHtmlSafe(t.desc)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function selectThemePreset(presetId) {
+      const found = UI_THEME_PRESETS.find(p => p.id === presetId);
+      if (!found) return;
+      appState.uiThemeConfig = {
+        ...(appState.uiThemeConfig || {}),
+        presetId: found.id,
+        primary: found.primary,
+        primaryDark: found.primaryDark,
+        accent: found.accent,
+        bg: found.bg
+      };
+      applyUiThemeAndTemplate();
+      renderAdminDesignAndMaintStudio();
+    }
+
+    function previewCustomColors() {
+      const p = (document.getElementById('cfgPrimaryColor') && document.getElementById('cfgPrimaryColor').value) || '#0b2545';
+      const a = (document.getElementById('cfgAccentColor') && document.getElementById('cfgAccentColor').value) || '#c89b3c';
+      const b = (document.getElementById('cfgBgColor') && document.getElementById('cfgBgColor').value) || '#f4f6fb';
+      appState.uiThemeConfig = {
+        ...(appState.uiThemeConfig || {}),
+        presetId: 'custom',
+        primary: p,
+        primaryDark: darkenHexColor(p, 0.72),
+        accent: a,
+        bg: b
+      };
+      applyUiThemeAndTemplate();
+    }
+
+    function selectLayoutTemplate(tplId) {
+      appState.uiThemeConfig = {
+        ...(appState.uiThemeConfig || {}),
+        templateId: tplId
+      };
+      applyUiThemeAndTemplate();
+      renderAdminDesignAndMaintStudio();
+    }
+
+    function saveAppDesignByAdmin() {
+      if (!isAdmin()) { toast('Only Administrator can save design settings'); return; }
+      applyUiThemeAndTemplate();
+      syncSection('uiThemeConfig', appState.uiThemeConfig);
+      toast('App theme & template saved & synced to all devices');
+    }
+
+    function resetAppDesignByAdmin() {
+      if (!isAdmin()) return;
+      appState.uiThemeConfig = {
+        presetId: 'royal-navy',
+        templateId: 'classic',
+        primary: '#0b2545',
+        primaryDark: '#071a33',
+        accent: '#c89b3c',
+        bg: '#f4f6fb'
+      };
+      applyUiThemeAndTemplate();
+      renderAdminDesignAndMaintStudio();
+      syncSection('uiThemeConfig', appState.uiThemeConfig);
+      toast('Reset to Royal Navy Classic design');
+    }
+
+    function saveMaintenanceSettingsByAdmin() {
+      if (!isAdmin()) { toast('Only Administrator can control maintenance mode'); return; }
+      const enabled = Boolean(document.getElementById('adminMaintEnabledCb') && document.getElementById('adminMaintEnabledCb').checked);
+      const title = (document.getElementById('adminMaintTitleInput').value || '').trim() || 'അപ്ലിക്കേഷൻ അപ്ഡേറ്റ് / മെയിന്റനൻസ് നടക്കുന്നു';
+      const message = (document.getElementById('adminMaintMsgInput').value || '').trim() || 'സാങ്കേതിക നവീകരണ പ്രവർത്തനങ്ങൾ നടക്കുന്നതിനാൽ അപ്ലിക്കേഷൻ താൽക്കാലികമായി നിർത്തിവച്ചിരിക്കുന്നു.';
+      const eta = (document.getElementById('adminMaintEtaInput').value || '').trim();
+
+      appState.maintenanceConfig = { enabled, title, message, eta };
+      syncSection('maintenanceConfig', appState.maintenanceConfig);
+      applyMaintenanceState();
+      renderAdminDesignAndMaintStudio();
+      toast(enabled ? 'Maintenance Mode ENABLED — Users notified & paused' : 'Maintenance Mode DISABLED — App is now Live');
+    }
+
   </script>
 </body>
 </html>
