@@ -1536,6 +1536,40 @@
           </div>
         </div>
 
+        <div class="card" id="adminAbsentAlertLogCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+            <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin:0;">Daily Absent Message Sent Log (Admin Only)</h2>
+            <span id="adminAbsentAlertCountBadge" style="font-size:11px; font-weight:800; color:var(--present-fg);">Sent: 0 / Absent: 0</span>
+          </div>
+          <p class="hint-text" style="margin-bottom:8px;">See which absent students received a WhatsApp alert on each date, who sent it, and when.</p>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <label>Date</label>
+              <input type="date" id="adminAbsentAlertDate" onchange="renderAdminAbsentAlertLog()" style="min-height:36px; padding:5px 7px; font-size:12.5px;" />
+            </div>
+            <div>
+              <label>Class</label>
+              <select id="adminAbsentAlertClass" class="field-select" onchange="renderAdminAbsentAlertLog()" style="min-height:36px; padding:5px 7px; font-size:12.5px;"></select>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+            <button type="button" class="btn-outline btn-sm" style="min-height:28px; padding:2px 8px; font-size:10.5px;" onclick="clearAbsentAlertLogsByAdmin()">Clear Day Log</button>
+          </div>
+          <div class="att-table-wrap" style="max-height:220px; overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Class</th>
+                  <th>Absent Student</th>
+                  <th>Sent By</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="adminAbsentAlertBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="card" id="adminLoginAndClassOverviewCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Live Users, Devices &amp; Login/Logout Log (Admin Only)</h2>
           <p class="hint-text" style="margin-bottom:8px;">See who is live now, which device was used, and login &amp; logout timestamps.</p>
@@ -1794,6 +1828,7 @@
       tabPermissions: 'psaups_simple_tab_perms_v1',
       loginLogs: 'psaups_simple_login_logs_v1',
       activeSessions: 'psaups_simple_active_sessions_v1',
+      absentAlertLogs: 'psaups_simple_absent_alert_logs_v1',
       session: 'psaups_simple_session_v1'
     };
 
@@ -1881,6 +1916,7 @@
       },
       loginLogs: [],
       activeSessions: {},
+      absentAlertLogs: [],
       session: null
     };
 
@@ -1979,6 +2015,7 @@
         localStorage.setItem(KEYS.tabPermissions, JSON.stringify(appState.tabPermissions));
         localStorage.setItem(KEYS.loginLogs, JSON.stringify(appState.loginLogs || []));
         localStorage.setItem(KEYS.activeSessions, JSON.stringify(appState.activeSessions || {}));
+        localStorage.setItem(KEYS.absentAlertLogs, JSON.stringify(appState.absentAlertLogs || []));
         if (!skipUpdatedBadge) recordLastUpdated();
       } catch (err) {
         toast('Storage full on device. Use a smaller logo image.');
@@ -2041,7 +2078,7 @@
         db = firebase.firestore();
         setSyncPill('Cloud Synced', false);
 
-        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword', 'submitNoticeConfig', 'allowTeacherPinChange', 'loginLogs', 'activeSessions'].forEach(sec => {
+        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword', 'submitNoticeConfig', 'allowTeacherPinChange', 'loginLogs', 'activeSessions', 'absentAlertLogs'].forEach(sec => {
           db.collection('psaups_simple_v1').doc(sec).onSnapshot(snap => {
             if (!snap.exists) return;
             const rawDoc = snap.data() || {};
@@ -2133,6 +2170,15 @@
         if (appState.notices.length !== beforeLen) changed = true;
       }
 
+      if (Array.isArray(appState.absentAlertLogs)) {
+        const beforeAl = appState.absentAlertLogs.length;
+        appState.absentAlertLogs = appState.absentAlertLogs.filter(al => {
+          if (!al || !al.date) return true;
+          return !isBeforeLaunchDate(String(al.date));
+        });
+        if (appState.absentAlertLogs.length !== beforeAl) changed = true;
+      }
+
       // Remove default sample demo student entries (st-1..st-5)
       const sampleIds = new Set(['st-1', 'st-2', 'st-3', 'st-4', 'st-5']);
       if (Array.isArray(appState.students)) {
@@ -2217,11 +2263,15 @@
         const rawAct = JSON.parse(localStorage.getItem(KEYS.activeSessions));
         appState.activeSessions = (rawAct && typeof rawAct === 'object') ? rawAct : {};
       } catch { appState.activeSessions = {}; }
+      try {
+        const rawAlerts = JSON.parse(localStorage.getItem(KEYS.absentAlertLogs));
+        appState.absentAlertLogs = Array.isArray(rawAlerts) ? rawAlerts : [];
+      } catch { appState.absentAlertLogs = []; }
       try { appState.session = JSON.parse(localStorage.getItem(KEYS.session)) || null; } catch { appState.session = null; }
 
       const rawToday = getLocalTodayStr();
       const effectiveToday = rawToday < OFFICIAL_LAUNCH_DATE ? OFFICIAL_LAUNCH_DATE : rawToday;
-      ['attDate', 'mdmsDate', 'hmHolidayDate', 'hmResetAttDate', 'hmSummaryDate', 'hmStaffAttDate', 'adminClassStatusDate'].forEach(id => {
+      ['attDate', 'mdmsDate', 'hmHolidayDate', 'hmResetAttDate', 'hmSummaryDate', 'hmStaffAttDate', 'adminClassStatusDate', 'adminAbsentAlertDate'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.min = OFFICIAL_LAUNCH_DATE;
@@ -2468,6 +2518,8 @@
       if (hmAbsSel) hmAbsSel.innerHTML = `<option value="ALL">All Classes (5-A to 7-D)</option>` + opts;
       const hmSearchSel = document.getElementById('hmSearchClassSelect');
       if (hmSearchSel) hmSearchSel.innerHTML = `<option value="ALL">All Classes (5-A to 7-D)</option>` + opts;
+      const admAlertClsSel = document.getElementById('adminAbsentAlertClass');
+      if (admAlertClsSel) admAlertClsSel.innerHTML = `<option value="ALL">All Classes</option>` + opts;
 
       const mInp = document.getElementById('monthlyMonthInput');
       if (mInp && !mInp.value) {
@@ -2794,9 +2846,7 @@
       const validIds = new Set(ALL_MANAGEABLE_TABS.map(t => t.id));
       const filterValid = arr => (Array.isArray(arr) ? arr.filter(id => validIds.has(id)) : []);
       let teacherTabs = filterValid(perms.TEACHER);
-      if (appState.allowTeacherPinChange !== false) {
-        if (!teacherTabs.includes('teacherPinTab')) teacherTabs.push('teacherPinTab');
-      } else {
+      if (appState.allowTeacherPinChange === false) {
         teacherTabs = teacherTabs.filter(id => id !== 'teacherPinTab');
       }
       const tabMap = {
@@ -2879,12 +2929,8 @@
       const perms = appState.tabPermissions || DEFAULT_TAB_PERMISSIONS;
       const validIds = new Set(ALL_MANAGEABLE_TABS.map(t => t.id));
       let allowed = Array.isArray(perms[role]) ? perms[role].filter(id => validIds.has(id)) : (DEFAULT_TAB_PERMISSIONS[role] || []);
-      if (role === 'TEACHER') {
-        if (appState.allowTeacherPinChange !== false) {
-          if (!allowed.includes('teacherPinTab')) allowed = [...allowed, 'teacherPinTab'];
-        } else {
-          allowed = allowed.filter(id => id !== 'teacherPinTab');
-        }
+      if (role === 'TEACHER' && appState.allowTeacherPinChange === false) {
+        allowed = allowed.filter(id => id !== 'teacherPinTab');
       }
       return allowed.includes(tabId);
     }
@@ -3241,8 +3287,12 @@ Status: *Absent*`
         const tr = document.createElement('tr');
         tr.className = st === 'Absent' ? 'att-row-absent' : 'att-row-present';
         const hasChildWa = Boolean(String(s.phone || '').replace(/\D/g, ''));
+        const alertLogMatch = st === 'Absent' ? getAbsentAlertLogForStudent(dateStr, s.id, s.classDiv || clsDiv) : null;
+        const sentTag = alertLogMatch
+          ? `<span style="display:inline-block; padding:1px 5px; border-radius:999px; font-size:9.5px; font-weight:800; background:#dcfce7; color:#15803d; border:1px solid #86efac;" title="Sent at ${escapeHtmlSafe(alertLogMatch.sentAt || '')}">Sent</span>`
+          : '';
         const alertBtn = st === 'Absent'
-          ? `<span class="wa-send-cell"><span class="wa-send-label">${hasChildWa ? escapeHtmlSafe(s.phone) : 'No No.'}</span><a href="${buildAbsentWaLink(s, dateStr)}" target="_blank" rel="noopener" class="btn btn-sm btn-wa">WhatsApp</a></span>`
+          ? `<span class="wa-send-cell"><span class="wa-send-label">${hasChildWa ? escapeHtmlSafe(s.phone) : 'No No.'}</span>${sentTag}<button type="button" class="btn btn-sm btn-wa" onclick="sendAbsentWhatsAppAlert('${escapeHtmlSafe(s.id)}', '${escapeHtmlSafe(dateStr)}', '${escapeHtmlSafe(clsDiv)}')">WhatsApp</button></span>`
           : `<span style="color:var(--muted);">-</span>`;
 
         const statusBtns = isReadOnly
@@ -5505,18 +5555,25 @@ Status: *Absent*`
       const roleSel = document.getElementById('adminPermRoleSelect');
       const targetRole = (roleSel && roleSel.value) || 'MDMS';
       const checkedTabs = Array.from(document.querySelectorAll('.role-tab-perm-cb:checked')).map(cb => cb.value);
+      if (targetRole === 'HM') {
+        checkedTabs.splice(0, checkedTabs.length, ...checkedTabs.filter(id => id !== 'attendanceTab'));
+      }
 
       appState.tabPermissions = {
-        TEACHER: getEffectiveRoleTabs('TEACHER'),
-        HM: getEffectiveRoleTabs('HM'),
-        MDMS: getEffectiveRoleTabs('MDMS'),
-        [targetRole]: checkedTabs
+        TEACHER: targetRole === 'TEACHER' ? [...checkedTabs] : [...getEffectiveRoleTabs('TEACHER')],
+        HM: targetRole === 'HM' ? [...checkedTabs] : [...getEffectiveRoleTabs('HM')],
+        MDMS: targetRole === 'MDMS' ? [...checkedTabs] : [...getEffectiveRoleTabs('MDMS')]
       };
+      if (targetRole === 'TEACHER') {
+        appState.allowTeacherPinChange = checkedTabs.includes('teacherPinTab');
+        syncSection('allowTeacherPinChange', appState.allowTeacherPinChange);
+      }
       syncSection('tabPermissions', appState.tabPermissions);
       if (appState.session && appState.session.role === targetRole) {
         applySession();
       }
-      toast(`Updated tab access for ${targetRole}`);
+      renderAdminTabPermissions();
+      toast(`Saved ${checkedTabs.length} tab(s) for ${targetRole}`);
     }
 
     function resetRoleTabPermissions() {
@@ -5528,11 +5585,14 @@ Status: *Absent*`
       const targetRole = (roleSel && roleSel.value) || 'MDMS';
       const defaults = DEFAULT_TAB_PERMISSIONS[targetRole] || [];
       appState.tabPermissions = {
-        TEACHER: getEffectiveRoleTabs('TEACHER'),
-        HM: getEffectiveRoleTabs('HM'),
-        MDMS: getEffectiveRoleTabs('MDMS'),
-        [targetRole]: [...defaults]
+        TEACHER: targetRole === 'TEACHER' ? [...defaults] : [...getEffectiveRoleTabs('TEACHER')],
+        HM: targetRole === 'HM' ? [...defaults] : [...getEffectiveRoleTabs('HM')],
+        MDMS: targetRole === 'MDMS' ? [...defaults] : [...getEffectiveRoleTabs('MDMS')]
       };
+      if (targetRole === 'TEACHER') {
+        appState.allowTeacherPinChange = defaults.includes('teacherPinTab');
+        syncSection('allowTeacherPinChange', appState.allowTeacherPinChange);
+      }
       syncSection('tabPermissions', appState.tabPermissions);
       renderAdminTabPermissions();
       toast(`Reset ${targetRole} tabs to default`);
@@ -6174,6 +6234,149 @@ Status: *Absent*`
       toast(`PIN updated for Class ${clsDiv}`);
     }
 
+
+    function getAbsentAlertLogForStudent(dateStr, studentId, clsDiv) {
+      const list = Array.isArray(appState.absentAlertLogs) ? appState.absentAlertLogs : [];
+      const targetCls = normalizeClassDiv(clsDiv);
+      return list.find(item =>
+        item &&
+        String(item.date || '') === String(dateStr || '') &&
+        String(item.studentId || '') === String(studentId || '') &&
+        (!targetCls || normalizeClassDiv(item.classDiv) === targetCls)
+      ) || null;
+    }
+
+    function sendAbsentWhatsAppAlert(studentId, dateStr, clsDiv) {
+      const s = (appState.students || []).find(x => String(x.id) === String(studentId));
+      if (!s) {
+        toast('Student not found');
+        return;
+      }
+      const cleanDate = dateStr || getLocalTodayStr();
+      const cleanCls = normalizeClassDiv(clsDiv || s.classDiv || '');
+      const waUrl = buildAbsentWaLink(s, cleanDate);
+      const sentStamp = formatNowStamp();
+      const senderName = (appState.session && appState.session.userName) ? appState.session.userName : (appState.session ? appState.session.role : 'Staff');
+      const senderRole = (appState.session && appState.session.role) ? appState.session.role : '';
+
+      if (!Array.isArray(appState.absentAlertLogs)) appState.absentAlertLogs = [];
+      const rec = {
+        id: 'wal-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        date: cleanDate,
+        classDiv: cleanCls,
+        studentId: s.id,
+        rollNo: s.rollNo || '',
+        admissionNo: s.admissionNo || '',
+        studentName: s.name || '',
+        gender: isFemaleStudent(s) ? 'F' : 'M',
+        phone: s.phone || '',
+        sentBy: senderName,
+        senderRole,
+        sentAt: sentStamp,
+        isoTime: new Date().toISOString()
+      };
+      appState.absentAlertLogs.unshift(rec);
+      appState.absentAlertLogs = appState.absentAlertLogs.slice(0, 500);
+      syncSection('absentAlertLogs', appState.absentAlertLogs);
+      renderAttendanceTab();
+      if (isAdmin()) renderAdminAbsentAlertLog();
+
+      try {
+        const win = window.open(waUrl, '_blank', 'noopener');
+        if (!win) {
+          window.location.href = waUrl;
+        }
+      } catch {
+        window.location.href = waUrl;
+      }
+    }
+
+    function clearAbsentAlertLogsByAdmin() {
+      if (!isAdmin()) {
+        toast('Only Administrator can clear absent message logs');
+        return;
+      }
+      appState.absentAlertLogs = [];
+      syncSection('absentAlertLogs', appState.absentAlertLogs);
+      renderAdminAbsentAlertLog();
+      toast('Absent message log cleared');
+    }
+
+    function renderAdminAbsentAlertLog() {
+      if (!isAdmin()) return;
+      const bodyEl = document.getElementById('adminAbsentAlertBody');
+      const badgeEl = document.getElementById('adminAbsentAlertCountBadge');
+      const dateInp = document.getElementById('adminAbsentAlertDate');
+      const clsSel = document.getElementById('adminAbsentAlertClass');
+      if (!bodyEl) return;
+
+      const rawToday = getLocalTodayStr();
+      const defDate = rawToday < OFFICIAL_LAUNCH_DATE ? OFFICIAL_LAUNCH_DATE : rawToday;
+      if (dateInp) {
+        dateInp.min = OFFICIAL_LAUNCH_DATE;
+        if (!dateInp.value) dateInp.value = defDate;
+      }
+      const targetDate = (dateInp && dateInp.value) || defDate;
+      const targetCls = (clsSel && clsSel.value) || 'ALL';
+
+      const allLogs = Array.isArray(appState.absentAlertLogs) ? appState.absentAlertLogs : [];
+      const dayMatches = allLogs.filter(item => {
+        if (!item || String(item.date || '') !== targetDate) return false;
+        if (targetCls !== 'ALL' && normalizeClassDiv(item.classDiv) !== normalizeClassDiv(targetCls)) return false;
+        return true;
+      });
+
+      // Deduplicate by student + class on that date, keeping latest sent time & count
+      const byStudent = new Map();
+      dayMatches.forEach(item => {
+        const key = `${normalizeClassDiv(item.classDiv)}__${String(item.studentId || item.studentName)}`;
+        const prev = byStudent.get(key);
+        if (!prev) {
+          byStudent.set(key, { ...item, sendCount: 1 });
+        } else {
+          prev.sendCount += 1;
+        }
+      });
+      const uniqueSent = Array.from(byStudent.values()).sort((a, b) => {
+        const cCmp = String(a.classDiv || '').localeCompare(String(b.classDiv || ''));
+        if (cCmp !== 0) return cCmp;
+        return (parseInt(a.rollNo, 10) || 999) - (parseInt(b.rollNo, 10) || 999);
+      });
+
+      // Also check total absent students recorded on that date/class to show Sent vs Pending
+      let totalAbsentOnDay = 0;
+      const classesToCheck = targetCls === 'ALL' ? DEFAULT_CLASSES : [normalizeClassDiv(targetCls)];
+      classesToCheck.forEach(cd => {
+        const map = (appState.attendance && appState.attendance[`${targetDate}__${cd}`]) || {};
+        const stuList = getClassStudents(cd);
+        stuList.forEach(st => {
+          if (map[st.id] === 'Absent') totalAbsentOnDay++;
+        });
+      });
+
+      if (badgeEl) {
+        badgeEl.textContent = `Sent: ${uniqueSent.length} / Absent: ${totalAbsentOnDay}`;
+      }
+
+      if (!uniqueSent.length) {
+        bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No absent messages sent on ${escapeHtmlSafe(targetDate)}</td></tr>`;
+        return;
+      }
+
+      bodyEl.innerHTML = uniqueSent.map(item => {
+        const countBadge = item.sendCount > 1 ? ` <span style="font-size:10px; color:var(--primary); font-weight:800;">(${item.sendCount}x)</span>` : '';
+        const phTxt = item.phone ? `<br><span style="font-size:10.5px; color:#15803d; font-weight:700;">${escapeHtmlSafe(item.phone)}</span>` : '';
+        return `
+          <tr>
+            <td><strong>${escapeHtmlSafe(item.classDiv || '-')}</strong></td>
+            <td class="wrap-cell"><strong>${escapeHtmlSafe(item.rollNo ? item.rollNo + '. ' : '')}${escapeHtmlSafe(item.studentName || '-')}</strong> [${escapeHtmlSafe(item.gender || '')}]${phTxt}</td>
+            <td class="wrap-cell" style="font-size:10.5px;">${escapeHtmlSafe(item.sentBy || 'Teacher')}</td>
+            <td class="wrap-cell" style="font-size:10.5px;">${escapeHtmlSafe(item.sentAt || '-')}${countBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function clearLoginLogsByAdmin() {
       if (!isAdmin()) { toast('Only Administrator can clear login logs'); return; }
       appState.loginLogs = [];
@@ -6287,6 +6490,7 @@ Status: *Absent*`
           `;
         }).join('');
       }
+      renderAdminAbsentAlertLog();
     }
 
     function renderAll() {
