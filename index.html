@@ -223,6 +223,65 @@
     }
     .role-panel.active { display: block; }
 
+    .role-contact-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      margin: 0 0 10px;
+      padding: 9px 10px;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      background: #eff6ff;
+      color: var(--text);
+    }
+    .role-contact-icon {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: #dbeafe;
+      font-size: 15px;
+    }
+    .role-contact-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.25;
+    }
+    .role-contact-phone {
+      margin-top: 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .teacher-login-contact-card {
+      min-height: 50px;
+    }
+    .teacher-login-contact-card .role-contact-name,
+    .teacher-login-contact-card .role-contact-phone {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    body.tpl-dark .role-contact-card {
+      background: #172554;
+      border-color: #3b82f6;
+      color: #e2e8f0;
+    }
+    body.tpl-dark .role-contact-icon {
+      background: #1e3a8a;
+    }
+    body.tpl-dark .role-contact-name {
+      color: #f8fafc;
+    }
+    body.tpl-dark .role-contact-phone {
+      color: #cbd5e1;
+    }
+
     .form-group { margin-bottom: 10px; }
     label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
 
@@ -537,10 +596,129 @@
       font-size:13px;
       border-width:2px;
     }
+    /* Mobile: keep the complete attendance row inside the phone viewport.
+       No horizontal scrolling is required for Roll + Name + P/A + WhatsApp. */
     @media (max-width: 767px) {
-      #attendanceBody tr.att-student-row > td { padding:12px 7px; }
-      #attendanceBody .student-name-cell { min-width:145px; }
-      #attendanceBody .att-btn { min-width:52px; min-height:44px; }
+      #attendanceTab .att-table-wrap {
+        overflow-x: hidden;
+        width: 100%;
+        max-width: 100%;
+      }
+      #attendanceTab .att-table-wrap table {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        table-layout: fixed;
+        font-size: 10px;
+      }
+      #attendanceTab .att-table-wrap th,
+      #attendanceTab .att-table-wrap td {
+        padding: 7px 3px;
+        white-space: normal;
+        overflow: hidden;
+        vertical-align: middle;
+      }
+      #attendanceTab .att-table-wrap th {
+        font-size: 9.5px;
+        line-height: 1.15;
+      }
+      #attendanceTab .att-table-wrap th:nth-child(1),
+      #attendanceTab .att-table-wrap td:nth-child(1) {
+        width: 13%;
+        text-align: center;
+      }
+      #attendanceTab .att-table-wrap th:nth-child(2),
+      #attendanceTab .att-table-wrap td:nth-child(2) {
+        width: 40%;
+      }
+      #attendanceTab .att-table-wrap th:nth-child(3),
+      #attendanceTab .att-table-wrap td:nth-child(3) {
+        width: 20%;
+        text-align: center;
+      }
+      #attendanceTab .att-table-wrap th:nth-child(4),
+      #attendanceTab .att-table-wrap td:nth-child(4) {
+        width: 27%;
+        text-align: center;
+      }
+      #attendanceBody tr.att-student-row > td {
+        padding: 8px 3px;
+        border-top-width: 1.5px;
+        border-bottom-width: 1.5px;
+      }
+      #attendanceBody .student-roll-badge {
+        min-width: 27px;
+        min-height: 27px;
+        padding: 2px 4px;
+        border-radius: 7px;
+        font-size: 10px;
+      }
+      #attendanceBody .student-name-cell {
+        min-width: 0;
+        max-width: none;
+        line-height: 1.2;
+      }
+      #attendanceBody .student-name-cell strong {
+        font-size: 10.5px;
+        overflow-wrap: anywhere;
+      }
+      #attendanceBody .student-name-cell span {
+        font-size: 8.5px !important;
+        margin-left: 2px !important;
+        padding: 1px 3px !important;
+      }
+      #attendanceBody .status-group {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        gap: 3px;
+        justify-content: center;
+        width: 100%;
+      }
+      #attendanceBody .att-btn {
+        width: 31px;
+        min-width: 31px;
+        max-width: 31px;
+        height: 31px;
+        min-height: 31px;
+        padding: 0;
+        border-width: 1.5px;
+        border-radius: 7px;
+        font-size: 10px;
+      }
+      #attendanceBody .status-group > span {
+        max-width: 58px;
+        min-height: 28px !important;
+        padding: 0 4px !important;
+        font-size: 8.5px !important;
+        overflow: hidden;
+      }
+      #attendanceBody .wa-send-cell {
+        width: 100%;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 3px;
+        white-space: nowrap;
+      }
+      #attendanceBody .wa-send-label {
+        display: none;
+      }
+      #attendanceBody .wa-send-cell .btn-wa {
+        min-width: 0;
+        width: auto;
+        min-height: 31px;
+        height: 31px;
+        padding: 4px 6px;
+        border-radius: 7px;
+        font-size: 9.5px;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      #attendanceBody .wa-send-cell .status-sent,
+      #attendanceBody .wa-send-cell > span[title] {
+        font-size: 8px !important;
+        padding: 1px 3px !important;
+      }
     }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
@@ -1352,7 +1530,13 @@
           </div>
           <div class="form-group" style="margin-bottom:8px;">
             <label>Class Teacher</label>
-            <div id="loginTeacherNamePreview" style="padding:8px 10px; border-radius:10px; background:#e6eef8; border:1px solid #cbd5e1; font-size:13px; font-weight:800; color:var(--primary-dark);">Class Teacher</div>
+            <div id="loginTeacherNamePreview" class="role-contact-card teacher-login-contact-card">
+              <div class="role-contact-icon">&#128105;&#8205;&#127979;</div>
+              <div style="min-width:0;">
+                <div class="role-contact-name" id="loginTeacherDisplayName">Class Teacher</div>
+                <div class="role-contact-phone" id="loginTeacherDisplayClass">Class 7-C</div>
+              </div>
+            </div>
           </div>
           <div class="form-group">
             <label>4-Digit PIN</label>
@@ -1366,6 +1550,13 @@
 
         <form id="panel-HM" class="role-panel" onsubmit="handleLogin(event, 'HM')">
           <h3 style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary-dark);">Head Teacher (HM) Login</h3>
+          <div class="role-contact-card" id="hmLoginContactCard">
+            <div class="role-contact-icon">&#127979;</div>
+            <div>
+              <div class="role-contact-name" id="hmLoginContactName">Head Teacher (HM)</div>
+              <div class="role-contact-phone" id="hmLoginContactPhone">Mobile: Not set</div>
+            </div>
+          </div>
           <div class="form-group">
             <label>4-Digit PIN</label>
             <div class="pin-input-wrap">
@@ -1378,6 +1569,13 @@
 
         <form id="panel-MDMS" class="role-panel" onsubmit="handleLogin(event, 'MDMS')">
           <h3 style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary-dark);">MDMS Login (Read-Only)</h3>
+          <div class="role-contact-card" id="mdmsLoginContactCard">
+            <div class="role-contact-icon">&#127858;</div>
+            <div>
+              <div class="role-contact-name" id="mdmsLoginContactName">MDMS Coordinator</div>
+              <div class="role-contact-phone" id="mdmsLoginContactPhone">Mobile: Not set</div>
+            </div>
+          </div>
           <div class="form-group">
             <label>4-Digit PIN</label>
             <div class="pin-input-wrap">
@@ -3593,7 +3791,12 @@
       const matched = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === clsDiv);
       const el = document.getElementById('loginTeacherNamePreview');
       if (el) {
-        el.textContent = matched && matched.name ? `${matched.name} (${clsDiv})` : `Class ${clsDiv} Teacher`;
+        const nameEl = document.getElementById('loginTeacherDisplayName');
+        const classEl = document.getElementById('loginTeacherDisplayClass');
+        const teacherName = matched && matched.name ? matched.name : `Class ${clsDiv} Teacher`;
+        if (nameEl) nameEl.textContent = teacherName;
+        if (classEl) classEl.textContent = `Class ${clsDiv}`;
+        el.setAttribute('aria-label', `${teacherName}, Class ${clsDiv}`);
       }
     }
 
@@ -3691,11 +3894,31 @@
       return { allowed: true, reason: '' };
     }
 
+    function updateRoleLoginContact(role) {
+      const roleTag = String(role || '').toUpperCase();
+      if (roleTag !== 'HM' && roleTag !== 'MDMS') return;
+      const rec = getRoleRecord(
+        roleTag,
+        roleTag === 'HM' ? 'Head Teacher (HM)' : 'MDMS Coordinator',
+        roleTag === 'HM' ? '1111' : '2222'
+      );
+      const nameEl = document.getElementById(roleTag === 'HM' ? 'hmLoginContactName' : 'mdmsLoginContactName');
+      const phoneEl = document.getElementById(roleTag === 'HM' ? 'hmLoginContactPhone' : 'mdmsLoginContactPhone');
+      if (nameEl) nameEl.textContent = rec.name || (roleTag === 'HM' ? 'Head Teacher (HM)' : 'MDMS Coordinator');
+      if (phoneEl) phoneEl.textContent = rec.phone ? `Mobile: ${rec.phone}` : 'Mobile: Not set';
+    }
+
+    function refreshRoleLoginContacts() {
+      updateRoleLoginContact('HM');
+      updateRoleLoginContact('MDMS');
+    }
+
     function selectRole(role) {
       document.querySelectorAll('.role-card-btn').forEach(b => b.classList.toggle('selected', b.getAttribute('data-role') === role));
       document.querySelectorAll('.role-panel').forEach(p => p.classList.remove('active'));
       const panel = document.getElementById('panel-' + role);
       if (panel) panel.classList.add('active');
+      updateRoleLoginContact(role);
     }
 
     function toggleEye(id, btn) {
@@ -5143,6 +5366,7 @@ Status: *Absent*`
       if (mdmsNameInp && document.activeElement !== mdmsNameInp) mdmsNameInp.value = mdmsRec.name;
       if (mdmsPhoneInp && document.activeElement !== mdmsPhoneInp) mdmsPhoneInp.value = mdmsRec.phone;
       if (mdmsInp && document.activeElement !== mdmsInp) mdmsInp.value = mdmsRec.pin;
+      refreshRoleLoginContacts();
     }
 
     function changeAdminPasswordByAdmin(e) {
