@@ -599,6 +599,19 @@
     /* Mobile: keep the complete attendance row inside the phone viewport.
        No horizontal scrolling is required for Roll + Name + P/A + WhatsApp. */
     @media (max-width: 767px) {
+      .hint-text {
+        font-size: 10px !important;
+        line-height: 1.35;
+      }
+      .card > p.hint-text {
+        margin-bottom: 7px !important;
+      }
+      .form-group label,
+      .field-select,
+      input,
+      textarea {
+        font-size: 11px;
+      }
       #attendanceTab .att-table-wrap {
         overflow-x: hidden;
         width: 100%;
@@ -704,13 +717,14 @@
         display: none;
       }
       #attendanceBody .wa-send-cell .btn-wa {
-        min-width: 0;
-        width: auto;
-        min-height: 31px;
-        height: 31px;
-        padding: 4px 6px;
-        border-radius: 7px;
-        font-size: 9.5px;
+        width: 30px;
+        min-width: 30px;
+        max-width: 30px;
+        height: 30px;
+        min-height: 30px;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 14px;
         line-height: 1;
         white-space: nowrap;
       }
@@ -718,6 +732,14 @@
       #attendanceBody .wa-send-cell > span[title] {
         font-size: 8px !important;
         padding: 1px 3px !important;
+      }
+      #downloadDailyAttendanceBtn {
+        width: 40px !important;
+        min-width: 40px;
+        height: 34px;
+        min-height: 34px;
+        margin-left: auto;
+        margin-bottom: 8px !important;
       }
     }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -836,6 +858,32 @@
       font-size: 11px;
       font-weight: 700;
       color: #15803d;
+    }
+    .whatsapp-icon-btn {
+      width: 34px;
+      min-width: 34px;
+      height: 34px;
+      min-height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .attendance-download-icon-btn {
+      width: 44px !important;
+      min-width: 44px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0 !important;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      border-radius: 9px;
     }
 
     .status-pill {
@@ -1689,7 +1737,7 @@
             <button type="button" class="btn-primary btn-sm" id="saveAttBtn" onclick="openAttendanceConfirmModal()">Confirm &amp; Save</button>
           </div>
 
-          <button type="button" class="btn-wa btn-sm" id="downloadDailyAttendanceBtn" style="width:100%; margin-bottom:10px;" onclick="downloadDailyAttendancePng()">📥 Download Daily Attendance (PNG)</button>
+          <button type="button" class="btn-wa btn-sm attendance-download-icon-btn" id="downloadDailyAttendanceBtn" aria-label="Download Daily Attendance PNG" title="Download Daily Attendance (PNG)" onclick="downloadDailyAttendancePng()"><span aria-hidden="true">&#128229;</span></button>
 
           <div id="dayAbsentSummaryCard" style="display:none; border:1px solid #fca5a5; background:#fef2f2; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:12px;">
             <div style="font-weight:800; color:var(--absent-fg); margin-bottom:3px;" id="dayAbsentSummaryTitle">Absent on Selected Date</div>
@@ -4715,7 +4763,7 @@ Status: *Absent*`
           ? `<span style="display:inline-block; padding:1px 5px; border-radius:999px; font-size:9.5px; font-weight:800; background:#dcfce7; color:#15803d; border:1px solid #86efac;" title="Sent at ${escapeHtmlSafe(alertLogMatch.sentAt || '')}">Sent</span>`
           : '';
         const alertBtn = st === 'Absent'
-          ? `<span class="wa-send-cell"><span class="wa-send-label">${hasChildWa ? escapeHtmlSafe(s.phone) : 'No No.'}</span>${sentTag}<button type="button" class="btn btn-sm btn-wa" onclick="sendAbsentWhatsAppAlert('${escapeHtmlSafe(s.id)}', '${escapeHtmlSafe(dateStr)}', '${escapeHtmlSafe(clsDiv)}')">WhatsApp</button></span>`
+          ? `<span class="wa-send-cell"><span class="wa-send-label">${hasChildWa ? escapeHtmlSafe(s.phone) : 'No No.'}</span>${sentTag}<button type="button" class="btn btn-sm btn-wa whatsapp-icon-btn" aria-label="Send WhatsApp alert" title="Send WhatsApp alert" onclick="sendAbsentWhatsAppAlert('${escapeHtmlSafe(s.id)}', '${escapeHtmlSafe(dateStr)}', '${escapeHtmlSafe(clsDiv)}')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" focusable="false"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.08 0C5.56 0 .25 5.31.25 11.83c0 2.08.54 4.11 1.57 5.89L.15 24l6.43-1.64a11.8 11.8 0 0 0 5.5 1.39h.01c6.52 0 11.83-5.31 11.83-11.83 0-3.16-1.23-6.13-3.4-8.44ZM12.09 21.7h-.01a9.83 9.83 0 0 1-5.01-1.37l-.36-.21-3.81.97 1.02-3.71-.23-.38a9.82 9.82 0 0 1-1.5-5.17C2.19 6.41 6.61 2 12.09 2c2.64 0 5.12 1.03 6.99 2.9a9.81 9.81 0 0 1 2.89 6.99c0 5.48-4.42 9.81-9.88 9.81Zm5.39-7.36c-.29-.15-1.7-.84-1.96-.94-.26-.1-.45-.15-.64.15-.19.29-.74.94-.91 1.13-.17.19-.33.22-.62.07-.29-.15-1.22-.45-2.33-1.44-.86-.77-1.44-1.72-1.61-2.01-.17-.29-.02-.45.13-.6.13-.13.29-.33.43-.5.14-.17.19-.29.29-.48.1-.19.05-.36-.02-.5-.07-.15-.64-1.55-.88-2.12-.23-.56-.47-.49-.64-.5h-.55c-.19 0-.5.07-.76.36-.26.29-1 0.98-1 2.38s1.02 2.76 1.16 2.95c.14.19 2 3.05 4.85 4.28.68.29 1.21.46 1.62.59.68.22 1.3.19 1.79.12.55-.08 1.7-.69 1.94-1.36.24-.67.24-1.24.17-1.36-.07-.12-.26-.19-.55-.34Z"/></svg></button></span>`
           : `<span style="color:var(--muted);">-</span>`;
 
         const statusBtns = isReadOnly
