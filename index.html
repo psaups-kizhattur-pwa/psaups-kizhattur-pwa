@@ -223,65 +223,6 @@
     }
     .role-panel.active { display: block; }
 
-    .role-contact-card {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-      margin: 0 0 10px;
-      padding: 9px 10px;
-      border: 1px solid #bfdbfe;
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      background: #eff6ff;
-      color: var(--text);
-    }
-    .role-contact-icon {
-      width: 32px;
-      height: 32px;
-      flex: 0 0 32px;
-      display: grid;
-      place-items: center;
-      border-radius: 9px;
-      background: #dbeafe;
-      font-size: 15px;
-    }
-    .role-contact-name {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      line-height: 1.25;
-    }
-    .role-contact-phone {
-      margin-top: 2px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #475569;
-    }
-    .teacher-login-contact-card {
-      min-height: 50px;
-    }
-    .teacher-login-contact-card .role-contact-name,
-    .teacher-login-contact-card .role-contact-phone {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    body.tpl-dark .role-contact-card {
-      background: #172554;
-      border-color: #3b82f6;
-      color: #e2e8f0;
-    }
-    body.tpl-dark .role-contact-icon {
-      background: #1e3a8a;
-    }
-    body.tpl-dark .role-contact-name {
-      color: #f8fafc;
-    }
-    body.tpl-dark .role-contact-phone {
-      color: #cbd5e1;
-    }
-
     .form-group { margin-bottom: 10px; }
     label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
 
@@ -543,222 +484,6 @@
       border-radius: 10px;
       -webkit-overflow-scrolling: touch;
     }
-
-    /* === ATTENDANCE: CLEAR STUDENT-BY-STUDENT BOUNDARIES === */
-    #attendanceBody tr.att-student-row > td {
-      border-top: 2px solid #cbd5e1;
-      border-bottom: 2px solid #cbd5e1;
-      padding-top: 11px;
-      padding-bottom: 11px;
-      vertical-align: middle;
-    }
-    #attendanceBody tr.att-student-row > td:first-child {
-      border-left: 2px solid #cbd5e1;
-      border-radius: 10px 0 0 10px;
-    }
-    #attendanceBody tr.att-student-row > td:last-child {
-      border-right: 2px solid #cbd5e1;
-      border-radius: 0 10px 10px 0;
-    }
-    #attendanceBody tr.att-student-row {
-      box-shadow: 0 2px 5px rgba(15,23,42,.05);
-    }
-    #attendanceBody tr.att-student-row + tr.att-student-row > td {
-      border-top-color: #e2e8f0;
-    }
-    #attendanceBody tr.att-student-row.att-row-present > td {
-      background: #f7fff9;
-    }
-    #attendanceBody tr.att-student-row.att-row-absent > td {
-      background: #fff8f8;
-    }
-    #attendanceBody .student-roll-badge {
-      display:inline-flex;
-      min-width:34px;
-      min-height:30px;
-      align-items:center;
-      justify-content:center;
-      padding:4px 7px;
-      border:1.5px solid #94a3b8;
-      border-radius:8px;
-      background:#f8fafc;
-      font-weight:900;
-    }
-    #attendanceBody .student-name-cell {
-      min-width:150px;
-    }
-    #attendanceBody .student-name-cell strong {
-      font-size:12.5px;
-    }
-    #attendanceBody .att-btn {
-      min-width:50px;
-      min-height:42px;
-      font-size:13px;
-      border-width:2px;
-    }
-    /* Mobile: keep the complete attendance row inside the phone viewport.
-       No horizontal scrolling is required for Roll + Name + P/A + WhatsApp. */
-    @media (max-width: 767px) {
-      .hint-text {
-        font-size: 10px !important;
-        line-height: 1.35;
-      }
-      .card > p.hint-text {
-        margin-bottom: 7px !important;
-      }
-      .form-group label,
-      .field-select,
-      input,
-      textarea {
-        font-size: 11px;
-      }
-      #attendanceTab .att-table-wrap {
-        overflow-x: hidden;
-        width: 100%;
-        max-width: 100%;
-      }
-      #attendanceTab .att-table-wrap table {
-        width: 100%;
-        min-width: 0;
-        max-width: 100%;
-        table-layout: fixed;
-        font-size: 10px;
-      }
-      #attendanceTab .att-table-wrap th,
-      #attendanceTab .att-table-wrap td {
-        padding: 7px 3px;
-        white-space: normal;
-        overflow: hidden;
-        vertical-align: middle;
-      }
-      #attendanceTab .att-table-wrap th {
-        font-size: 9.5px;
-        line-height: 1.15;
-      }
-      /* Mobile column balance: reserve enough width for clearly readable P/A buttons. */
-      #attendanceTab .att-table-wrap th:nth-child(1),
-      #attendanceTab .att-table-wrap td:nth-child(1) {
-        width: 12%;
-        text-align: center;
-      }
-      #attendanceTab .att-table-wrap th:nth-child(2),
-      #attendanceTab .att-table-wrap td:nth-child(2) {
-        width: 42%;
-      }
-      #attendanceTab .att-table-wrap th:nth-child(3),
-      #attendanceTab .att-table-wrap td:nth-child(3) {
-        width: 38%;
-        text-align: center;
-      }
-      #attendanceTab .att-table-wrap th:nth-child(4),
-      #attendanceTab .att-table-wrap td:nth-child(4) {
-        width: 8%;
-        text-align: center;
-      }
-      /* On phones, the long Alert heading wastes valuable width.
-         Keep only a compact alert symbol in the header. */
-      #attendanceTab .att-table-wrap th:nth-child(4) {
-        font-size: 0 !important;
-        white-space: nowrap;
-      }
-      #attendanceTab .att-table-wrap th:nth-child(4)::after {
-        content: '\26a0';
-        font-size: 12px;
-        line-height: 1;
-      }
-      #attendanceBody tr.att-student-row > td {
-        padding: 8px 3px;
-        border-top-width: 1.5px;
-        border-bottom-width: 1.5px;
-      }
-      #attendanceBody .student-roll-badge {
-        min-width: 27px;
-        min-height: 27px;
-        padding: 2px 4px;
-        border-radius: 7px;
-        font-size: 10px;
-      }
-      #attendanceBody .student-name-cell {
-        min-width: 0;
-        max-width: none;
-        line-height: 1.2;
-      }
-      #attendanceBody .student-name-cell strong {
-        font-size: 10.5px;
-        overflow-wrap: anywhere;
-      }
-      #attendanceBody .student-name-cell span {
-        font-size: 8.5px !important;
-        margin-left: 2px !important;
-        padding: 1px 3px !important;
-      }
-      #attendanceBody .status-group {
-        display: inline-flex;
-        flex-wrap: nowrap;
-        gap: 3px;
-        justify-content: center;
-        width: 100%;
-      }
-      /* P/A controls stay compact but must remain unmistakably readable. */
-      #attendanceBody .att-btn {
-        width: 34px;
-        min-width: 34px;
-        max-width: 34px;
-        height: 34px;
-        min-height: 34px;
-        padding: 0;
-        border-width: 1.5px;
-        border-radius: 8px;
-        font-size: 13px;
-        line-height: 1;
-        font-weight: 900;
-      }
-      /* The small Not Marked/status text is secondary on mobile and was visually
-         squeezing the P/A controls. Keep the state in the buttons themselves. */
-      #attendanceBody .status-group > span {
-        display: none !important;
-      }
-      #attendanceBody .status-group {
-        gap: 5px;
-        justify-content: center;
-      }
-      #attendanceBody .wa-send-cell {
-        width: 100%;
-        display: inline-flex;
-        justify-content: center;
-        align-items: center;
-        gap: 3px;
-        white-space: nowrap;
-      }
-      #attendanceBody .wa-send-label {
-        display: none;
-      }
-      #attendanceBody .wa-send-cell .btn-wa {
-        width: 30px;
-        min-width: 30px;
-        max-width: 30px;
-        height: 30px;
-        min-height: 30px;
-        padding: 0;
-        border-radius: 50%;
-        font-size: 14px;
-        line-height: 1;
-        white-space: nowrap;
-      }
-      #attendanceBody .wa-send-cell .status-sent,
-      #attendanceBody .wa-send-cell > span[title] {
-        font-size: 8px !important;
-        padding: 1px 3px !important;
-      }
-      #downloadDailyAttendanceBtn {
-        width: 40px !important;
-        min-width: 40px;
-        height: 34px;
-        min-height: 34px;
-        margin-left: auto;
-        margin-bottom: 8px !important;
-      }
-    }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     td.wrap-cell { white-space: normal; word-break: break-word; min-width: 96px; max-width: 150px; line-height: 1.25; }
@@ -831,7 +556,6 @@
 
     tr.att-row-present { background: #f0fdf4; }
     tr.att-row-absent { background: #fef2f2; }
-    tr.att-row-unmarked { background: #fffbeb; }
 
     .status-group { display: inline-flex; gap: 5px; flex-wrap: wrap; }
     .att-btn {
@@ -875,32 +599,6 @@
       font-size: 11px;
       font-weight: 700;
       color: #15803d;
-    }
-    .whatsapp-icon-btn {
-      width: 34px;
-      min-width: 34px;
-      height: 34px;
-      min-height: 34px;
-      padding: 0;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      line-height: 1;
-    }
-    .attendance-download-icon-btn {
-      width: 44px !important;
-      min-width: 44px;
-      height: 36px;
-      min-height: 36px;
-      padding: 0 !important;
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 17px;
-      border-radius: 9px;
     }
 
     .status-pill {
@@ -1249,10 +947,6 @@
       background: #450a0a !important;
       color: #fef2f2 !important;
     }
-    body.tpl-dark tr.att-row-unmarked {
-      background: #422006 !important;
-      color: #fef3c7 !important;
-    }
     body.tpl-dark .att-btn {
       background: #0f172a;
       color: #cbd5e1;
@@ -1499,17 +1193,28 @@
       border-color: rgba(253, 230, 138, 0.5);
     }
   
-    .login-welcome-hero {
-      display:none; position:relative; width:100%; max-width:720px; margin:10px auto 12px; border-radius:16px; overflow:hidden; aspect-ratio:16/7; background:#0b2545; border:1px solid rgba(200,155,60,.45); box-shadow:0 10px 28px rgba(7,26,51,.18);
-    }
-    .login-welcome-hero.show { display:block; }
-    .login-welcome-hero img { width:100%; height:100%; display:block; object-fit:cover; }
-    .login-welcome-overlay { position:absolute; inset:auto 0 0 0; padding:34px 16px 14px; background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0)); color:#fff; }
-    .login-welcome-title { font-size:16px; font-weight:900; line-height:1.2; text-shadow:0 1px 3px rgba(0,0,0,.35); }
-    .login-welcome-sub { margin-top:4px; font-size:11px; font-weight:700; opacity:.92; }
-    .admin-welcome-preview { display:none; width:100%; max-height:220px; object-fit:cover; border-radius:12px; border:1px solid var(--border); margin-top:8px; }
-    .admin-welcome-preview.show { display:block; }
-    @media (max-width:600px) { .login-welcome-hero { aspect-ratio:16/8; border-radius:13px; } .login-welcome-title { font-size:14px; } }
+/* ===== WORLD-CLASS PRODUCTION HARDENING v2 ===== */
+:root{--wc-radius:16px;--wc-shadow:0 10px 30px rgba(15,23,42,.08)}
+.wc-command-centre{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:10px;margin:0 0 12px}
+.wc-hero{grid-row:span 2;padding:16px;border-radius:18px;background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;box-shadow:var(--wc-shadow);position:relative;overflow:hidden}
+.wc-hero:after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;right:-70px;top:-70px;background:rgba(255,255,255,.08)}
+.wc-kicker{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.78}
+.wc-title{font-size:20px;font-weight:900;margin:5px 0 4px;position:relative;z-index:1}
+.wc-sub{font-size:11.5px;opacity:.88;position:relative;z-index:1}
+.wc-stat{background:#fff;border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:12px;box-shadow:var(--wc-shadow);min-height:74px}
+.wc-stat .n{font-size:24px;font-weight:950;color:var(--primary-dark);line-height:1.1}
+.wc-stat .l{font-size:10.5px;color:var(--muted);font-weight:800;margin-top:4px}
+.wc-stat .s{font-size:10px;font-weight:800;margin-top:3px}
+.wc-action-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.wc-action{border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:7px 10px;font-weight:800;font-size:10.5px;cursor:pointer}
+.wc-action:hover{background:rgba(255,255,255,.18)}
+#wcOfflineBanner{display:none;position:sticky;top:0;z-index:80;margin:0 0 8px;padding:8px 11px;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:11.5px;font-weight:900;text-align:center}
+#wcOfflineBanner.online{background:#ecfdf5;border-color:#86efac;color:#166534}
+.wc-health{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;color:var(--muted);margin-top:7px}
+.wc-dot{width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+@media(max-width:760px){.wc-command-centre{grid-template-columns:1fr 1fr}.wc-hero{grid-column:1/-1;grid-row:auto}.wc-title{font-size:18px}.wc-stat{min-height:68px}.wc-stat .n{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.wc-action{transition:none!important}}
+
 </style>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1549,13 +1254,6 @@
       </div>
       <div class="card" id="loginRoleSelectionCard">
         <div class="login-logo-center" id="loginLogoBox" onclick="handleSecretLogoTap()" title="Tap 5 times for Admin Login">PS</div>
-        <div id="loginWelcomeHero" class="login-welcome-hero" aria-hidden="true">
-          <img id="loginWelcomeImage" alt="School welcome image" loading="eager" />
-          <div class="login-welcome-overlay">
-            <div id="loginWelcomeCaptionTitle" class="login-welcome-title">Welcome to PSAUP SCHOOL KIZHATTUR</div>
-            <div id="loginWelcomeCaptionSub" class="login-welcome-sub">Learning • Growing • Achieving</div>
-          </div>
-        </div>
         <div class="login-heading" id="loginSchoolHeading">PSAUP SCHOOL KIZHATTUR</div>
         <div class="login-desc" style="font-weight:700; color:var(--primary); margin-top:4px; margin-bottom:10px;">Select Your Role</div>
 
@@ -1595,13 +1293,7 @@
           </div>
           <div class="form-group" style="margin-bottom:8px;">
             <label>Class Teacher</label>
-            <div id="loginTeacherNamePreview" class="role-contact-card teacher-login-contact-card">
-              <div class="role-contact-icon">&#128105;&#8205;&#127979;</div>
-              <div style="min-width:0;">
-                <div class="role-contact-name" id="loginTeacherDisplayName">Class Teacher</div>
-                <div class="role-contact-phone" id="loginTeacherDisplayClass">Class 7-C</div>
-              </div>
-            </div>
+            <div id="loginTeacherNamePreview" style="padding:8px 10px; border-radius:10px; background:#e6eef8; border:1px solid #cbd5e1; font-size:13px; font-weight:800; color:var(--primary-dark);">Class Teacher</div>
           </div>
           <div class="form-group">
             <label>4-Digit PIN</label>
@@ -1615,13 +1307,6 @@
 
         <form id="panel-HM" class="role-panel" onsubmit="handleLogin(event, 'HM')">
           <h3 style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary-dark);">Head Teacher (HM) Login</h3>
-          <div class="role-contact-card" id="hmLoginContactCard">
-            <div class="role-contact-icon">&#127979;</div>
-            <div>
-              <div class="role-contact-name" id="hmLoginContactName">Head Teacher (HM)</div>
-              <div class="role-contact-phone" id="hmLoginContactPhone">Mobile: Not set</div>
-            </div>
-          </div>
           <div class="form-group">
             <label>4-Digit PIN</label>
             <div class="pin-input-wrap">
@@ -1634,13 +1319,6 @@
 
         <form id="panel-MDMS" class="role-panel" onsubmit="handleLogin(event, 'MDMS')">
           <h3 style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary-dark);">MDMS Login (Read-Only)</h3>
-          <div class="role-contact-card" id="mdmsLoginContactCard">
-            <div class="role-contact-icon">&#127858;</div>
-            <div>
-              <div class="role-contact-name" id="mdmsLoginContactName">MDMS Coordinator</div>
-              <div class="role-contact-phone" id="mdmsLoginContactPhone">Mobile: Not set</div>
-            </div>
-          </div>
           <div class="form-group">
             <label>4-Digit PIN</label>
             <div class="pin-input-wrap">
@@ -1669,6 +1347,9 @@
         </div>
         <div id="missingAlertText"></div>
       </div>
+
+      <div id="wcOfflineBanner">Offline mode — changes remain on this device until connection returns.</div>
+      <div id="wcCommandCentre" class="wc-command-centre" style="display:none"></div>
 
       <div id="staffNoticeBanner" class="staff-notice-banner">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
@@ -1716,7 +1397,6 @@
             </div>
           </div>
 
-          <div id="attRecordState" style="margin-bottom:8px; text-align:center;"></div>
           <div id="attSelectedDayBanner" style="background:linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border:1.5px solid #f59e0b; border-left:5px solid #d97706; color:#78350f; border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:13.5px; font-weight:800; letter-spacing:0.2px; box-shadow:0 2px 6px rgba(217,119,6,0.14);"></div>
           <div id="seatingNewFacilityCallout" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; border-left:5px solid #d97706; color:#78350f; border-radius:10px; padding:8px 11px; margin-bottom:10px; font-size:12px; font-weight:700;"></div>
 
@@ -1753,8 +1433,6 @@
             <button type="button" class="btn-outline btn-sm" onclick="markAll('Present')">All Present</button>
             <button type="button" class="btn-primary btn-sm" id="saveAttBtn" onclick="openAttendanceConfirmModal()">Confirm &amp; Save</button>
           </div>
-
-          <button type="button" class="btn-wa btn-sm attendance-download-icon-btn" id="downloadDailyAttendanceBtn" aria-label="Download Daily Attendance PNG" title="Download Daily Attendance (PNG)" onclick="downloadDailyAttendancePng()"><span aria-hidden="true">&#128229;</span></button>
 
           <div id="dayAbsentSummaryCard" style="display:none; border:1px solid #fca5a5; background:#fef2f2; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:12px;">
             <div style="font-weight:800; color:var(--absent-fg); margin-bottom:3px;" id="dayAbsentSummaryTitle">Absent on Selected Date</div>
@@ -2210,8 +1888,7 @@
         </div>
         <div class="card" id="hmStaffAttCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Staff Attendance Register (HM)</h2>
-          <p class="hint-text" style="margin-bottom:8px;">MDMS Coordinator is not a separate attendance entry; MDMS is an additional duty assigned to a staff member.</p>
-          <p class="hint-text" style="margin-bottom:8px;">Select date and mark <strong>P = Present</strong> / <strong>L = Leave</strong>. If nothing is recorded, the status remains <strong>Not Recorded</strong>.</p>
+          <p class="hint-text" style="margin-bottom:8px;">Select date, mark <strong>P</strong> / <strong>A</strong> / <strong>L</strong>, and choose leave type (CL, ML, Duty, Half-Day, etc.) when on Leave.</p>
           <div class="grid-2" style="margin-bottom:8px;">
             <div>
               <label>Attendance Date</label>
@@ -2231,7 +1908,7 @@
             <button type="button" class="btn-outline btn-sm" onclick="markAllStaffAttendance('Present')">All Present</button>
             <button type="button" class="btn-primary btn-sm" onclick="saveStaffAttendanceByHm()">Save Staff Attendance</button>
           </div>
-          <button type="button" class="btn-wa btn-sm" style="width:100%; margin-bottom:8px;" onclick="downloadStaffPresentLeavePng()">Download Staff Attendance (PNG)</button>
+          <button type="button" class="btn-wa btn-sm" style="width:100%; margin-bottom:8px;" onclick="downloadStaffPresentLeavePng()">Download Present &amp; Leave Summary (PNG)</button>
           <div class="att-table-wrap">
             <table>
               <thead>
@@ -2338,24 +2015,7 @@
             Customize global app color themes, layout templates (Responsive Mobile/Laptop), and temporarily pause the app during system maintenance with a live notice to users.
           </p>
 
-          <!-- PART A: WELCOME PAGE / SCHOOL HERO IMAGE -->
-          <div style="border:1px solid #bfdbfe; background:linear-gradient(135deg,#eff6ff 0%,#ffffff 65%,#fefce8 100%); border-radius:12px; padding:11px 12px; margin-bottom:14px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-              <strong style="font-size:13px; color:var(--primary-dark);">&#127968; Welcome Page School Image</strong>
-              <span class="status-pill pill-recorded">ADMIN ONLY</span>
-            </div>
-            <p class="hint-text" style="margin-bottom:8px;">Upload a high-quality school/campus photo. It will appear on the application's welcome/login page.</p>
-            <input type="file" id="cfgWelcomeImageFile" accept="image/jpeg,image/png,image/webp,image/*" style="display:none;" onchange="handleWelcomeImageUpload(event)" />
-            <button type="button" class="btn-primary" style="width:100%; margin-bottom:6px;" onclick="document.getElementById('cfgWelcomeImageFile').click()">&#128247; Choose / Upload Welcome Image</button>
-            <img id="adminWelcomeImagePreview" class="admin-welcome-preview" alt="Welcome image preview" />
-            <div class="grid-2" style="margin-top:6px;">
-              <button type="button" class="btn-outline btn-sm" onclick="removeWelcomeImageByAdmin()">Remove Welcome Image</button>
-              <button type="button" class="btn-outline btn-sm" onclick="applySchoolBranding()">Refresh Preview</button>
-            </div>
-            <div class="hint-text" style="margin-top:6px;">Recommended: landscape school-front/campus photo, preferably 16:9 or 16:7.</div>
-          </div>
-
-          <!-- PART B: MAINTENANCE MODE CONTROL -->
+          <!-- PART A: MAINTENANCE MODE CONTROL -->
           <div style="border:2px solid #fca5a5; background:#fef2f2; border-radius:12px; padding:11px 12px; margin-bottom:14px;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
               <strong style="font-size:13px; color:#991b1b;">&#128736;&#65039; App Maintenance Mode (Temporary Pause)</strong>
@@ -2469,7 +2129,7 @@
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
                   <label>HM 4-Digit PIN</label>
-                  <input type="text" id="adminHmPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1111" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
+                  <input type="password" id="adminHmPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4-digit PIN" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
                 </div>
               </div>
             </div>
@@ -2487,7 +2147,7 @@
                 </div>
                 <div class="form-group" style="margin-bottom:0;">
                   <label>MDMS 4-Digit PIN</label>
-                  <input type="text" id="adminMdmsPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="2222" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
+                  <input type="password" id="adminMdmsPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4-digit PIN" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
                 </div>
               </div>
             </div>
@@ -2507,7 +2167,7 @@
             <div class="grid-2">
               <div class="form-group">
                 <label>New Password</label>
-                <input type="password" id="newAdminPassInput" placeholder="Min 4 characters" required />
+                <input type="password" id="newAdminPassInput" placeholder="Min 8 characters" required />
               </div>
               <div class="form-group">
                 <label>Confirm New Password</label>
@@ -2515,7 +2175,7 @@
               </div>
             </div>
             <div class="grid-2">
-              <button type="button" class="btn-outline" onclick="resetAdminPasswordDefault()">Reset Default</button>
+              <button type="button" class="btn-outline" onclick="resetAdminPasswordDefault()">Remove Default</button>
               <button type="submit" class="btn-primary">Update Password</button>
             </div>
           </form>
@@ -2562,7 +2222,7 @@
               </div>
               <div class="form-group">
                 <label>4-Digit PIN (Optional if no charge)</label>
-                <input type="text" id="tPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
+                <input type="text" id="tPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4-digit PIN" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
               </div>
             </div>
             <div class="form-group">
@@ -3005,6 +2665,7 @@
     };
 
         const OFFICIAL_LAUNCH_DATE = '2026-12-01';
+    // PRODUCTION HARDENING: no default admin/role credentials; credentials must be configured before deployment.
     const LAUNCH_CUTOFF_KEY = 'psaups_simple_launch_cutoff_v1';
 
     const KEYS = {
@@ -3032,9 +2693,9 @@
     ];
 
     const DEFAULT_TEACHERS = [
-      { id: 't-7c', name: 'Sreejith', classCharge: '7-C', pin: '1234', phone: '' },
-      { id: 't-hm', name: 'Head Teacher (HM)', classCharge: 'HM', pin: '1111', phone: '' },
-      { id: 't-mdms', name: 'MDMS Coordinator', classCharge: 'MDMS', pin: '2222', phone: '' }
+      { id: 't-7c', name: 'Sreejith', classCharge: '7-C', pin: '', phone: '' },
+      { id: 't-hm', name: 'Head Teacher (HM)', classCharge: 'HM', pin: '', phone: '' },
+      { id: 't-mdms', name: 'MDMS Coordinator', classCharge: 'MDMS', pin: '', phone: '' }
     ];
 
     const DEFAULT_STUDENTS = [
@@ -3047,7 +2708,7 @@
 
     const DEFAULT_TAB_PERMISSIONS = {
       TEACHER: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab', 'teacherPinTab'],
-      HM: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmHolidayTab', 'hmNoticeTab', 'hmStaffAttTab', 'hmResetAttTab'],
+      HM: ['monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmHolidayTab', 'hmNoticeTab', 'hmStaffAttTab', 'hmResetAttTab'],
       MDMS: ['monthlyTab', 'mdmsTab']
     };
 
@@ -3089,8 +2750,7 @@
       branding: {
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
-        logo: '',
-        welcomeImage: ''
+        logo: ''
       },
       staffAttendance: {},
       hmSectionPermissions: [...DEFAULT_HM_SECTIONS],
@@ -3110,7 +2770,7 @@
         message: 'സാങ്കേതിക നവീകരണ പ്രവർത്തനങ്ങൾ നടക്കുന്നതിനാൽ അപ്ലിക്കേഷൻ താൽക്കാലികമായി നിർത്തിവച്ചിരിക്കുന്നു. അല്പസമയത്തിനകം പ്രവർത്തനക്ഷമമാകുന്നതാണ്.',
         eta: 'അല്പസമയത്തിനകം'
       },
-      adminPassword: 'admin123',
+      adminPassword: '',
       allowTeacherPinChange: true,
       submitNoticeConfig: {
         enabled: true,
@@ -3250,7 +2910,7 @@
         localStorage.setItem('psaups_simple_hm_st_edit_pf_v1', JSON.stringify(Boolean(appState.hmStaffEditPastFuture)));
         localStorage.setItem('psaups_simple_ui_theme_v1', JSON.stringify(appState.uiThemeConfig || {}));
         localStorage.setItem('psaups_simple_maint_cfg_v1', JSON.stringify(appState.maintenanceConfig || {}));
-        localStorage.setItem('psaups_simple_admin_pass_v1', String(appState.adminPassword || 'admin123'));
+        localStorage.setItem('psaups_simple_admin_pass_v1', String(appState.adminPassword || ''));
         localStorage.setItem('psaups_simple_allow_tpin_change_v1', JSON.stringify(Boolean(appState.allowTeacherPinChange)));
         localStorage.setItem('psaups_simple_submit_notice_v1', JSON.stringify(appState.submitNoticeConfig || {}));
         localStorage.setItem(KEYS.branding, JSON.stringify(appState.branding));
@@ -3533,7 +3193,7 @@
         const tp = JSON.parse(localStorage.getItem(KEYS.tabPermissions));
         if (tp && typeof tp === 'object') {
           const cleanHm = Array.isArray(tp.HM)
-            ? tp.HM.filter(id => ALL_MANAGEABLE_TABS.some(t => t.id === id))
+            ? tp.HM.filter(id => id !== 'attendanceTab')
             : [...DEFAULT_TAB_PERMISSIONS.HM];
           appState.tabPermissions = {
             TEACHER: Array.isArray(tp.TEACHER) ? tp.TEACHER : [...DEFAULT_TAB_PERMISSIONS.TEACHER],
@@ -3661,7 +3321,7 @@
     }
 
     function applySchoolBranding() {
-      const b = appState.branding || { name: 'PSAUP SCHOOL KIZHATTUR', sub: 'Kizhattoor, Malappuram, Kerala 679325', logo: '', welcomeImage: '' };
+      const b = appState.branding || { name: 'PSAUP SCHOOL KIZHATTUR', sub: 'Kizhattoor, Malappuram, Kerala 679325', logo: '' };
       const sName = b.name || 'PSAUP SCHOOL KIZHATTUR';
       const sSub = b.sub !== undefined ? b.sub : 'Kizhattoor, Malappuram, Kerala 679325';
       document.title = `${sName} — Attendance & MDMS Mobile App`;
@@ -3682,30 +3342,6 @@
           box.textContent = initials;
         }
       });
-      const welcomeHero = document.getElementById('loginWelcomeHero');
-      const welcomeImg = document.getElementById('loginWelcomeImage');
-      const welcomeTitle = document.getElementById('loginWelcomeCaptionTitle');
-      const welcomeSub = document.getElementById('loginWelcomeCaptionSub');
-      if (welcomeHero && welcomeImg) {
-        const showWelcome = Boolean(b.welcomeImage && String(b.welcomeImage).startsWith('data:image'));
-        welcomeHero.classList.toggle('show', showWelcome);
-        welcomeHero.setAttribute('aria-hidden', showWelcome ? 'false' : 'true');
-        if (showWelcome) welcomeImg.src = b.welcomeImage;
-        else welcomeImg.removeAttribute('src');
-      }
-      if (welcomeTitle) welcomeTitle.textContent = `Welcome to ${sName}`;
-      if (welcomeSub) welcomeSub.textContent = sSub || 'Learning • Growing • Achieving';
-      const adminWelcomePreview = document.getElementById('adminWelcomeImagePreview');
-      if (adminWelcomePreview) {
-        if (b.welcomeImage && String(b.welcomeImage).startsWith('data:image')) {
-          adminWelcomePreview.src = b.welcomeImage;
-          adminWelcomePreview.classList.add('show');
-        } else {
-          adminWelcomePreview.removeAttribute('src');
-          adminWelcomePreview.classList.remove('show');
-        }
-      }
-
       const nameInp = document.getElementById('cfgSchoolName');
       const subInp = document.getElementById('cfgSchoolSub');
       if (nameInp && document.activeElement !== nameInp) nameInp.value = sName;
@@ -3762,62 +3398,6 @@
       }
     }
 
-    function resizeWelcomeImageDataUrl(file, maxWidth = 1280, maxHeight = 720) {
-      return new Promise((resolve, reject) => {
-        if (!file || !file.type || !file.type.startsWith('image/')) { reject(new Error('Invalid image')); return; }
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            let width = img.naturalWidth || img.width;
-            let height = img.naturalHeight || img.height;
-            if (!width || !height) { reject(new Error('Invalid image dimensions')); return; }
-            const scale = Math.min(1, maxWidth / width, maxHeight / height);
-            width = Math.max(1, Math.round(width * scale));
-            height = Math.max(1, Math.round(height * scale));
-            const c = document.createElement('canvas');
-            c.width = width; c.height = height;
-            const ctx = c.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(c.toDataURL('image/jpeg', 0.82));
-          };
-          img.onerror = () => reject(new Error('Image decode failed'));
-          img.src = ev.target.result;
-        };
-        reader.onerror = () => reject(new Error('File read failed'));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleWelcomeImageUpload(e) {
-      if (!isAdmin()) { toast('Only Administrator can change the welcome image'); return; }
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        if (file.size > 8 * 1024 * 1024) { toast('Choose an image smaller than 8 MB'); return; }
-        const dataUrl = await resizeWelcomeImageDataUrl(file);
-        if (dataUrl.length > 950000) { toast('Image is still too large after compression. Choose a simpler/lower-resolution photo.'); return; }
-        appState.branding = { ...(appState.branding || {}), welcomeImage: dataUrl };
-        applySchoolBranding();
-        await syncSection('branding', appState.branding);
-        toast('Welcome image updated and synced');
-      } catch (err) {
-        toast('Failed to load welcome image');
-      } finally {
-        e.target.value = '';
-      }
-    }
-
-    function removeWelcomeImageByAdmin() {
-      if (!isAdmin()) { toast('Only Administrator can remove the welcome image'); return; }
-      appState.branding = { ...(appState.branding || {}), welcomeImage: '' };
-      const inp = document.getElementById('cfgWelcomeImageFile');
-      if (inp) inp.value = '';
-      applySchoolBranding();
-      syncSection('branding', appState.branding);
-      toast('Welcome image removed');
-    }
-
     function saveSchoolBranding(e) {
       e.preventDefault();
       if (!isAdmin()) { toast('Only Administrator can change school name & logo'); return; }
@@ -3839,8 +3419,7 @@
       appState.branding = {
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
-        logo: '',
-        welcomeImage: ''
+        logo: ''
       };
       const fileInp = document.getElementById('cfgSchoolLogoFile');
       if (fileInp) fileInp.value = '';
@@ -3856,12 +3435,7 @@
       const matched = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === clsDiv);
       const el = document.getElementById('loginTeacherNamePreview');
       if (el) {
-        const nameEl = document.getElementById('loginTeacherDisplayName');
-        const classEl = document.getElementById('loginTeacherDisplayClass');
-        const teacherName = matched && matched.name ? matched.name : `Class ${clsDiv} Teacher`;
-        if (nameEl) nameEl.textContent = teacherName;
-        if (classEl) classEl.textContent = `Class ${clsDiv}`;
-        el.setAttribute('aria-label', `${teacherName}, Class ${clsDiv}`);
+        el.textContent = matched && matched.name ? `${matched.name} (${clsDiv})` : `Class ${clsDiv} Teacher`;
       }
     }
 
@@ -3871,6 +3445,35 @@
       const divs = DEFAULT_CLASSES.filter(c => c.startsWith(cls + '-')).map(c => c.split('-')[1]);
       divSel.innerHTML = divs.map(d => `<option value="${d}" ${cls === '7' && d === 'C' ? 'selected' : ''}>Div ${d}</option>`).join('');
       updateLoginTeacherPreview();
+    }
+
+    function updateWcOnlineState(){
+      const el=document.getElementById('wcOfflineBanner');
+      if(!el) return;
+      if(navigator.onLine){ el.textContent='Cloud sync connected'; el.classList.add('online'); el.style.display='block'; setTimeout(()=>{ if(navigator.onLine) el.style.display='none'; },2200); }
+      else { el.textContent='Offline mode — attendance can be prepared locally and will sync when the connection returns.'; el.classList.remove('online'); el.style.display='block'; }
+    }
+
+    function renderCommandCentre(){
+      const host=document.getElementById('wcCommandCentre');
+      if(!host || !appState.session) return;
+      const role=appState.session.role;
+      const students=Array.isArray(appState.students)?appState.students:[];
+      const teachers=Array.isArray(appState.teachers)?appState.teachers:[];
+      const today=getLocalTodayStr();
+      const active=students.filter(s=>getStudentStatus(s)!=='TC');
+      let present=0, absent=0, recordedClasses=0, totalClasses=DEFAULT_CLASSES.length;
+      DEFAULT_CLASSES.forEach(cls=>{ const k=`${today}__${cls}`; const sub=appState.attendance&&appState.attendance[`${k}__SUBMITTED`]; const m=appState.attendance&&appState.attendance[k]; if(sub){recordedClasses++; const list=getClassStudents(cls); list.forEach(st=>{const v=getAttendanceStatus(m,st.id); if(v==='Present')present++; else if(v==='Absent')absent++;}); }});
+      const staff=teachers.filter(t=>String(t.classCharge||'').toUpperCase()!=='MDMS');
+      const staffMap=appState.staffAttendance&&appState.staffAttendance[today]||{};
+      const staffPresent=staff.filter(t=>staffMap[t.id]==='Present').length;
+      const staffRecorded=staff.filter(t=>staffMap[t.id]==='Present'||staffMap[t.id]==='Leave').length;
+      const roleTitle=role==='ADMIN'?'School Command Centre':role==='HM'?'Head Teacher Overview':role==='MDMS'?'MDMS Overview':'Teacher Command Centre';
+      const sub=role==='TEACHER'?`Class ${appState.session.assignedClass||''} • ${appState.session.userName||''}`:`${getSchoolName()} • ${today}`;
+      const actions=role==='TEACHER'?`<button class="wc-action" onclick="switchTab('attendanceTab')">Take Attendance</button><button class="wc-action" onclick="switchTab('monthlyTab')">Monthly Register</button>`:role==='HM'?`<button class="wc-action" onclick="switchTab('hmAbsenteesTab')">Absentee Report</button><button class="wc-action" onclick="switchTab('hmStaffAttTab')">Staff Attendance</button>`:role==='MDMS'?`<button class="wc-action" onclick="switchTab('mdmsTab')">MDMS Summary</button>`:`<button class="wc-action" onclick="switchTab('attendanceTab')">Attendance</button><button class="wc-action" onclick="switchTab('adminTab')">System Setup</button>`;
+      const stats=role==='TEACHER'?`<div class="wc-stat"><div class="n">${getClassStudents(appState.session.assignedClass||'').length}</div><div class="l">Class Strength</div></div><div class="wc-stat"><div class="n">${recordedClasses}/${totalClasses}</div><div class="l">School Attendance</div></div><div class="wc-stat"><div class="n">${absent}</div><div class="l">Absentees Today</div></div>`:`<div class="wc-stat"><div class="n">${active.length}</div><div class="l">Active Students</div></div><div class="wc-stat"><div class="n">${recordedClasses}/${totalClasses}</div><div class="l">Classes Recorded</div></div><div class="wc-stat"><div class="n">${staffPresent}/${staff.length}</div><div class="l">Staff Present</div></div>`;
+      host.innerHTML=`<div class="wc-hero"><div class="wc-kicker">PSAUP • SMART SCHOOL</div><div class="wc-title">${roleTitle}</div><div class="wc-sub">${sub}</div><div class="wc-action-row">${actions}</div><div class="wc-health"><span class="wc-dot"></span>${navigator.onLine?'Cloud sync ready':'Working offline'}</div></div>${stats}`;
+      host.style.display='grid';
     }
 
     function updateLiveDateTime() {
@@ -3918,10 +3521,11 @@
       const role = appState.session.role;
       if (role === 'MDMS') return { allowed: false, reason: 'MDMS is Read-Only.' };
       if (role === 'HM') {
-        const todayStr = getLocalTodayStr();
-        if (dateStr === todayStr) return { allowed: true, reason: '' };
-        if (appState.hmEditPastFuture === true) return { allowed: true, reason: '' };
-        return { allowed: false, reason: "HM can record today's class attendance. Past/future attendance requires Administrator permission." };
+        if (appState.hmEditPastFuture === true) {
+          const todayStr = getLocalTodayStr();
+          if (dateStr !== todayStr) return { allowed: true, reason: '' };
+        }
+        return { allowed: false, reason: 'HM can view absentees and reset class attendance, not record or edit class attendance.' };
       }
       if (role === 'ADMIN') return { allowed: true, reason: '' };
 
@@ -3959,31 +3563,11 @@
       return { allowed: true, reason: '' };
     }
 
-    function updateRoleLoginContact(role) {
-      const roleTag = String(role || '').toUpperCase();
-      if (roleTag !== 'HM' && roleTag !== 'MDMS') return;
-      const rec = getRoleRecord(
-        roleTag,
-        roleTag === 'HM' ? 'Head Teacher (HM)' : 'MDMS Coordinator',
-        roleTag === 'HM' ? '1111' : '2222'
-      );
-      const nameEl = document.getElementById(roleTag === 'HM' ? 'hmLoginContactName' : 'mdmsLoginContactName');
-      const phoneEl = document.getElementById(roleTag === 'HM' ? 'hmLoginContactPhone' : 'mdmsLoginContactPhone');
-      if (nameEl) nameEl.textContent = rec.name || (roleTag === 'HM' ? 'Head Teacher (HM)' : 'MDMS Coordinator');
-      if (phoneEl) phoneEl.textContent = rec.phone ? `Mobile: ${rec.phone}` : 'Mobile: Not set';
-    }
-
-    function refreshRoleLoginContacts() {
-      updateRoleLoginContact('HM');
-      updateRoleLoginContact('MDMS');
-    }
-
     function selectRole(role) {
       document.querySelectorAll('.role-card-btn').forEach(b => b.classList.toggle('selected', b.getAttribute('data-role') === role));
       document.querySelectorAll('.role-panel').forEach(p => p.classList.remove('active'));
       const panel = document.getElementById('panel-' + role);
       if (panel) panel.classList.add('active');
-      updateRoleLoginContact(role);
     }
 
     function toggleEye(id, btn) {
@@ -4146,7 +3730,11 @@
     function handleAdminLogin(e) {
       e.preventDefault();
       const pass = (document.getElementById('adminPassInput').value || '').trim();
-      const expectedPass = String(appState.adminPassword || 'admin123').trim();
+      const expectedPass = String(appState.adminPassword || '').trim();
+      if (!expectedPass) {
+        toast('Administrator password is not configured. Configure it before production deployment.');
+        return;
+      }
       if (pass !== expectedPass) {
         toast('Incorrect Admin password');
         return;
@@ -4176,7 +3764,11 @@
           return;
         }
         const matched = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === clsDiv);
-        const expectedPin = (matched && matched.pin) ? String(matched.pin).trim() : '1234';
+        const expectedPin = (matched && matched.pin) ? String(matched.pin).trim() : '';
+        if (!matched || !expectedPin) {
+          toast(`Class ${clsDiv} Teacher PIN is not configured. Contact Administrator.`);
+          return;
+        }
         if (expectedPin !== pin) {
           toast(`Incorrect PIN for Class ${clsDiv} Teacher`);
           return;
@@ -4194,7 +3786,11 @@
           return;
         }
         const hm = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === 'HM');
-        const expectedPin = (hm && hm.pin) ? String(hm.pin).trim() : '1111';
+        const expectedPin = (hm && hm.pin) ? String(hm.pin).trim() : '';
+        if (!hm || !expectedPin) {
+          toast('HM PIN is not configured. Contact Administrator.');
+          return;
+        }
         if (expectedPin !== pin) {
           toast('Incorrect PIN for HM');
           return;
@@ -4212,7 +3808,11 @@
           return;
         }
         const mdms = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === 'MDMS');
-        const expectedPin = (mdms && mdms.pin) ? String(mdms.pin).trim() : '2222';
+        const expectedPin = (mdms && mdms.pin) ? String(mdms.pin).trim() : '';
+        if (!mdms || !expectedPin) {
+          toast('MDMS PIN is not configured. Contact Administrator.');
+          return;
+        }
         if (expectedPin !== pin) {
           toast('Incorrect PIN for MDMS');
           return;
@@ -4236,6 +3836,7 @@
       });
       clearLoginPinInputs();
       applySession();
+      renderCommandCentre();
       lastBeepAt = 0;
       check1040Alert();
       toast(`Logged in as ${appState.session.role}`);
@@ -4291,7 +3892,7 @@
       }
       const tabMap = {
         TEACHER: effectiveTabs,
-        HM: effectiveTabs,
+        HM: effectiveTabs.filter(id => id !== 'attendanceTab'),
         MDMS: effectiveTabs,
         ADMIN: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmHolidayTab', 'hmNoticeTab', 'hmStaffAttTab', 'hmResetAttTab', 'adminTab']
       };
@@ -4384,6 +3985,7 @@
       if (role === 'TEACHER' && appState.allowTeacherPinChange === false) {
         allowed = allowed.filter(id => id !== 'teacherPinTab');
       }
+      if (role === 'HM') allowed = allowed.filter(id => id !== 'attendanceTab');
       return allowed.includes(tabId);
     }
 
@@ -4462,17 +4064,15 @@
         .sort((a, b) => (parseInt(a.rollNo, 10) || 999) - (parseInt(b.rollNo, 10) || 999));
     }
 
-    // Opening an attendance date must NOT create Present records.
-    // A student becomes Present only when the attendance is explicitly saved.
     function ensureAttMap(dateStr, clsDiv) {
       const k = `${dateStr}__${clsDiv}`;
       if (!appState.attendance[k]) appState.attendance[k] = {};
       return appState.attendance[k];
     }
 
-    function isStudentAttendanceRecorded(dateStr, clsDiv) {
-      const sub = appState.attendance && appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`];
-      return Boolean(sub && sub.submitted);
+    function getAttendanceStatus(map, studentId) {
+      const v = map && map[studentId];
+      return (v === 'Present' || v === 'Absent') ? v : 'Not Recorded';
     }
 
     function setStudentAtt(studentId, status) {
@@ -4533,18 +4133,15 @@
         return;
       }
       const list = getClassStudents(clsDiv);
-      const map = (appState.attendance && appState.attendance[`${dateStr}__${clsDiv}`]) || {};
-      const absentStudents = list.filter(s => map[s.id] === 'Absent');
-      const presentStudents = list.filter(s => map[s.id] === 'Present');
-      const notMarkedStudents = list.filter(s => !map[s.id]);
-      const presCount = presentStudents.length;
+      const map = ensureAttMap(dateStr, clsDiv);
+      const absentStudents = list.filter(s => getAttendanceStatus(map, s.id) === 'Absent');
+      const unrecordedStudents = list.filter(s => getAttendanceStatus(map, s.id) === 'Not Recorded');
+      const presCount = list.length - absentStudents.length - unrecordedStudents.length;
       const absCount = absentStudents.length;
-      const notMarkedCount = notMarkedStudents.length;
 
       document.getElementById('attConfirmSummaryText').innerHTML =
         `Class: <strong>${escapeHtmlSafe(clsDiv)}</strong> | Date: <strong>${escapeHtmlSafe(formatDateWithWeekdayEn(dateStr))}</strong><br>` +
-        `Present: <strong>${presCount}</strong> | Absent: <strong style="color:var(--absent-fg);">${absCount}</strong> | ` +
-        `Not Marked: <strong style="color:#92400e;">${notMarkedCount}</strong>`;
+        `Present: <strong>${presCount}</strong> | Absent: <strong style="color:var(--absent-fg);">${absCount}</strong> | Not Recorded: <strong style="color:#b45309;">${unrecordedStudents.length}</strong>`;
 
       const absBox = document.getElementById('attConfirmAbsentListBox');
       if (absBox) {
@@ -4608,10 +4205,9 @@
         toast(perm.reason);
         return;
       }
-      // Convert remaining unmarked students to Present only at Confirm & Save.
-      const attMap = ensureAttMap(dateStr, clsDiv);
-      getClassStudents(clsDiv).forEach(student => {
-        if (!attMap[student.id]) attMap[student.id] = 'Present';
+      const finalMap = ensureAttMap(dateStr, clsDiv);
+      getClassStudents(clsDiv).forEach(s => {
+        if (getAttendanceStatus(finalMap, s.id) === 'Not Recorded') finalMap[s.id] = 'Present';
       });
       deletedAttendanceKeys.delete(`${dateStr}__${clsDiv}`);
       deletedAttendanceKeys.delete(`${dateStr}__${clsDiv}__SUBMITTED`);
@@ -4662,9 +4258,7 @@ Status: *Absent*`
         dayBanner.innerHTML = `<span style="background:#b45309; color:#ffffff; padding:2px 8px; border-radius:6px; font-size:13px; font-weight:800; margin-right:6px;">${escapeHtmlSafe(formattedDateDay)}</span> <span>Class ${escapeHtmlSafe(clsDiv)}</span>`;
       }
       const list = getClassStudents(clsDiv);
-      // Reading a date is side-effect free: no missing student is auto-marked Present.
-      const map = (appState.attendance && appState.attendance[`${dateStr}__${clsDiv}`]) || {};
-      const isSubmittedDay = isStudentAttendanceRecorded(dateStr, clsDiv);
+      const map = ensureAttMap(dateStr, clsDiv);
 
       const hol = appState.holidays[dateStr];
       const hBanner = document.getElementById('holidayRedBanner');
@@ -4678,27 +4272,17 @@ Status: *Absent*`
 
       const girls = list.filter(s => isFemaleStudent(s));
       const boys = list.filter(s => !isFemaleStudent(s));
-      const bPres = hol || !isSubmittedDay ? 0 : boys.filter(s => map[s.id] === 'Present').length;
-      const gPres = hol || !isSubmittedDay ? 0 : girls.filter(s => map[s.id] === 'Present').length;
+      const bPres = hol ? 0 : boys.filter(s => getAttendanceStatus(map, s.id) === 'Present').length;
+      const gPres = hol ? 0 : girls.filter(s => getAttendanceStatus(map, s.id) === 'Present').length;
       const totPres = bPres + gPres;
-      const totAbs = hol || !isSubmittedDay ? 0 : list.filter(s => map[s.id] === 'Absent').length;
+      const totAbs = hol ? 0 : (list.length - totPres);
 
       document.getElementById('boysPresentStat').textContent = `${bPres} / ${boys.length}`;
       document.getElementById('girlsPresentStat').textContent = `${gPres} / ${girls.length}`;
       document.getElementById('totPresentStat').textContent = `${totPres} / ${list.length}`;
       document.getElementById('totAbsentStat').textContent = `${totAbs}`;
 
-      const attRecordState = document.getElementById('attRecordState');
-      if (attRecordState) {
-        if (hol) {
-          attRecordState.innerHTML = `<span class="status-pill pill-holiday">Holiday</span>`;
-        } else if (!isSubmittedDay) {
-          attRecordState.innerHTML = `<span class="status-pill pill-missing">Not Recorded / Not Saved</span>`;
-        } else {
-          attRecordState.innerHTML = `<span class="status-pill pill-recorded">Confirmed & Saved</span>`;
-        }
-      }
-
+      const isSubmittedDay = Boolean(appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`]);
       const absCard = document.getElementById('dayAbsentSummaryCard');
       const absTitle = document.getElementById('dayAbsentSummaryTitle');
       const absListEl = document.getElementById('dayAbsentSummaryList');
@@ -4707,7 +4291,7 @@ Status: *Absent*`
           absCard.classList.remove('show');
           absCard.style.display = 'none';
         } else {
-          const absStudents = list.filter(s => map[s.id] === 'Absent');
+          const absStudents = list.filter(s => getAttendanceStatus(map, s.id) === 'Absent');
           absCard.style.display = 'block';
           const lockTag = isSubmittedDay ? ' [Confirmed & Locked]' : '';
           absTitle.textContent = `അവധിയിൽ ആയ കുട്ടികൾ (${dateStr} — ${absStudents.length} പേർ)${lockTag}`;
@@ -4769,24 +4353,21 @@ Status: *Absent*`
       }
       const isReadOnly = !perm.allowed;
       list.forEach((s, idx) => {
-        const st = map[s.id] || 'Not Marked';
+        const st = getAttendanceStatus(map, s.id);
         const tr = document.createElement('tr');
-        tr.className = `att-student-row ${st === 'Absent'
-          ? 'att-row-absent'
-          : (st === 'Present' ? 'att-row-present' : 'att-row-unmarked')}`;
+        tr.className = st === 'Absent' ? 'att-row-absent' : 'att-row-present';
         const hasChildWa = Boolean(String(s.phone || '').replace(/\D/g, ''));
         const alertLogMatch = st === 'Absent' ? getAbsentAlertLogForStudent(dateStr, s.id, s.classDiv || clsDiv) : null;
         const sentTag = alertLogMatch
           ? `<span style="display:inline-block; padding:1px 5px; border-radius:999px; font-size:9.5px; font-weight:800; background:#dcfce7; color:#15803d; border:1px solid #86efac;" title="Sent at ${escapeHtmlSafe(alertLogMatch.sentAt || '')}">Sent</span>`
           : '';
         const alertBtn = st === 'Absent'
-          ? `<span class="wa-send-cell"><span class="wa-send-label">${hasChildWa ? escapeHtmlSafe(s.phone) : 'No No.'}</span>${sentTag}<button type="button" class="btn btn-sm btn-wa whatsapp-icon-btn" aria-label="Send WhatsApp alert" title="Send WhatsApp alert" onclick="sendAbsentWhatsAppAlert('${escapeHtmlSafe(s.id)}', '${escapeHtmlSafe(dateStr)}', '${escapeHtmlSafe(clsDiv)}')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" focusable="false"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.08 0C5.56 0 .25 5.31.25 11.83c0 2.08.54 4.11 1.57 5.89L.15 24l6.43-1.64a11.8 11.8 0 0 0 5.5 1.39h.01c6.52 0 11.83-5.31 11.83-11.83 0-3.16-1.23-6.13-3.4-8.44ZM12.09 21.7h-.01a9.83 9.83 0 0 1-5.01-1.37l-.36-.21-3.81.97 1.02-3.71-.23-.38a9.82 9.82 0 0 1-1.5-5.17C2.19 6.41 6.61 2 12.09 2c2.64 0 5.12 1.03 6.99 2.9a9.81 9.81 0 0 1 2.89 6.99c0 5.48-4.42 9.81-9.88 9.81Zm5.39-7.36c-.29-.15-1.7-.84-1.96-.94-.26-.1-.45-.15-.64.15-.19.29-.74.94-.91 1.13-.17.19-.33.22-.62.07-.29-.15-1.22-.45-2.33-1.44-.86-.77-1.44-1.72-1.61-2.01-.17-.29-.02-.45.13-.6.13-.13.29-.33.43-.5.14-.17.19-.29.29-.48.1-.19.05-.36-.02-.5-.07-.15-.64-1.55-.88-2.12-.23-.56-.47-.49-.64-.5h-.55c-.19 0-.5.07-.76.36-.26.29-1 0.98-1 2.38s1.02 2.76 1.16 2.95c.14.19 2 3.05 4.85 4.28.68.29 1.21.46 1.62.59.68.22 1.3.19 1.79.12.55-.08 1.7-.69 1.94-1.36.24-.67.24-1.24.17-1.36-.07-.12-.26-.19-.55-.34Z"/></svg></button></span>`
+          ? `<span class="wa-send-cell"><span class="wa-send-label">${hasChildWa ? escapeHtmlSafe(s.phone) : 'No No.'}</span>${sentTag}<button type="button" class="btn btn-sm btn-wa" onclick="sendAbsentWhatsAppAlert('${escapeHtmlSafe(s.id)}', '${escapeHtmlSafe(dateStr)}', '${escapeHtmlSafe(clsDiv)}')">WhatsApp</button></span>`
           : `<span style="color:var(--muted);">-</span>`;
 
         const statusBtns = isReadOnly
-          ? `<strong>${escapeHtmlSafe(st)}</strong>`
+          ? `<strong>${st}</strong>`
           : `<div class="status-group">
-               ${st === 'Not Marked' ? `<span style="display:inline-flex; align-items:center; min-height:36px; padding:0 8px; border:1.5px dashed #d97706; border-radius:8px; background:#fffbeb; color:#92400e; font-size:10.5px; font-weight:800;">Not Marked</span>` : ''}
                <button type="button" class="att-btn present ${st === 'Present' ? 'active' : ''}" onclick="setStudentAtt('${s.id}','Present')">P</button>
                <button type="button" class="att-btn absent ${st === 'Absent' ? 'active' : ''}" onclick="setStudentAtt('${s.id}','Absent')">A</button>
              </div>`;
@@ -4796,8 +4377,8 @@ Status: *Absent*`
           ? 'display:inline-block; margin-left:4px; padding:1px 5px; border-radius:999px; font-size:10px; font-weight:800; background:#fce7f3; color:#be185d; border:1px solid #f9a8d4;'
           : 'display:inline-block; margin-left:4px; padding:1px 5px; border-radius:999px; font-size:10px; font-weight:800; background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd;';
         tr.innerHTML = `
-          <td><span class="student-roll-badge">${escapeHtmlSafe(s.rollNo || (idx + 1))}</span></td>
-          <td class="wrap-cell student-name-cell"><strong>${escapeHtmlSafe(s.name)}</strong><span style="${bgBadgeStyle}">${bgCode}</span></td>
+          <td><strong>${escapeHtmlSafe(s.rollNo || (idx + 1))}</strong></td>
+          <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong><span style="${bgBadgeStyle}">${bgCode}</span></td>
           <td>${statusBtns}</td>
           <td>${alertBtn}</td>
         `;
@@ -4922,8 +4503,8 @@ Status: *Absent*`
         } else if (!stu.length) {
           statusBadge = `<span style="color:var(--muted);">No Students</span>`;
         } else if (sub && sub.submitted) {
-          const bp = boys.filter(s => (map[s.id] || 'Present') === 'Present').length;
-          const gp = girls.filter(s => (map[s.id] || 'Present') === 'Present').length;
+          const bp = boys.filter(s => getAttendanceStatus(map, s.id) === 'Present').length;
+          const gp = girls.filter(s => getAttendanceStatus(map, s.id) === 'Present').length;
           const tp = bp + gp;
           sumBoysP += bp;
           sumGirlsP += gp;
@@ -5069,7 +4650,7 @@ Status: *Absent*`
           else totalBoys++;
 
           if (!hol && !sun && sub && sub.submitted) {
-            const isPresent = (map[s.id] || 'Present') === 'Present';
+            const isPresent = getAttendanceStatus(map, s.id) === 'Present';
             if (!isGirl) {
               if (isPresent) presentBoys++;
               else {
@@ -5380,7 +4961,7 @@ Status: *Absent*`
       return {
         name: (matched && matched.name) ? String(matched.name).trim() : fallbackName,
         phone: (matched && matched.phone) ? String(matched.phone).trim() : '',
-        pin: (matched && /^[0-9]{4}$/.test(String(matched.pin || '').trim())) ? String(matched.pin).trim() : fallbackPin
+        pin: (matched && /^[0-9]{4}$/.test(String(matched.pin || '').trim())) ? String(matched.pin).trim() : ''
       };
     }
 
@@ -5431,7 +5012,6 @@ Status: *Absent*`
       if (mdmsNameInp && document.activeElement !== mdmsNameInp) mdmsNameInp.value = mdmsRec.name;
       if (mdmsPhoneInp && document.activeElement !== mdmsPhoneInp) mdmsPhoneInp.value = mdmsRec.phone;
       if (mdmsInp && document.activeElement !== mdmsInp) mdmsInp.value = mdmsRec.pin;
-      refreshRoleLoginContacts();
     }
 
     function changeAdminPasswordByAdmin(e) {
@@ -5443,14 +5023,14 @@ Status: *Absent*`
       const curPass = (document.getElementById('curAdminPassInput').value || '').trim();
       const newPass = (document.getElementById('newAdminPassInput').value || '').trim();
       const confPass = (document.getElementById('confirmAdminPassInput').value || '').trim();
-      const expectedPass = String(appState.adminPassword || 'admin123').trim();
+      const expectedPass = String(appState.adminPassword || '').trim();
 
       if (curPass !== expectedPass) {
         toast('Current Admin password is incorrect');
         return;
       }
-      if (newPass.length < 4) {
-        toast('New password must be at least 4 characters');
+      if (newPass.length < 8) {
+        toast('New password must be at least 8 characters');
         return;
       }
       if (newPass !== confPass) {
@@ -5470,12 +5050,12 @@ Status: *Absent*`
         toast('Only Administrator can reset Admin password');
         return;
       }
-      appState.adminPassword = 'admin123';
+      appState.adminPassword = '';
       syncSection('adminPassword', appState.adminPassword);
       document.getElementById('curAdminPassInput').value = '';
       document.getElementById('newAdminPassInput').value = '';
       document.getElementById('confirmAdminPassInput').value = '';
-      toast('Admin password reset to default');
+      toast('Default Admin password has been removed. Set a new password through the secure deployment setup.');
     }
 
     function saveRolePinsByAdmin(e) {
@@ -6201,8 +5781,8 @@ Status: *Absent*`
         workingDays++;
         if (sub && sub.submitted) {
           recordedDays++;
-          const pCount = students.filter(s => (dayMap[s.id] || 'Present') === 'Present').length;
-          const aCount = students.length - pCount;
+          const pCount = students.filter(s => getAttendanceStatus(dayMap, s.id) === 'Present').length;
+          const aCount = students.filter(s => getAttendanceStatus(dayMap, s.id) === 'Absent').length;
           dayColumns.push({
             date: dStr,
             dayNum: day,
@@ -6236,13 +5816,16 @@ Status: *Absent*`
         let aCnt = 0;
         const dailyMarks = dayColumns.map(dc => {
           if (dc.kind === 'RECORDED' && dc.dayMap) {
-            const st = dc.dayMap[s.id] || 'Present';
+            const st = getAttendanceStatus(dc.dayMap, s.id);
             if (st === 'Absent') {
               aCnt++;
               return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: 'A', isAbsent: true, isHoliday: false };
             }
-            pCnt++;
-            return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: 'P', isAbsent: false, isHoliday: false };
+            if (st === 'Present') {
+              pCnt++;
+              return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: 'P', isAbsent: false, isHoliday: false };
+            }
+            return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: '-', isAbsent: false, isHoliday: false };
           }
           if (dc.kind === 'HOLIDAY') {
             return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: 'H', isAbsent: false, isHoliday: true };
@@ -6629,64 +6212,6 @@ Status: *Absent*`
       }
     }
 
-    function downloadDailyAttendancePng() {
-      const dateStr = document.getElementById('attDate')?.value || getLocalTodayStr();
-      const clsDiv = document.getElementById('attClassSelect')?.value || '7-C';
-      const list = getClassStudents(clsDiv);
-      if (!list.length) { toast('No students found for this class/date'); return; }
-      if (isHoliday(dateStr)) { toast('Holiday: attendance report is not available for this date'); return; }
-
-      const submitted = Boolean(appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`]);
-      const map = appState.attendance[`${dateStr}__${clsDiv}`] || {};
-      const teacherName = getClassTeacherName(clsDiv);
-      const W = 1200;
-      const rowH = 44;
-      const H = 260 + list.length * rowH;
-      const c = document.createElement('canvas');
-      c.width = W; c.height = H;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#0b2545'; ctx.fillRect(0, 0, W, 112);
-      ctx.fillStyle = '#d4a017'; ctx.fillRect(0, 108, W, 4);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 28px Arial'; ctx.fillText('PSAUP SCHOOL KIZHATTUR', 44, 42);
-      ctx.font = '700 19px Arial'; ctx.fillText('DAILY STUDENT ATTENDANCE', 44, 76);
-      ctx.font = '600 15px Arial'; ctx.fillText(`Class ${clsDiv} • ${dateStr} • ${teacherName}`, 44, 99);
-
-      const present = list.filter(s => map[s.id] === 'Present').length;
-      const absent = list.filter(s => map[s.id] === 'Absent').length;
-      const unmarked = list.length - present - absent;
-      ctx.fillStyle = '#0f172a'; ctx.font = '700 15px Arial';
-      ctx.fillText(`Total: ${list.length}`, 44, 145);
-      ctx.fillText(`Present: ${present}`, 180, 145);
-      ctx.fillText(`Absent: ${absent}`, 330, 145);
-      ctx.fillText(`Not Marked: ${unmarked}`, 470, 145);
-      ctx.fillStyle = submitted ? '#15803d' : '#b45309';
-      ctx.font = '800 15px Arial';
-      ctx.fillText(submitted ? 'CONFIRMED & SAVED' : 'NOT CONFIRMED / NOT SAVED', 700, 145);
-
-      const x = [44, 130, 500, 760, 1110];
-      const widths = [86, 370, 260, 350];
-      let y = 170;
-      ctx.fillStyle = '#0b2545'; ctx.fillRect(44, y, 1066, 38);
-      ctx.fillStyle = '#ffffff'; ctx.font = '800 13px Arial';
-      ['Roll','Student Name','Status','Remarks'].forEach((h,i) => ctx.fillText(h, x[i] + 8, y + 25));
-      y += 38;
-      list.forEach((st, idx) => {
-        const status = map[st.id] === 'Absent' ? 'ABSENT' : (map[st.id] === 'Present' ? 'PRESENT' : 'NOT MARKED');
-        ctx.fillStyle = idx % 2 ? '#f8fafc' : '#ffffff'; ctx.fillRect(44, y, 1066, rowH);
-        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.strokeRect(44, y, 1066, rowH);
-        ctx.fillStyle = '#0f172a'; ctx.font = '800 13px Arial'; ctx.fillText(String(st.rollNo || idx + 1), x[0] + 8, y + 27);
-        ctx.font = '700 13px Arial'; ctx.fillText(String(st.name || '-').slice(0, 38), x[1] + 8, y + 27);
-        ctx.font = '800 13px Arial'; ctx.fillStyle = status === 'ABSENT' ? '#b91c1c' : (status === 'PRESENT' ? '#15803d' : '#64748b'); ctx.fillText(status, x[2] + 8, y + 27);
-        ctx.fillStyle = '#475569'; ctx.font = '600 12px Arial'; ctx.fillText(status === 'ABSENT' ? 'Absent alert may be sent' : '', x[3] + 8, y + 27);
-        y += rowH;
-      });
-      ctx.fillStyle = '#64748b'; ctx.font = '500 11px Arial'; ctx.fillText(`Generated on ${getLocalTodayStr()}`, 44, H - 24);
-      triggerCanvasPngDownload(c, `${clsDiv}_Daily_Attendance_${dateStr}.png`);
-      toast('Downloaded Daily Attendance PNG');
-    }
-
     function getStudentAttendanceSummary(studentId, clsDiv) {
       let present = 0;
       let absent = 0;
@@ -6697,7 +6222,7 @@ Status: *Absent*`
         const dateStr = key.split('__')[0];
         if (isSunday(dateStr) || isHoliday(dateStr)) return;
         const dayMap = appState.attendance[`${dateStr}__${clsDiv}`] || {};
-        const st = dayMap[studentId] || 'Present';
+        const st = getAttendanceStatus(dayMap, studentId);
         if (st === 'Absent') absent++;
         else present++;
       });
@@ -7095,7 +6620,7 @@ Status: *Absent*`
       const perms = appState.tabPermissions || DEFAULT_TAB_PERMISSIONS;
       const raw = Array.isArray(perms[role]) ? perms[role] : (DEFAULT_TAB_PERMISSIONS[role] || []);
       const valid = new Set(ALL_MANAGEABLE_TABS.map(t => t.id));
-      return raw.filter(id => valid.has(id));
+      return raw.filter(id => valid.has(id) && !(role === 'HM' && id === 'attendanceTab'));
     }
 
     function getSessionPermissionKey(session) {
@@ -7188,7 +6713,9 @@ Status: *Absent*`
           noteEl.textContent = `Editing ${targetRole} role default.`;
         }
       }
-      const selectableTabs = ALL_MANAGEABLE_TABS;
+      const selectableTabs = targetRole === 'HM'
+        ? ALL_MANAGEABLE_TABS.filter(t => t.id !== 'attendanceTab')
+        : ALL_MANAGEABLE_TABS;
 
       listBox.innerHTML = selectableTabs.map(t => {
         const checked = activeTabs.has(t.id) ? 'checked' : '';
@@ -7215,7 +6742,11 @@ Status: *Absent*`
       const targetRole = targetValue.startsWith('USER:')
         ? ((getAdminPermissionUsers().find(u => u.value === targetValue) || {}).role || '')
         : (targetValue.startsWith('ROLE:') ? targetValue.slice(5) : targetValue);
-            if (targetValue.startsWith('USER:')) {
+      if (targetRole === 'HM') {
+        checkedTabs.splice(0, checkedTabs.length, ...checkedTabs.filter(id => id !== 'attendanceTab'));
+      }
+
+      if (targetValue.startsWith('USER:')) {
         const key = targetValue.slice(5);
         appState.userTabPermissions = { ...(appState.userTabPermissions || {}), [key]: [...checkedTabs] };
         syncSection('userTabPermissions', appState.userTabPermissions);
@@ -7339,57 +6870,35 @@ Status: *Absent*`
     }
 
     function parseStaffAttEntry(rawVal) {
-      if (rawVal === undefined || rawVal === null || rawVal === '') {
-        return { status: 'Not Recorded', session: '', leaveType: '' };
-      }
       if (rawVal && typeof rawVal === 'object') {
-        const rawStatus = String(rawVal.status || '').trim();
-        // Staff attendance has only Present / Leave / Not Recorded.
-        // Legacy/unknown values such as Absent are treated as Not Recorded.
-        const st = rawStatus === 'Present' || rawStatus === 'Leave' ? rawStatus : 'Not Recorded';
+        const st = (rawVal && (rawVal.status === 'Present' || rawVal.status === 'Absent' || rawVal.status === 'Leave')) ? rawVal.status : 'Not Recorded';
         const defaultSess = st === 'Leave' ? 'FULL DAY' : '';
         return {
           status: st,
           session: rawVal.session || defaultSess,
-          leaveType: st === 'Leave' ? (rawVal.leaveType || '') : ''
+          leaveType: rawVal.leaveType || ''
         };
       }
-      const rawStatus = String(rawVal).trim();
-      const st = rawStatus === 'Present' || rawStatus === 'Leave' ? rawStatus : 'Not Recorded';
+      const st = (rawVal === 'Present' || rawVal === 'Absent' || rawVal === 'Leave') ? rawVal : 'Not Recorded';
       return { status: st, session: st === 'Leave' ? 'FULL DAY' : '', leaveType: '' };
     }
 
-    // IMPORTANT: an absent date key means the day's staff attendance was NEVER recorded.
-    // Do not create staff records with Present just by opening the date.
     function ensureStaffAttMap(dateStr) {
       if (!appState.staffAttendance) appState.staffAttendance = {};
       if (!appState.staffAttendance[dateStr]) appState.staffAttendance[dateStr] = {};
       const map = appState.staffAttendance[dateStr];
-      Object.keys(map).forEach(id => {
-        if (typeof map[id] === 'string') {
-          const st = map[id];
-          map[id] = { status: st, session: st === 'Leave' ? 'FULL DAY' : '', leaveType: '' };
-        } else if (map[id]) {
-          map[id] = parseStaffAttEntry(map[id]);
+      (appState.teachers || []).forEach(t => {
+        if (!map[t.id]) {
+          map[t.id] = { status: 'Not Recorded', session: '', leaveType: '' };
+        } else if (typeof map[t.id] === 'string') {
+          const st = map[t.id];
+          map[t.id] = { status: st, session: st === 'Leave' ? 'FULL DAY' : '', leaveType: '' };
+        } else {
+          const parsed = parseStaffAttEntry(map[t.id]);
+          map[t.id] = parsed;
         }
       });
       return map;
-    }
-
-    function isStaffAttendanceRecorded(dateStr) {
-      const day = appState.staffAttendance && appState.staffAttendance[dateStr];
-      return Boolean(day && typeof day === 'object' && Object.keys(day).length > 0);
-    }
-
-    // MDMS Coordinator is a system/login role and is NOT a separate staff member
-    // for Staff Attendance. MDMS coordination is an additional duty assigned to
-    // an existing staff member. Therefore only the dedicated MDMS role record
-    // (t-mdms / role-mdms) is excluded; a real staff member remains in attendance.
-    function getStaffAttendanceList() {
-      return (appState.teachers || []).filter(t => {
-        const id = String(t.id || '').trim().toLowerCase();
-        return id !== 't-mdms' && id !== 'role-mdms';
-      });
     }
 
     function setStaffMemberAtt(staffId, status) {
@@ -7456,7 +6965,7 @@ Status: *Absent*`
         return;
       }
       const map = ensureStaffAttMap(dateStr);
-      getStaffAttendanceList().forEach(t => {
+      (appState.teachers || []).forEach(t => {
         map[t.id] = { status, session: status === 'Leave' ? 'FULL DAY' : '', leaveType: status === 'Leave' ? 'Casual Leave (CL)' : '' };
       });
       saveLocal();
@@ -7472,12 +6981,7 @@ Status: *Absent*`
         toast(perm.reason);
         return;
       }
-      const dayMap = (appState.staffAttendance && appState.staffAttendance[dateStr]) || {};
-      if (!Object.keys(dayMap).length) {
-        toast(`No staff attendance marked for ${dateStr}. Use All Present or mark each staff member before saving.`);
-        renderHmStaffAttendance();
-        return;
-      }
+      ensureStaffAttMap(dateStr);
       syncSection('staffAttendance', appState.staffAttendance);
       renderHmStaffAttendance();
       toast(`Saved staff attendance for ${dateStr}`);
@@ -7488,13 +6992,13 @@ Status: *Absent*`
       const dateStr = (dInp && dInp.value) || getLocalTodayStr();
       const typeSel = document.getElementById('hmStaffTypeFilter');
       const typeFilter = (typeSel && typeSel.value) || 'ALL';
-      const allStaff = getStaffAttendanceList();
+      const allStaff = appState.teachers || [];
       const staffList = allStaff.filter(t => typeFilter === 'ALL' || (t.staffType || 'Permanent') === typeFilter);
       const savedDayMap = (appState.staffAttendance && appState.staffAttendance[dateStr]) || {};
 
       const presentItems = [];
       const leaveItems = [];
-      const notRecordedItems = [];
+      const absentItems = [];
 
       staffList.forEach(t => {
         const entry = parseStaffAttEntry(savedDayMap[t.id]);
@@ -7508,10 +7012,10 @@ Status: *Absent*`
           const detailParts = [sessLabel];
           if (entry.leaveType) detailParts.push(entry.leaveType);
           leaveItems.push(`${baseText} [${detailParts.join(' • ')}]`);
-        } else if (entry.status === 'Present') {
-          presentItems.push(baseText);
+        } else if (entry.status === 'Absent') {
+          absentItems.push(baseText);
         } else {
-          notRecordedItems.push(baseText);
+          presentItems.push(baseText);
         }
       });
 
@@ -7519,8 +7023,8 @@ Status: *Absent*`
       const lineH = 26;
       const pLines = Math.max(1, presentItems.length);
       const lLines = Math.max(1, leaveItems.length);
-      const nLines = Math.max(1, notRecordedItems.length);
-      const H = 250 + (pLines + lLines + nLines + 2) * lineH;
+      const aLines = absentItems.length ? absentItems.length : 0;
+      const H = 250 + (pLines + lLines + aLines + (aLines ? 2 : 0)) * lineH;
 
       const c = document.createElement('canvas');
       c.width = W;
@@ -7536,6 +7040,7 @@ Status: *Absent*`
       ctx.lineWidth = 2;
       ctx.strokeRect(24, 24, W - 48, H - 48);
 
+      // Header
       ctx.fillStyle = '#0b2545';
       ctx.fillRect(24, 24, W - 48, 92);
       ctx.fillStyle = '#c89b3c';
@@ -7547,10 +7052,11 @@ Status: *Absent*`
 
       ctx.fillStyle = '#fde68a';
       ctx.font = '700 14px "Plus Jakarta Sans", Arial, sans-serif';
-      ctx.fillText(`STAFF ATTENDANCE — PRESENT / LEAVE / NOT RECORDED (${dateStr} | ${getWeekdayName(dateStr)})`, 46, 94);
+      ctx.fillText(`STAFF ATTENDANCE — PRESENT & LEAVE SUMMARY (${dateStr} | ${getWeekdayName(dateStr)})`, 46, 94);
 
       let y = 148;
 
+      // Present Box
       ctx.fillStyle = '#dcfce7';
       ctx.fillRect(46, y - 22, W - 92, 32);
       ctx.fillStyle = '#15803d';
@@ -7572,6 +7078,8 @@ Status: *Absent*`
       }
 
       y += 10;
+
+      // Leave Box
       ctx.fillStyle = '#fef3c7';
       ctx.fillRect(46, y - 22, W - 92, 32);
       ctx.fillStyle = '#b45309';
@@ -7593,21 +7101,18 @@ Status: *Absent*`
         });
       }
 
-      y += 10;
-      ctx.fillStyle = '#f1f5f9';
-      ctx.fillRect(46, y - 22, W - 92, 32);
-      ctx.fillStyle = '#475569';
-      ctx.font = '800 15px "Plus Jakarta Sans", Arial, sans-serif';
-      ctx.fillText(`NOT RECORDED (${notRecordedItems.length})`, 60, y);
-      y += 30;
+      if (absentItems.length) {
+        y += 10;
+        ctx.fillStyle = '#fee2e2';
+        ctx.fillRect(46, y - 22, W - 92, 32);
+        ctx.fillStyle = '#b91c1c';
+        ctx.font = '800 15px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.fillText(`ABSENT (${absentItems.length})`, 60, y);
+        y += 30;
 
-      ctx.fillStyle = '#64748b';
-      ctx.font = '600 14px "Plus Jakarta Sans", Arial, sans-serif';
-      if (!notRecordedItems.length) {
-        ctx.fillText('All staff have a recorded status', 64, y);
-        y += lineH;
-      } else {
-        notRecordedItems.forEach((txt, idx) => {
+        ctx.fillStyle = '#991b1b';
+        ctx.font = '600 14px "Plus Jakarta Sans", Arial, sans-serif';
+        absentItems.forEach((txt, idx) => {
           ctx.fillText(`${idx + 1}. ${txt}`, 64, y);
           y += lineH;
         });
@@ -7617,8 +7122,8 @@ Status: *Absent*`
       ctx.font = '500 12px "Plus Jakarta Sans", Arial, sans-serif';
       ctx.fillText(`Generated on ${getLocalTodayStr()}`, 46, H - 36);
 
-      triggerCanvasPngDownload(c, `Staff_Attendance_${dateStr}.png`);
-      toast('Downloaded Staff Attendance PNG');
+      triggerCanvasPngDownload(c, `Staff_Present_Leave_${dateStr}.png`);
+      toast('Downloaded Staff Present & Leave PNG');
     }
 
     function renderHmStaffAttendance() {
@@ -7631,17 +7136,17 @@ Status: *Absent*`
       const typeFilter = (typeSel && typeSel.value) || 'ALL';
       const perm = canModifyStaffAttendance(dateStr);
 
-      const allStaff = getStaffAttendanceList();
+      const allStaff = appState.teachers || [];
       const staffList = allStaff.filter(t => typeFilter === 'ALL' || (t.staffType || 'Permanent') === typeFilter);
       const savedDayMap = (appState.staffAttendance && appState.staffAttendance[dateStr]) || {};
       const isRecordedDay = Boolean(appState.staffAttendance && appState.staffAttendance[dateStr]);
 
-      let pCnt = 0, lCnt = 0, nrCnt = 0;
+      let pCnt = 0, aCnt = 0, lCnt = 0;
       staffList.forEach(t => {
         const entry = parseStaffAttEntry(savedDayMap[t.id]);
-        if (entry.status === 'Present') pCnt++;
+        if (entry.status === 'Absent') aCnt++;
         else if (entry.status === 'Leave') lCnt++;
-        else nrCnt++;
+        else pCnt++;
       });
 
       if (sumEl) {
@@ -7650,12 +7155,12 @@ Status: *Absent*`
           : '';
         const recBadge = isRecordedDay
           ? ` <span style="color:var(--present-fg); font-weight:800;">[Recorded]</span>`
-          : ` <span style="color:#b45309; font-weight:800;">[Not Recorded]</span>`;
+          : ` <span style="color:#b45309; font-weight:800;">[Not Saved Yet]</span>`;
         sumEl.innerHTML =
           `Date: <strong>${escapeHtmlSafe(dateStr)}</strong>${recBadge} | Staff Shown: <strong>${staffList.length}</strong> &nbsp;|&nbsp; ` +
           `<span style="color:var(--present-fg);">Present: <strong>${pCnt}</strong></span> &nbsp;|&nbsp; ` +
-          `<span style="color:#b45309;">Leave: <strong>${lCnt}</strong></span> &nbsp;|&nbsp; ` +
-          `<span style="color:#64748b;">Not Recorded: <strong>${nrCnt}</strong></span>${lockNote}`;
+          `<span style="color:var(--absent-fg);">Absent: <strong>${aCnt}</strong></span> &nbsp;|&nbsp; ` +
+          `<span style="color:#b45309;">Leave: <strong>${lCnt}</strong></span>${lockNote}`;
       }
 
       tbody.innerHTML = '';
@@ -7683,17 +7188,12 @@ Status: *Absent*`
         const tr = document.createElement('tr');
 
         const statusCell = !perm.allowed
-          ? `<strong style="color:${st === 'Not Recorded' ? '#64748b' : 'inherit'};">${escapeHtmlSafe(st)}</strong>`
-          : (st === 'Not Recorded'
-            ? `<div class="status-group">
-                 <span style="display:inline-flex; align-items:center; min-height:42px; padding:6px 10px; border:2px dashed #94a3b8; border-radius:8px; background:#f8fafc; color:#64748b; font-weight:800; font-size:11.5px;">Not Recorded</span>
-                 <button type="button" class="att-btn present" onclick="setStaffMemberAtt('${t.id}','Present')">P</button>
-                 <button type="button" class="att-btn" onclick="setStaffMemberAtt('${t.id}','Leave')">L</button>
-               </div>`
-            : `<div class="status-group">
+          ? `<strong>${escapeHtmlSafe(st)}</strong>`
+          : `<div class="status-group">
                <button type="button" class="att-btn present ${st === 'Present' ? 'active' : ''}" onclick="setStaffMemberAtt('${t.id}','Present')">P</button>
+               <button type="button" class="att-btn absent ${st === 'Absent' ? 'active' : ''}" onclick="setStaffMemberAtt('${t.id}','Absent')">A</button>
                <button type="button" class="att-btn ${st === 'Leave' ? 'active' : ''}" style="${st === 'Leave' ? 'background:#d97706; color:#fff; border-color:#b45309;' : ''}" onclick="setStaffMemberAtt('${t.id}','Leave')">L</button>
-             </div>`);
+             </div>`;
 
         let leaveCell = `<span style="color:var(--muted);">-</span>`;
         if (st === 'Leave' || lv) {
@@ -7878,7 +7378,7 @@ Status: *Absent*`
         <tr>
           <td><strong>${escapeHtmlSafe(t.name || '-')}</strong></td>
           <td><strong>${escapeHtmlSafe(t.classCharge)}</strong></td>
-          <td><span style="background:#e6eef8; color:#071a33; padding:2px 8px; border-radius:6px; font-weight:800; letter-spacing:2px;">${escapeHtmlSafe(t.pin || '1234')}</span></td>
+          <td><span style="background:#e6eef8; color:#071a33; padding:2px 8px; border-radius:6px; font-weight:800; letter-spacing:2px;">${t.pin ? '••••' : 'Not Configured'}</span></td>
         </tr>
       `).join('');
     }
@@ -7923,8 +7423,12 @@ Status: *Absent*`
       }
 
       const idx = (appState.teachers || []).findIndex(t => String(t.classCharge || '').toUpperCase() === clsDiv);
-      const existingPin = (idx >= 0 && appState.teachers[idx].pin) ? String(appState.teachers[idx].pin).trim() : '1234';
+      const existingPin = (idx >= 0 && appState.teachers[idx].pin) ? String(appState.teachers[idx].pin).trim() : '';
 
+      if (!existingPin) {
+        toast('Current PIN is not configured. Contact Administrator.');
+        return;
+      }
       if (curPin !== existingPin) {
         toast('Current PIN is incorrect');
         return;
@@ -8235,7 +7739,7 @@ Status: *Absent*`
           } else if (!stu.length) {
             statusHtml = `<span style="color:var(--muted);">No Students</span>`;
           } else if (sub && sub.submitted) {
-            const pCnt = stu.filter(s => (map[s.id] || 'Present') === 'Present').length;
+            const pCnt = stu.filter(s => getAttendanceStatus(map, s.id) === 'Present').length;
             statusHtml = `<span class="status-pill pill-recorded">Taken (${pCnt}/${stu.length})</span>`;
           } else {
             statusHtml = `<span class="status-pill pill-missing">Pending</span>`;
@@ -8905,6 +8409,7 @@ Status: *Absent*`
 
     function renderAll() {
       applyUiThemeAndTemplate();
+      renderCommandCentre();
       applyMaintenanceState();
       renderAdminGroupUI();
       applySchoolBranding();
@@ -8971,8 +8476,13 @@ Status: *Absent*`
       });
     });
     initCloud();
-    setInterval(updateLiveDateTime, 1000);
-    setInterval(check1040Alert, 30000);
+    updateLiveDateTime();
+    setInterval(updateLiveDateTime, 60000);
+    setInterval(()=>{ if(!document.hidden) check1040Alert(); }, 60000);
+    window.addEventListener('online', updateWcOnlineState, {passive:true});
+    window.addEventListener('offline', updateWcOnlineState, {passive:true});
+    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ updateLiveDateTime(); updateWcOnlineState(); check1040Alert(); } });
+    setTimeout(updateWcOnlineState, 300);
     setInterval(() => {
       if (document.hidden) return;
       if (appState.session) updateLivePresenceHeartbeat(false);
