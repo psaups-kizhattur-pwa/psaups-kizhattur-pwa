@@ -181,6 +181,28 @@
       object-fit: cover;
       display: block;
     }
+    .login-cover {
+      width: 100%;
+      height: 150px;
+      border-radius: 12px;
+      margin: -2px 0 12px;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent));
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+    }
+    .login-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .login-cover::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.03), rgba(0,0,0,0.30));
+      pointer-events: none;
+    }
+    .login-cover-fallback {
+      width: 100%; height: 100%; display: grid; place-items: center;
+      color: #fff; font-size: 20px; font-weight: 900; letter-spacing: .8px;
+      text-shadow: 0 2px 8px rgba(0,0,0,.35);
+    }
     .login-heading { font-size: 17px; font-weight: 800; color: var(--primary-dark); text-align: center; }
     .login-desc { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 12px; }
     .hint-text { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
@@ -1237,6 +1259,9 @@
       </div>
       <div class="card" id="loginRoleSelectionCard">
         <div class="login-logo-center" id="loginLogoBox" onclick="handleSecretLogoTap()" title="Tap 5 times for Admin Login">PS</div>
+        <div class="login-cover" id="loginCoverBox" aria-label="School cover photo">
+          <div class="login-cover-fallback">PSAUP SCHOOL KIZHATTUR</div>
+        </div>
         <div class="login-heading" id="loginSchoolHeading">PSAUP SCHOOL KIZHATTUR</div>
         <div class="login-desc" style="font-weight:700; color:var(--primary); margin-top:4px; margin-bottom:10px;">Select Your Role</div>
 
@@ -2060,7 +2085,8 @@
         </div>
 
         <div class="card" data-admin-sec="branding" style="display:none;">
-          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">School Name &amp; Logo (Admin Only)</h2>
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">School Branding (Admin Only)</h2>
+          <p class="hint-text" style="margin-bottom:8px;">Set the school name, logo and login-screen cover photo. Cover photo is stored with the school branding and synced to Firestore.</p>
           <form onsubmit="saveSchoolBranding(event)">
             <div class="form-group">
               <label>School Name</label>
@@ -2076,6 +2102,14 @@
                 <div id="adminLogoPreview" class="brand-logo" style="width:44px; height:44px; cursor:default;">PS</div>
                 <input type="file" id="cfgSchoolLogoFile" accept="image/*" onchange="handleSchoolLogoUpload(event)" style="font-size:12px; padding:6px; flex:1; min-width:0;" />
               </div>
+            </div>
+            <div class="form-group">
+              <label>Login Screen Cover Photo</label>
+              <div id="adminCoverPreview" class="login-cover" style="height:110px; margin:0 0 7px;">
+                <div class="login-cover-fallback">PSAUP SCHOOL KIZHATTUR</div>
+              </div>
+              <input type="file" id="cfgSchoolCoverFile" accept="image/*" onchange="handleSchoolCoverUpload(event)" style="font-size:12px; padding:6px; width:100%;" />
+              <div class="hint-text">Recommended: landscape image, preferably 16:6 or 3:1. A school building / campus / school event photo works well.</div>
             </div>
             <div class="grid-2">
               <button type="button" class="btn-outline" onclick="resetSchoolBranding()">Reset Default</button>
@@ -2720,7 +2754,8 @@
       branding: {
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
-        logo: ''
+        logo: '',
+        coverPhoto: ''
       },
       staffAttendance: {},
       hmSectionPermissions: [...DEFAULT_HM_SECTIONS],
@@ -2910,6 +2945,13 @@
 
     const PRESENCE_SECTIONS = new Set(['activeSessions', 'loginLogs']);
 
+    function clearDeletionMarkerForStudent(studentId) {
+      if (studentId != null) deletedStudentIds.delete(String(studentId));
+    }
+    function clearDeletionMarkerForAttendance(attKey) {
+      if (attKey != null) deletedAttendanceKeys.delete(String(attKey));
+    }
+
     async function syncSection(section, val) {
       const isPresence = PRESENCE_SECTIONS.has(section);
       saveLocal(isPresence);
@@ -2991,7 +3033,7 @@
             let hadPreLaunch = false;
             try {
               if (sec === 'students' && Array.isArray(d)) {
-                appState.students = d.map(s => ({ ...s, classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) }));
+                appState.students = d.map(s => ({ ...s, status: String(s.status || 'active').toLowerCase() === 'inactive' ? 'inactive' : 'active', classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) }));
               } else {
                 appState[sec] = d;
               }
@@ -3294,6 +3336,16 @@
           box.textContent = initials;
         }
       });
+      const coverTargets = [document.getElementById('loginCoverBox'), document.getElementById('adminCoverPreview')];
+      coverTargets.forEach(box => {
+        if (!box) return;
+        if (b.coverPhoto && b.coverPhoto.startsWith('data:image')) {
+          box.innerHTML = `<img src="${b.coverPhoto}" alt="School Cover Photo" />`;
+        } else {
+          box.innerHTML = `<div class="login-cover-fallback">${escapeHtmlSafe(sName)}</div>`;
+        }
+      });
+
       const nameInp = document.getElementById('cfgSchoolName');
       const subInp = document.getElementById('cfgSchoolSub');
       if (nameInp && document.activeElement !== nameInp) nameInp.value = sName;
@@ -3331,6 +3383,46 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+    }
+
+    function resizeCoverDataUrl(file, maxW = 1280, maxH = 480) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width, height = img.height;
+            const scale = Math.min(1, maxW / width, maxH / height);
+            width = Math.max(1, Math.round(width * scale));
+            height = Math.max(1, Math.round(height * scale));
+            const c = document.createElement('canvas');
+            c.width = width; c.height = height;
+            c.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(c.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleSchoolCoverUpload(e) {
+      if (!isAdmin()) { toast('Only Administrator can change school cover photo'); return; }
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await resizeCoverDataUrl(file);
+        appState.branding = { ...(appState.branding || {}), coverPhoto: dataUrl };
+        applySchoolBranding();
+        await syncSection('branding', appState.branding);
+        toast('School cover photo updated');
+      } catch {
+        toast('Failed to load cover photo');
+      } finally {
+        e.target.value = '';
+      }
     }
 
     async function handleSchoolLogoUpload(e) {
@@ -3371,10 +3463,13 @@
       appState.branding = {
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
-        logo: ''
+        logo: '',
+        coverPhoto: ''
       };
       const fileInp = document.getElementById('cfgSchoolLogoFile');
+      const coverInp = document.getElementById('cfgSchoolCoverFile');
       if (fileInp) fileInp.value = '';
+      if (coverInp) coverInp.value = '';
       applySchoolBranding();
       syncSection('branding', appState.branding);
       toast('Reset to default school name & logo');
@@ -3952,11 +4047,30 @@
       return normalizeGenderValue(s && s.gender) === 'Female';
     }
 
+    // Student lifecycle safety: removed students stay in the database as INACTIVE.
+    // Their historical attendance remains linked, while inactive students are excluded
+    // from current class strength and daily attendance calculations.
+    function isStudentActive(s) {
+      return !s || !String(s.status || 'active').toLowerCase().includes('inactive');
+    }
+
     function getClassStudents(clsDiv) {
       const target = normalizeClassDiv(clsDiv);
       return (appState.students || [])
-        .filter(s => normalizeClassDiv(s.classDiv) === target)
+        .filter(s => normalizeClassDiv(s.classDiv) === target && isStudentActive(s))
         .sort((a, b) => (parseInt(a.rollNo, 10) || 999) - (parseInt(b.rollNo, 10) || 999));
+    }
+
+    function generateUniqueStudentId() {
+      let id = '';
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') id = 'st-' + window.crypto.randomUUID();
+      } catch {}
+      if (!id) id = 'st-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+      while ((appState.students || []).some(s => String(s.id) === String(id))) {
+        id = 'st-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+      }
+      return id;
     }
 
     function normalizeStudentAttendanceStatus(raw) {
@@ -3993,6 +4107,9 @@
         toast('Holiday marked on this date');
         return;
       }
+      const attKey = `${dateStr}__${clsDiv}`;
+      clearDeletionMarkerForAttendance(attKey);
+      clearDeletionMarkerForAttendance(`${dateStr}__${clsDiv}__SUBMITTED`);
       const map = ensureAttMap(dateStr, clsDiv);
       map[studentId] = status;
       saveLocal();
@@ -4506,7 +4623,7 @@ Status: *Absent*`
         unrecEl.innerHTML = `<span style="color:var(--present-fg); font-weight:700;">All active classes recorded.</span>`;
       }
 
-      const totalSchoolStudents = (appState.students || []).length;
+      const totalSchoolStudents = (appState.students || []).filter(isStudentActive).length;
       const sumBoysA = recBoysA;
       const sumGirlsA = recGirlsA;
       const sumTotA = sumBoysA + sumGirlsA;
@@ -5093,8 +5210,10 @@ Status: *Absent*`
         return;
       }
       const id = document.getElementById('editStudentId').value;
+      const old = id ? appState.students.find(x => String(x.id) === String(id)) : null;
       const rec = {
-        id: id || 'st-' + Date.now(),
+        id: id || generateUniqueStudentId(),
+        status: old && old.status ? old.status : 'active',
         rollNo: document.getElementById('sRoll').value.trim(),
         admissionNo: document.getElementById('sAdNo').value.trim(),
         name: document.getElementById('sName').value.trim().toUpperCase(),
@@ -5103,11 +5222,13 @@ Status: *Absent*`
         phone: document.getElementById('sPhone').value.trim()
       };
       if (id) {
-        const i = appState.students.findIndex(x => x.id === id);
+        const i = appState.students.findIndex(x => String(x.id) === String(id));
         if (i >= 0) appState.students[i] = rec;
       } else {
         appState.students.push(rec);
       }
+      clearDeletionMarkerForStudent(rec.id);
+      persistDeletedStudentIds();
       syncSection('students', appState.students);
       resetStudentForm();
       renderAll();
@@ -5128,13 +5249,35 @@ Status: *Absent*`
     }
 
     function deleteStudentByAdmin(id) {
-      if (!isAdmin()) { toast('Only Administrator can delete student profiles'); return; }
-      if (!confirm('Delete this student profile permanently?')) return;
-      deletedStudentIds.add(String(id)); persistDeletedStudentIds();
-      appState.students = appState.students.filter(x => x.id !== id);
+      if (!isAdmin()) { toast('Only Administrator can remove student profiles'); return; }
+      const s = appState.students.find(x => String(x.id) === String(id));
+      if (!s) return;
+      if (!isStudentActive(s)) { toast('Student is already inactive'); return; }
+      if (!confirm(`Remove ${s.name || 'this student'} from the active register? Historical attendance will be preserved.`)) return;
+      // IMPORTANT: do not delete the student object or its ID. Mark it inactive so old
+      // attendance continues to resolve to the same student and cannot become orphaned.
+      s.status = 'inactive';
+      s.inactiveAt = new Date().toISOString();
+      s.inactiveReason = 'Removed from active register';
+      clearDeletionMarkerForStudent(s.id);
+      persistDeletedStudentIds();
       syncSection('students', appState.students);
       renderAll();
-      toast('Student deleted');
+      toast('Student removed from active register; history preserved');
+    }
+
+    function restoreStudentByAdmin(id) {
+      if (!isAdmin()) { toast('Only Administrator can restore student profiles'); return; }
+      const s = appState.students.find(x => String(x.id) === String(id));
+      if (!s) return;
+      s.status = 'active';
+      delete s.inactiveAt;
+      delete s.inactiveReason;
+      clearDeletionMarkerForStudent(s.id);
+      persistDeletedStudentIds();
+      syncSection('students', appState.students);
+      renderAll();
+      toast('Student restored to active register');
     }
 
     function resetStudentForm() {
@@ -5252,13 +5395,15 @@ Status: *Absent*`
 
       const cntEl = document.getElementById('adminStuFilterCountText');
       if (cntEl) {
-        const gCnt = list.filter(s => isFemaleStudent(s)).length;
-        const bCnt = list.length - gCnt;
-        cntEl.textContent = `Showing: ${list.length} students (Boys: ${bCnt}, Girls: ${gCnt})`;
+        const activeList = list.filter(isStudentActive);
+        const gCnt = activeList.filter(s => isFemaleStudent(s)).length;
+        const bCnt = activeList.length - gCnt;
+        const inactiveCnt = list.length - activeList.length;
+        cntEl.textContent = `Showing: ${activeList.length} active students (Boys: ${bCnt}, Girls: ${gCnt})${inactiveCnt ? ` + ${inactiveCnt} inactive` : ''}`;
       }
       const auditEl = document.getElementById('adminClassAuditSummary');
       if (auditEl) {
-        const allList = appState.students || [];
+        const allList = (appState.students || []).filter(isStudentActive);
         const totG = allList.filter(s => isFemaleStudent(s)).length;
         const totB = allList.length - totG;
 
@@ -5291,15 +5436,17 @@ Status: *Absent*`
       tbody.innerHTML = '';
       list.forEach((s, idx) => {
         const tr = document.createElement('tr');
+        const inactive = !isStudentActive(s);
+        tr.style.opacity = inactive ? '0.62' : '1';
         tr.innerHTML = `
           <td>${escapeHtmlSafe(s.rollNo || (idx + 1))}</td>
-          <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong></td>
+          <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong>${inactive ? ' <span style="font-size:10px;padding:2px 5px;border-radius:999px;background:#e5e7eb;color:#475569;font-weight:800;">INACTIVE</span>' : ''}</td>
           <td>${escapeHtmlSafe(s.classDiv)}</td>
           <td>${isFemaleStudent(s) ? 'F' : 'M'}</td>
           <td>
             <div class="status-group">
               <button type="button" class="btn-outline btn-sm" onclick="editStudentByAdmin('${s.id}')">Edit</button>
-              <button type="button" class="btn-danger btn-sm" onclick="deleteStudentByAdmin('${s.id}')">Del</button>
+              ${inactive ? `<button type="button" class="btn-outline btn-sm" onclick="restoreStudentByAdmin('${s.id}')">Restore</button>` : `<button type="button" class="btn-danger btn-sm" onclick="deleteStudentByAdmin('${s.id}')">Remove</button>`}
             </div>
           </td>
         `;
@@ -5597,11 +5744,12 @@ Status: *Absent*`
           ? appState.students.findIndex(s => s.id === existingStudent.id)
           : -1;
 
-        const recId = existingIdx >= 0 ? appState.students[existingIdx].id : `st-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`;
+        const recId = existingIdx >= 0 ? appState.students[existingIdx].id : generateUniqueStudentId();
         touchedIds.add(recId);
 
         const rec = {
           id: recId,
+          status: existingIdx >= 0 ? (appState.students[existingIdx].status || 'active') : 'active',
           rollNo: String(rollNo || (idx + 1)).trim(),
           admissionNo: cleanAdNo || (existingIdx >= 0 ? appState.students[existingIdx].admissionNo : ''),
           name: cleanName,
@@ -5612,6 +5760,7 @@ Status: *Absent*`
 
         if (existingIdx >= 0) appState.students[existingIdx] = rec;
         else appState.students.push(rec);
+        clearDeletionMarkerForStudent(rec.id);
         addedCount++;
       });
 
@@ -8639,6 +8788,70 @@ Status: *Absent*`
     }
 
   
+    // === 6-D CLEAN RESET: backup first, then remove ONLY 6-D roster + attendance ===
+    function export6DCleanResetBackup() {
+      if (!isAdmin()) { toast('Only Administrator can reset 6-D'); return; }
+      try {
+        const students6D = (appState.students || []).filter(s => normalizeClassDiv(s.classDiv) === '6-D');
+        const attendance6D = {};
+        Object.entries(appState.attendance || {}).forEach(([key, value]) => {
+          const parts = String(key).split('__');
+          if (normalizeClassDiv(parts[1] || '') === '6-D') attendance6D[key] = value;
+        });
+        const payload = {
+          school: getSchoolName(),
+          type: '6-D-CLEAN-RESET-BACKUP',
+          exportedAt: new Date().toISOString(),
+          students6D,
+          attendance6D
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `PSAUP_6D_CLEAN_RESET_BACKUP_${getLocalTodayStr()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        return payload;
+      } catch (e) {
+        toast('6-D backup failed: ' + (e.message || e));
+        return null;
+      }
+    }
+
+    function reset6DCompletely() {
+      if (!isAdmin()) { toast('Only Administrator can reset 6-D'); return; }
+      const currentStudents = (appState.students || []).filter(s => normalizeClassDiv(s.classDiv) === '6-D');
+      const currentAttKeys = Object.keys(appState.attendance || {}).filter(k => normalizeClassDiv(String(k).split('__')[1] || '') === '6-D');
+      const ok1 = confirm(`6-D CLEAN RESET\n\nStudents: ${currentStudents.length}\nAttendance records/keys: ${currentAttKeys.length}\n\nആദ്യം 6-D backup download ചെയ്ത് സൂക്ഷിക്കുക.\n\nതുടരണമോ?`);
+      if (!ok1) return;
+      const backup = export6DCleanResetBackup();
+      if (!backup) return;
+      const ok2 = confirm('BACKUP DOWNLOAD ആരംഭിച്ചു.\n\nഇപ്പോൾ 6-D മാത്രം reset ചെയ്യും.\n• 6-D students നീക്കം ചെയ്യും\n• 6-D attendance dates നീക്കം ചെയ്യും\n• 6-D __SUBMITTED keys നീക്കം ചെയ്യും\n• 5-A മുതൽ 7-D വരെയുള്ള മറ്റ് ക്ലാസുകളെ ബാധിക്കില്ല\n\nപഴയ 6-D attendance app-ൽ നിന്ന് നീക്കം ചെയ്യുന്നത് തുടരട്ടേ?');
+      if (!ok2) { toast('6-D reset cancelled. Backup retained.'); return; }
+
+      // IMPORTANT: syncSection() intentionally merges remote data. Mark these
+      // records as explicitly deleted first, otherwise Firebase can restore them.
+      currentStudents.forEach(s => deletedStudentIds.add(String(s.id)));
+      currentAttKeys.forEach(k => deletedAttendanceKeys.add(String(k)));
+
+      appState.students = (appState.students || []).filter(s => normalizeClassDiv(s.classDiv) !== '6-D');
+      Object.keys(appState.attendance || {}).forEach(key => {
+        if (normalizeClassDiv(String(key).split('__')[1] || '') === '6-D') delete appState.attendance[key];
+      });
+      saveLocal();
+      Promise.all([
+        syncSection('students', appState.students),
+        syncSection('attendance', appState.attendance)
+      ]).then(() => {
+        renderAll();
+        toast('6-D reset + cloud sync completed. Upload the correct 6-D student list now.');
+      }).catch(err => toast('6-D reset saved locally, but cloud sync failed: ' + (err.message || err)));
+      try {
+        const st = document.getElementById('deepRecoveryStatus');
+        if (st) st.textContent = '6-D reset complete. Upload the correct 6-D student list now.';
+      } catch {}
+    }
+
     function ensure6DRecoveryLauncher() {
       if (!isAdmin() || document.getElementById('open6DRecoveryBtn')) return;
       const host = document.getElementById('adminTab');
@@ -8646,9 +8859,10 @@ Status: *Absent*`
       const wrap=document.createElement('div');
       wrap.id='sixDRecoveryLauncherWrap';
       wrap.style.cssText='margin:0 0 10px; padding:10px; border:1.5px solid #d97706; border-radius:12px; background:linear-gradient(135deg,#fffbeb,#ffffff);';
-      wrap.innerHTML='<div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:6px;">DATA RECOVERY TOOLS</div><button type="button" id="open6DRecoveryBtn" class="btn-primary btn-sm" style="width:100%;min-height:42px;">🛟 6-D DEEP DATA RECOVERY</button><div style="font-size:10px;color:#64748b;margin-top:5px;">Deleted / missing 6-D attendance കണ്ടെത്താനും പരിശോധിക്കാനും</div>';
+      wrap.innerHTML='<div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:6px;">6-D DATA TOOLS</div><button type="button" id="open6DRecoveryBtn" class="btn-primary btn-sm" style="width:100%;min-height:42px;">🛟 6-D DEEP DATA RECOVERY</button><button type="button" id="reset6DBtn" class="btn-danger btn-sm" style="width:100%;min-height:42px;margin-top:6px;">🧹 6-D CLEAN RESET</button><div style="font-size:10px;color:#64748b;margin-top:5px;">Recovery checks old data. Clean Reset first downloads a backup, then removes only 6-D roster + attendance.</div>';
       host.insertBefore(wrap,host.firstChild);
       document.getElementById('open6DRecoveryBtn').onclick=open6DDeepRecovery;
+      document.getElementById('reset6DBtn').onclick=reset6DCompletely;
     }
 
 
