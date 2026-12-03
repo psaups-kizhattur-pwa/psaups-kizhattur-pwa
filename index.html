@@ -1414,6 +1414,11 @@
           <div id="mlSubmitWarningBanner" class="att-alert-banner" style="background:#fef2f2; border:1.5px solid #ef4444; border-left:5px solid #dc2626; color:#dc2626; padding:8px 11px; margin-bottom:8px; font-size:12.5px; font-weight:800;">
             <span id="mlSubmitWarningText">അറ്റൻഡൻസ് രേഖപ്പെടുത്തിയതിനുശേഷം കൺഫോം ചെയ്യാൻ മറക്കരുത്; കൺഫോം ചെയ്താൽ മാത്രമേ സേവ് ആവുകയുള്ളൂ</span>
           </div>
+          <div style="display:flex; justify-content:flex-end; gap:5px; margin-bottom:8px;">
+            <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:2px 7px; font-size:10px; width:auto;" onclick="downloadDailyAttendancePng()" title="Download Daily Attendance PNG">⬇️ Daily</button>
+            <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:2px 7px; font-size:10px; width:auto;" onclick="downloadAbsenteeReportPng()" title="Download Absentee Report PNG">⬇️ Absentees</button>
+            <button type="button" class="btn-primary btn-sm" style="min-height:26px; padding:2px 7px; font-size:10px; width:auto;" onclick="downloadMdmsSummaryPng()" title="Download MDMS Summary PNG">⬇️ MDMS</button>
+          </div>
 
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="stat-card">
@@ -1686,6 +1691,9 @@
             <label>Report Date</label>
             <input type="date" id="mdmsDate" onchange="renderMdmsTab()" />
           </div>
+          <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+            <button type="button" class="btn-primary btn-sm" onclick="downloadMdmsSummaryPng()">Download MDMS Summary PNG</button>
+          </div>
 
           <div id="mdmsUnrecordedBox" class="att-alert-banner" style="display:block; background:#fff1f2; border-color:#f43f5e; border-left-color:#e11d48; color:#881337;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
@@ -1778,6 +1786,9 @@
               <label>Filter Class</label>
               <select id="hmAbsentClassFilter" class="field-select" onchange="renderHmSchoolSummary()"></select>
             </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <button type="button" class="btn-primary btn-sm" onclick="downloadAbsenteeReportPng()">Download Absentee Report PNG</button>
           </div>
           <div id="hmSchoolSummaryBody" style="background:#e6eef8; border:1.5px solid #93c5fd; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:12px; font-weight:700; color:var(--primary-dark); line-height:1.55;"></div>
           <div id="hmClassAbsenteesList"></div>
@@ -6437,6 +6448,148 @@ Status: *Absent*`
       const safeName = String(s.name || 'Student').replace(/[^A-Za-z0-9_-]+/g, '_');
       triggerCanvasPngDownload(c, `${clsDiv}_Roll${s.rollNo || ''}_${safeName}_Profile.png`);
       toast(`Downloaded profile PNG for ${s.name}`);
+    }
+
+    function pngCanvasReportHeader(ctx, title, subtitle, width, yStart) {
+      const schoolName = getSchoolName();
+      const schoolSub = (appState.branding && appState.branding.sub) ? appState.branding.sub : 'Kizhattoor, Malappuram, Kerala 679325';
+      ctx.fillStyle = '#0b2545';
+      ctx.fillRect(0, 0, width, 122);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.font = '800 28px Arial, sans-serif';
+      ctx.fillText(String(schoolName), 42, 40);
+      ctx.font = '600 16px Arial, sans-serif';
+      ctx.fillText(String(schoolSub), 42, 67);
+      ctx.font = '800 23px Arial, sans-serif';
+      ctx.fillText(String(title), 42, 99);
+      ctx.fillStyle = '#c89b3c';
+      ctx.fillRect(width - 250, 0, 250, 8);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '600 14px Arial, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(subtitle || ''), width - 42, 104);
+      return Math.max(122, yStart || 122);
+    }
+
+    function pngWrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+      const words = String(text || '').split(/\s+/);
+      let line = '';
+      let lines = [];
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = words[i];
+          if (lines.length >= maxLines - 1) break;
+        } else line = test;
+      }
+      if (lines.length < maxLines && line) lines.push(line);
+      lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * lineHeight));
+      return y + lines.length * lineHeight;
+    }
+
+    function downloadDailyAttendancePng() {
+      const dateStr = (document.getElementById('attDate') && document.getElementById('attDate').value) || getLocalTodayStr();
+      const clsDiv = (document.getElementById('attClassSelect') && document.getElementById('attClassSelect').value) || '7-C';
+      const list = getClassStudents(clsDiv);
+      const map = appState.attendance[`${dateStr}__${clsDiv}`] || {};
+      const sub = appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`];
+      const hol = appState.holidays[dateStr];
+      const counts = { Present: 0, Absent: 0, Leave: 0, 'Not Recorded': 0 };
+      list.forEach(s => {
+        let st = hol ? 'Holiday' : getStudentAttendanceStatus(map, s.id);
+        if (!hol && !counts[st]) st = 'Not Recorded';
+        if (!hol) counts[st]++;
+      });
+      const W = 1400;
+      const rowH = 42;
+      const H = Math.max(430, 170 + list.length * rowH + 100);
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,W,H);
+      pngCanvasReportHeader(ctx, 'DAILY ATTENDANCE', `Date: ${dateStr}  •  Class: ${clsDiv}`, W, 122);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a'; ctx.font = '700 17px Arial, sans-serif';
+      ctx.fillText(hol ? `HOLIDAY — ${hol.reason || 'School Holiday'}` : `Present ${counts.Present}  |  Absent ${counts.Absent}  |  Leave ${counts.Leave}  |  Not Recorded ${counts['Not Recorded']}`, 42, 154);
+      ctx.fillStyle = '#64748b'; ctx.font = '600 13px Arial, sans-serif';
+      ctx.fillText(sub && sub.submitted ? `Status: Confirmed & Saved${formatSubmittedTimeLabel(sub) ? ' • ' + formatSubmittedTimeLabel(sub) : ''}` : 'Status: Attendance not confirmed/submitted', 42, 177);
+      let y = 202;
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(36, y, W-72, 38);
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 13px Arial, sans-serif';
+      [['#',55],['Roll',105],['Admission No.',190],['Student Name',365],['Gender',850],['Status',1010]].forEach(([t,x])=>ctx.fillText(t,x,y+25));
+      y += 38; ctx.font = '600 13px Arial, sans-serif';
+      list.forEach((s,i)=>{
+        const st = hol ? 'Holiday' : (getStudentAttendanceStatus(map,s.id) || 'Not Recorded');
+        ctx.fillStyle = i%2 ? '#f8fafc' : '#ffffff'; ctx.fillRect(36,y,W-72,rowH);
+        ctx.fillStyle = '#334155';
+        ctx.fillText(String(i+1),55,y+27); ctx.fillText(String(s.rollNo||'-'),105,y+27);
+        ctx.fillText(String(s.admissionNo||s.admissionNumber||'-'),190,y+27);
+        ctx.fillText(String(s.name||'-').slice(0,52),365,y+27);
+        ctx.fillText(isFemaleStudent(s) ? 'Girl' : 'Boy',850,y+27);
+        ctx.fillStyle = st==='Present' ? '#166534' : st==='Absent' ? '#991b1b' : st==='Leave' ? '#92400e' : '#475569';
+        ctx.font = '800 13px Arial, sans-serif'; ctx.fillText(st,1010,y+27); ctx.font = '600 13px Arial, sans-serif';
+        y += rowH;
+      });
+      ctx.fillStyle = '#64748b'; ctx.font = '500 12px Arial, sans-serif'; ctx.fillText(`Generated on ${new Date().toLocaleString('en-IN')}`, 42, H-28);
+      triggerCanvasPngDownload(c, `Daily_Attendance_${clsDiv}_${dateStr}.png`);
+      toast('Downloaded Daily Attendance PNG');
+    }
+
+    function downloadAbsenteeReportPng() {
+      const dInp = document.getElementById('hmSummaryDate');
+      const dateStr = (dInp && dInp.value) || getLocalTodayStr();
+      const filter = (document.getElementById('hmAbsentClassFilter') && document.getElementById('hmAbsentClassFilter').value) || 'ALL';
+      const classes = filter === 'ALL' ? DEFAULT_CLASSES : [filter];
+      const hol = appState.holidays[dateStr];
+      const sun = isSunday(dateStr);
+      const rows = [];
+      let total=0, present=0, absent=0, leave=0, unrec=0;
+      classes.forEach(clsDiv => {
+        const stu = getClassStudents(clsDiv); total += stu.length;
+        const map = appState.attendance[`${dateStr}__${clsDiv}`] || {};
+        stu.forEach(s => {
+          const st = hol || sun ? (hol ? 'Holiday' : 'Sunday') : (getStudentAttendanceStatus(map,s.id) || 'Not Recorded');
+          if (st==='Present') present++; else if(st==='Absent') absent++; else if(st==='Leave') leave++; else if(st==='Not Recorded') unrec++;
+          if (st==='Absent') rows.push([clsDiv,s.rollNo||'-',s.name||'-',s.admissionNo||s.admissionNumber||'-']);
+        });
+      });
+      const W=1400, rowH=42, H=Math.max(430, 250 + rows.length*rowH);
+      const c=document.createElement('canvas'); c.width=W; c.height=H; const ctx=c.getContext('2d');
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+      pngCanvasReportHeader(ctx,'ABSENTEE REPORT',`Date: ${dateStr}  •  Filter: ${filter==='ALL'?'All Classes':filter}`,W,122);
+      ctx.textAlign='left'; ctx.fillStyle='#0f172a'; ctx.font='700 16px Arial, sans-serif';
+      ctx.fillText(`Total ${total}  |  Present ${present}  |  Absent ${absent}  |  Leave ${leave}  |  Not Recorded ${unrec}`,42,154);
+      ctx.fillStyle='#64748b'; ctx.font='600 13px Arial, sans-serif';
+      ctx.fillText(hol ? `Holiday: ${hol.reason || 'School Holiday'}` : sun ? 'Sunday — No class attendance required.' : 'Only students explicitly marked Absent are listed below.',42,179);
+      let y=208; ctx.fillStyle='#fee2e2'; ctx.fillRect(36,y,W-72,38); ctx.fillStyle='#7f1d1d'; ctx.font='800 13px Arial, sans-serif';
+      [['Class',55],['Roll',170],['Student Name',260],['Admission No.',900]].forEach(([t,x])=>ctx.fillText(t,x,y+25)); y+=38;
+      ctx.font='600 13px Arial, sans-serif';
+      if(!rows.length){ ctx.fillStyle='#166534'; ctx.font='800 18px Arial, sans-serif'; ctx.fillText(hol?'Holiday — No absentees recorded.':sun?'Sunday — No absentees recorded.':'All students are Present / no Absent records found.',55,y+35); y+=60; }
+      rows.forEach((r,i)=>{ctx.fillStyle=i%2?'#f8fafc':'#fff';ctx.fillRect(36,y,W-72,rowH);ctx.fillStyle='#334155';ctx.fillText(r[0],55,y+27);ctx.fillText(String(r[1]),170,y+27);ctx.fillText(String(r[2]).slice(0,60),260,y+27);ctx.fillText(String(r[3]),900,y+27);y+=rowH;});
+      ctx.fillStyle='#64748b';ctx.font='500 12px Arial, sans-serif';ctx.fillText(`Generated on ${new Date().toLocaleString('en-IN')}`,42,H-28);
+      triggerCanvasPngDownload(c,`Absentee_Report_${dateStr}_${filter==='ALL'?'ALL':filter}.png`); toast('Downloaded Absentee Report PNG');
+    }
+
+    function downloadMdmsSummaryPng() {
+      const dInp=document.getElementById('mdmsDate');
+      const dateStr=(dInp&&dInp.value)||((document.getElementById('attDate')&&document.getElementById('attDate').value)||getLocalTodayStr());
+      const hol=appState.holidays[dateStr], sun=isSunday(dateStr);
+      const W=1500, rowH=42, classes=DEFAULT_CLASSES, H=500+classes.length*rowH;
+      const c=document.createElement('canvas'); c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+      pngCanvasReportHeader(ctx,'MDMS ATTENDANCE SUMMARY',`Report Date: ${dateStr}`,W,122);
+      ctx.textAlign='left'; let y=154;
+      const schoolActive=(appState.students||[]).filter(isStudentActive);
+      let boysT=0,girlsT=0,boysP=0,girlsP=0;
+      const rows=[];
+      classes.forEach(clsDiv=>{const stu=getClassStudents(clsDiv),boys=stu.filter(s=>!isFemaleStudent(s)),girls=stu.filter(isFemaleStudent);boysT+=boys.length;girlsT+=girls.length;const map=appState.attendance[`${dateStr}__${clsDiv}`]||{};const sub=appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`];const bp=boys.filter(s=>getStudentAttendanceStatus(map,s.id)==='Present').length;const gp=girls.filter(s=>getStudentAttendanceStatus(map,s.id)==='Present').length;boysP+=bp;girlsP+=gp;rows.push([clsDiv,sub&&sub.submitted?'Recorded':(hol?'Holiday':sun?'Sunday':'Not Taken'),formatSubmittedTimeLabel(sub)||'-',`${bp} / ${boys.length}`,`${gp} / ${girls.length}`,`${bp+gp} / ${stu.length}`]);});
+      ctx.fillStyle='#0f172a';ctx.font='800 17px Arial, sans-serif';ctx.fillText(`School Strength: ${schoolActive.length}  |  Boys: ${boysT}  |  Girls: ${girlsT}  |  Present: ${boysP+girlsP}`,42,y);y+=28;
+      ctx.fillStyle='#64748b';ctx.font='600 13px Arial, sans-serif';ctx.fillText(hol?`Holiday: ${hol.reason||'School Holiday'}`:sun?'Sunday — No class attendance required.':`Absent (from recorded Present/Absent data): ${(boysT+girlsT)-(boysP+girlsP)}`,42,y);y+=28;
+      ctx.fillStyle='#e2e8f0';ctx.fillRect(36,y,W-72,40);ctx.fillStyle='#0f172a';ctx.font='800 13px Arial, sans-serif';[['Class-Div',55],['Status',180],['Submitted Time',360],['Boys',650],['Girls',820],['Total',990]].forEach(([t,x])=>ctx.fillText(t,x,y+26));y+=40;ctx.font='600 13px Arial, sans-serif';
+      rows.forEach((r,i)=>{ctx.fillStyle=i%2?'#f8fafc':'#fff';ctx.fillRect(36,y,W-72,rowH);ctx.fillStyle='#334155';ctx.fillText(r[0],55,y+27);ctx.fillText(r[1],180,y+27);ctx.fillText(r[2],360,y+27);ctx.fillText(r[3],650,y+27);ctx.fillText(r[4],820,y+27);ctx.fillText(r[5],990,y+27);y+=rowH;});
+      y+=20;ctx.fillStyle='#0b2545';ctx.font='800 15px Arial, sans-serif';ctx.fillText('Class-wise totals',42,y);y+=25;ctx.font='600 13px Arial, sans-serif';
+      ['5','6','7'].forEach(gr=>{const subset=rows.filter(r=>r[0].startsWith(gr+'-'));const bt=subset.reduce((a,r)=>a+parseInt(r[3].split('/')[1]||0),0),bp=subset.reduce((a,r)=>a+parseInt(r[3].split('/')[0]||0),0),gt=subset.reduce((a,r)=>a+parseInt(r[4].split('/')[1]||0),0),gp=subset.reduce((a,r)=>a+parseInt(r[4].split('/')[0]||0),0);ctx.fillStyle='#334155';ctx.fillText(`Class ${gr}: Boys ${bp}/${bt}  •  Girls ${gp}/${gt}  •  Total ${bp+gp}/${bt+gt}`,55,y);y+=22;});
+      ctx.fillStyle='#64748b';ctx.font='500 12px Arial, sans-serif';ctx.fillText(`Generated on ${new Date().toLocaleString('en-IN')}`,42,H-28);triggerCanvasPngDownload(c,`MDMS_Summary_${dateStr}.png`);toast('Downloaded MDMS Summary PNG');
     }
 
     function escapeHtmlSafe(str) {
