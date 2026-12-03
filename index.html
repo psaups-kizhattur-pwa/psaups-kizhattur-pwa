@@ -4659,13 +4659,21 @@ Status: *Absent*`
       const absListBox = document.getElementById('hmClassAbsenteesList');
       const card = document.getElementById('hmSchoolSummaryCard');
       if (!box) return;
+
       const isHmOrAdmin = Boolean(appState.session && (appState.session.role === 'HM' || appState.session.role === 'ADMIN'));
       if (card) card.style.display = isHmOrAdmin ? 'block' : 'none';
       if (!isHmOrAdmin) return;
 
+      // Always initialize the report controls so the tab cannot open blank.
       const dateInp = document.getElementById('hmSummaryDate');
-      const dateStr = (dateInp && dateInp.value) || getLocalTodayStr();
-      const filterCls = (document.getElementById('hmAbsentClassFilter') && document.getElementById('hmAbsentClassFilter').value) || 'ALL';
+      const defaultDate = getLocalTodayStr();
+      const dateStr = (dateInp && dateInp.value) || defaultDate;
+      if (dateInp && !dateInp.value) dateInp.value = dateStr;
+
+      const classSel = document.getElementById('hmAbsentClassFilter');
+      if (classSel && !classSel.value) classSel.value = 'ALL';
+      const filterCls = (classSel && classSel.value) || 'ALL';
+
       const hol = appState.holidays && appState.holidays[dateStr];
       const sun = isSunday(dateStr);
 
@@ -4674,12 +4682,15 @@ Status: *Absent*`
         : (filterCls.startsWith('GRADE:')
             ? DEFAULT_CLASSES.filter(c => c.startsWith(filterCls.split(':')[1] + '-'))
             : [normalizeClassDiv(filterCls)]);
+
       let totalBoys = 0;
       let totalGirls = 0;
       let presentBoys = 0;
       let presentGirls = 0;
       let absentBoys = 0;
       let absentGirls = 0;
+      let unrecordedBoys = 0;
+      let unrecordedGirls = 0;
       const classBlocks = [];
 
       targetClasses.forEach(clsDiv => {
@@ -4687,26 +4698,25 @@ Status: *Absent*`
         const sub = appState.attendance && appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`];
         const map = (appState.attendance && appState.attendance[`${dateStr}__${clsDiv}`]) || {};
         const classAbsentees = [];
+        let classUnrecorded = 0;
 
         stu.forEach(s => {
           const isGirl = isFemaleStudent(s);
-          if (isGirl) totalGirls++;
-          else totalBoys++;
+          if (isGirl) totalGirls++; else totalBoys++;
 
-          if (!hol && !sun && sub && sub.submitted) {
-            const isPresent = getStudentAttendanceStatus(map, s.id) === 'Present';
-            if (!isGirl) {
-              if (isPresent) presentBoys++;
-              else {
-                absentBoys++;
-                classAbsentees.push(s);
-              }
+          if (!hol && !sun) {
+            const status = getStudentAttendanceStatus(map, s.id);
+            if (status === 'Present') {
+              if (isGirl) presentGirls++; else presentBoys++;
+            } else if (status === 'Absent') {
+              if (isGirl) absentGirls++; else absentBoys++;
+              classAbsentees.push(s);
+            } else if (status === 'Leave') {
+              // Leave is not counted as Absent.
             } else {
-              if (isPresent) presentGirls++;
-              else {
-                absentGirls++;
-                classAbsentees.push(s);
-              }
+              // Show an explicit unrecorded state instead of making the report blank.
+              classUnrecorded++;
+              if (isGirl) unrecordedGirls++; else unrecordedBoys++;
             }
           }
         });
@@ -4715,13 +4725,16 @@ Status: *Absent*`
           clsDiv,
           totalInClass: stu.length,
           isSubmitted: Boolean(sub && sub.submitted),
-          absentees: classAbsentees
+          hasAttendanceMap: Object.keys(map).length > 0,
+          absentees: classAbsentees,
+          unrecordedCount: classUnrecorded
         });
       });
-      const totalStudents = totalBoys + totalGirls;
 
+      const totalStudents = totalBoys + totalGirls;
       const totalPresent = presentBoys + presentGirls;
       const totalAbsent = absentBoys + absentGirls;
+      const totalUnrecorded = unrecordedBoys + unrecordedGirls;
 
       if (hol) {
         box.innerHTML =
@@ -4736,7 +4749,8 @@ Status: *Absent*`
           `Date: <strong>${escapeHtmlSafe(dateStr)}</strong> (${escapeHtmlSafe(getWeekdayFullLabel(dateStr))})<br>` +
           `Total Students: <strong>${totalStudents}</strong> (Boys: <strong>${totalBoys}</strong>, Girls: <strong>${totalGirls}</strong>)<br>` +
           `Total Present: <strong style="color:var(--present-fg);">${totalPresent}</strong> (Boys: <strong>${presentBoys}</strong>, Girls: <strong>${presentGirls}</strong>)<br>` +
-          `Total Absent: <strong style="color:var(--absent-fg);">${totalAbsent}</strong> (Boys: <strong>${absentBoys}</strong>, Girls: <strong>${absentGirls}</strong>)`;
+          `Total Absent: <strong style="color:var(--absent-fg);">${totalAbsent}</strong> (Boys: <strong>${absentBoys}</strong>, Girls: <strong>${absentGirls}</strong>)<br>` +
+          `Not Recorded: <strong style="color:#92400e;">${totalUnrecorded}</strong>`;
       }
 
       if (!absListBox) return;
@@ -4747,25 +4761,17 @@ Status: *Absent*`
 
       absListBox.innerHTML = classBlocks.map(cb => {
         if (!cb.totalInClass) {
-          return `
-            <div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:var(--muted);">
-              <strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> No students enrolled
-            </div>
-          `;
+          return `<div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:var(--muted);"><strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> No students enrolled</div>`;
+        }
+        if (!cb.hasAttendanceMap) {
+          return `<div style="border:1px solid #fcd34d; background:#fffbeb; border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:#92400e;"><strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> Attendance not recorded yet.</div>`;
         }
         if (!cb.isSubmitted) {
-          return `
-            <div style="border:1px solid #fcd34d; background:#fffbeb; border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:#92400e;">
-              <strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> Attendance not submitted yet
-            </div>
-          `;
+          const pendingNote = cb.unrecordedCount ? ` ${cb.unrecordedCount} student(s) not recorded.` : '';
+          return `<div style="border:1px solid #93c5fd; background:#eff6ff; border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:#1e3a8a;"><strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> Attendance saved but not submitted.${escapeHtmlSafe(pendingNote)}</div>`;
         }
         if (!cb.absentees.length) {
-          return `
-            <div style="border:1px solid #86efac; background:#f0fdf4; border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:var(--present-fg);">
-              <strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> All Present (0 Absent)
-            </div>
-          `;
+          return `<div style="border:1px solid #86efac; background:#f0fdf4; border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:var(--present-fg);"><strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> All Present (0 Absent)</div>`;
         }
 
         const rowsHtml = cb.absentees.map((s, idx) => {
@@ -4779,18 +4785,14 @@ Status: *Absent*`
                 <strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> [<strong>${getStudentBgCode(s)}</strong>]
               </div>
               <div style="flex-shrink:0;">${phoneHtml}</div>
-            </div>
-          `;
+            </div>`;
         }).join('');
 
         return `
           <div style="border:1.5px solid #fca5a5; background:#fef2f2; border-radius:10px; padding:8px 10px; margin-bottom:8px;">
-            <div style="font-size:12.5px; font-weight:800; color:var(--absent-fg); margin-bottom:4px;">
-              Class ${escapeHtmlSafe(cb.clsDiv)} — Absent (${cb.absentees.length} / ${cb.totalInClass})
-            </div>
+            <div style="font-size:12.5px; font-weight:800; color:var(--absent-fg); margin-bottom:4px;">Class ${escapeHtmlSafe(cb.clsDiv)} — Absent (${cb.absentees.length} / ${cb.totalInClass})</div>
             ${rowsHtml}
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
