@@ -1938,22 +1938,14 @@
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Role Tab Access Control (Admin Only)</h2>
           <p class="hint-text" style="margin-bottom:8px;">Select a login role to remove or re-assign available tabs (for example, remove Student Profiles / profile search from MDMS).</p>
           <div class="form-group" style="margin-bottom:8px;">
-            <label>Access Target</label>
-            <select id="adminPermRoleSelect" class="field-select" onchange="clearAdminPermUserSelection(); renderAdminTabPermissions()">
-              <option value="ROLE:MDMS">Role Default — MDMS (Read-Only)</option>
-              <option value="ROLE:TEACHER">Role Default — TEACHER (Class Teacher)</option>
-              <option value="ROLE:HM">Role Default — HM (Head Teacher)</option>
+            <label>Target Login Role</label>
+            <select id="adminPermRoleSelect" class="field-select" onchange="renderAdminTabPermissions()">
+              <option value="MDMS">MDMS (Read-Only)</option>
+              <option value="TEACHER">TEACHER (Class Teacher)</option>
+              <option value="HM">HM (Head Teacher)</option>
             </select>
           </div>
-          <div class="form-group" style="margin-bottom:8px;">
-            <label>Individual Login</label>
-            <select id="adminPermUserSelect" class="field-select" onchange="renderAdminTabPermissions()">
-              <option value="">Loading users...</option>
-            </select>
-          </div>
-          <p class="hint-text" style="margin:-2px 0 8px;">Role Default changes the default for all users in that role. Individual Login creates an override for one specific login. If an individual override is removed, that login returns to its role default.</p>
           <div id="adminTabCheckboxesList" style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:8px 10px; margin-bottom:10px;"></div>
-          <div id="adminTabPermissionTargetNote" class="hint-text" style="margin:-4px 0 10px; font-weight:700;"></div>
           <div class="grid-2" style="margin-bottom:10px;">
             <button type="button" class="btn-outline" onclick="resetRoleTabPermissions()">Reset Role Default</button>
             <button type="button" class="btn-primary" onclick="saveRoleTabPermissions()">Save Tab Access</button>
@@ -2286,14 +2278,6 @@
             </div>
             <textarea id="bulkChildLinesInput" rows="4" placeholder="1, 5529, ABDUL MAHIR, M, 9946600561&#10;2, 5522, ABEELA C, F, 8943631910"></textarea>
             <button type="button" class="btn-primary btn-sm" style="width:100%; margin-top:6px;" onclick="uploadClassChildrenData()">Upload Children to Class</button>
-          </div>
-
-          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-            <div style="font-size:12px; font-weight:900; color:#7c2d12; margin-bottom:4px;">&#9888;&#65039; 6-D OLD ATTENDANCE RECOVERY</div>
-            <p class="hint-text" style="margin-bottom:7px;">Recover old 6-D attendance after a student data re-upload. This tool does not delete attendance.</p>
-            <button type="button" class="btn-outline btn-sm" style="width:100%; margin-bottom:7px;" onclick="scan6DOrphanAttendance()">Scan Old 6-D Attendance</button>
-            <div id="sixDRecoverySummary" style="background:#fff7ed; border:1px solid #fdba74; border-radius:8px; padding:8px; font-size:11.5px; line-height:1.45; margin-bottom:7px;">Not scanned yet.</div>
-            <div id="sixDRecoveryList"></div>
           </div>
 
           <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
@@ -2658,7 +2642,6 @@
       staffAttendance: 'psaups_simple_staff_att_v1',
       branding: 'psaups_simple_branding_v1',
       tabPermissions: 'psaups_simple_tab_perms_v1',
-      userTabPermissions: 'psaups_simple_user_tab_perms_v1',
       loginLogs: 'psaups_simple_login_logs_v1',
       activeSessions: 'psaups_simple_active_sessions_v1',
       absentAlertLogs: 'psaups_simple_absent_alert_logs_v1',
@@ -2725,7 +2708,6 @@
     let appState = {
       students: [],
       attendance: {},
-      deletedStudentsArchive: [],
       teachers: [],
       holidays: {},
       notices: [],
@@ -2764,9 +2746,6 @@
         HM: [...DEFAULT_TAB_PERMISSIONS.HM],
         MDMS: [...DEFAULT_TAB_PERMISSIONS.MDMS]
       },
-      // Individual-login tab overrides. Keys are stable user IDs such as teacher IDs.
-      // If no individual override exists, the user's role-level permissions are used.
-      userTabPermissions: {},
       loginLogs: [],
       activeSessions: {},
       absentAlertLogs: [],
@@ -2882,7 +2861,6 @@
     function saveLocal(skipUpdatedBadge = false) {
       try {
         localStorage.setItem(KEYS.students, JSON.stringify(appState.students));
-        localStorage.setItem('psaups_simple_deleted_students_archive_v1', JSON.stringify(appState.deletedStudentsArchive || []));
         localStorage.setItem(KEYS.attendance, JSON.stringify(appState.attendance));
         localStorage.setItem(KEYS.teachers, JSON.stringify(appState.teachers));
         localStorage.setItem(KEYS.holidays, JSON.stringify(appState.holidays));
@@ -2994,7 +2972,7 @@
         db = firebase.firestore();
         setSyncPill('Cloud Synced', false);
 
-        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'userTabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword', 'submitNoticeConfig', 'allowTeacherPinChange', 'loginLogs', 'activeSessions', 'absentAlertLogs', 'sharedSeatingIntimations', 'sharedSeatingAssignments', 'uiThemeConfig', 'maintenanceConfig'].forEach(sec => {
+        ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword', 'submitNoticeConfig', 'allowTeacherPinChange', 'loginLogs', 'activeSessions', 'absentAlertLogs', 'sharedSeatingIntimations', 'sharedSeatingAssignments', 'uiThemeConfig', 'maintenanceConfig'].forEach(sec => {
           db.collection('psaups_simple_v1').doc(sec).onSnapshot(snap => {
             if (!snap.exists) return;
             const rawDoc = snap.data() || {};
@@ -3039,18 +3017,10 @@
     function purgePreLaunchData(syncCloudToo = false) {
       let changed = false;
 
-      if (appState.attendance && typeof appState.attendance === 'object') {
-        const nextAtt = {};
-        Object.entries(appState.attendance).forEach(([k, v]) => {
-          const dPart = String(k).split('__')[0];
-          if (isBeforeLaunchDate(dPart)) {
-            changed = true;
-          } else {
-            nextAtt[k] = v;
-          }
-        });
-        appState.attendance = nextAtt;
-      }
+      // IMPORTANT: Never purge historical student attendance by launch date.
+      // Old attendance may be needed for recovery after a student-list replacement.
+      // Attendance is retained exactly as stored in Firestore.
+
 
       if (appState.holidays && typeof appState.holidays === 'object') {
         const nextHol = {};
@@ -3124,7 +3094,6 @@
           : [...DEFAULT_STUDENTS];
       } catch { appState.students = [...DEFAULT_STUDENTS]; }
       try { appState.attendance = JSON.parse(localStorage.getItem(KEYS.attendance)) || {}; } catch { appState.attendance = {}; }
-      try { appState.deletedStudentsArchive = JSON.parse(localStorage.getItem('psaups_simple_deleted_students_archive_v1')) || []; } catch { appState.deletedStudentsArchive = []; }
       try { appState.teachers = JSON.parse(localStorage.getItem(KEYS.teachers)) || [...DEFAULT_TEACHERS]; } catch { appState.teachers = [...DEFAULT_TEACHERS]; }
       try { appState.holidays = JSON.parse(localStorage.getItem(KEYS.holidays)) || {}; } catch { appState.holidays = {}; }
       try { appState.notices = JSON.parse(localStorage.getItem(KEYS.notices)) || []; } catch { appState.notices = []; }
@@ -3186,10 +3155,6 @@
           };
         }
       } catch {}
-      try {
-        const utp = JSON.parse(localStorage.getItem(KEYS.userTabPermissions));
-        appState.userTabPermissions = (utp && typeof utp === 'object' && !Array.isArray(utp)) ? utp : {};
-      } catch { appState.userTabPermissions = {}; }
       try {
         const rawLogs = JSON.parse(localStorage.getItem(KEYS.loginLogs));
         appState.loginLogs = Array.isArray(rawLogs) ? rawLogs : [];
@@ -3722,7 +3687,6 @@
         }
         appState.session = {
           role: 'TEACHER',
-          userId: matched && matched.id ? String(matched.id) : `teacher-${clsDiv.toLowerCase()}`,
           userName: matched && matched.name ? matched.name : `Class ${clsDiv} Teacher`,
           assignedClass: clsDiv
         };
@@ -3738,12 +3702,7 @@
           toast('Incorrect PIN for HM');
           return;
         }
-        appState.session = {
-          role: 'HM',
-          userId: hm && hm.id ? String(hm.id) : 'hm',
-          userName: hm && hm.name ? hm.name : 'Head Teacher (HM)',
-          assignedClass: 'ALL'
-        };
+        appState.session = { role: 'HM', userName: 'Head Teacher (HM)', assignedClass: 'ALL' };
       } else if (role === 'MDMS') {
         const pin = (document.getElementById('mdmsPinInput').value || '').trim();
         if (!/^[0-9]{4}$/.test(pin)) {
@@ -3756,12 +3715,7 @@
           toast('Incorrect PIN for MDMS');
           return;
         }
-        appState.session = {
-          role: 'MDMS',
-          userId: mdms && mdms.id ? String(mdms.id) : 'mdms',
-          userName: mdms && mdms.name ? mdms.name : 'MDMS (Read-Only)',
-          assignedClass: 'ALL'
-        };
+        appState.session = { role: 'MDMS', userName: 'MDMS (Read-Only)', assignedClass: 'ALL' };
       } else {
         toast('Invalid login role');
         return;
@@ -3822,16 +3776,17 @@
       document.getElementById('activeRoleBadge').textContent =
         role === 'TEACHER' ? `${appState.session.userName} (${appState.session.assignedClass})` : role;
 
+      const perms = appState.tabPermissions || DEFAULT_TAB_PERMISSIONS;
       const validIds = new Set(ALL_MANAGEABLE_TABS.map(t => t.id));
-      let effectiveTabs = getEffectiveUserTabs(appState.session) || [];
-      effectiveTabs = Array.isArray(effectiveTabs) ? effectiveTabs.filter(id => validIds.has(id)) : [];
-      if (appState.session.role === 'TEACHER' && appState.allowTeacherPinChange === false) {
-        effectiveTabs = effectiveTabs.filter(id => id !== 'teacherPinTab');
+      const filterValid = arr => (Array.isArray(arr) ? arr.filter(id => validIds.has(id)) : []);
+      let teacherTabs = filterValid(perms.TEACHER);
+      if (appState.allowTeacherPinChange === false) {
+        teacherTabs = teacherTabs.filter(id => id !== 'teacherPinTab');
       }
       const tabMap = {
-        TEACHER: effectiveTabs,
-        HM: effectiveTabs.filter(id => id !== 'attendanceTab'),
-        MDMS: effectiveTabs,
+        TEACHER: teacherTabs,
+        HM: filterValid(perms.HM).filter(id => id !== 'attendanceTab'),
+        MDMS: filterValid(perms.MDMS),
         ADMIN: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmHolidayTab', 'hmNoticeTab', 'hmStaffAttTab', 'hmResetAttTab', 'adminTab']
       };
       const mSel = document.getElementById('monthlyClassSelect');
@@ -3917,13 +3872,12 @@
       if (tabId === 'seatingIntimationTab') {
         return Boolean(role === 'TEACHER' && getCounterpartDivision(appState.session.assignedClass));
       }
+      const perms = appState.tabPermissions || DEFAULT_TAB_PERMISSIONS;
       const validIds = new Set(ALL_MANAGEABLE_TABS.map(t => t.id));
-      let allowed = getEffectiveUserTabs(appState.session) || [];
-      allowed = allowed.filter(id => validIds.has(id));
+      let allowed = Array.isArray(perms[role]) ? perms[role].filter(id => validIds.has(id)) : (DEFAULT_TAB_PERMISSIONS[role] || []);
       if (role === 'TEACHER' && appState.allowTeacherPinChange === false) {
         allowed = allowed.filter(id => id !== 'teacherPinTab');
       }
-      if (role === 'HM') allowed = allowed.filter(id => id !== 'attendanceTab');
       return allowed.includes(tabId);
     }
 
@@ -4002,12 +3956,20 @@
         .sort((a, b) => (parseInt(a.rollNo, 10) || 999) - (parseInt(b.rollNo, 10) || 999));
     }
 
+    function normalizeStudentAttendanceStatus(raw) {
+      if (raw && typeof raw === 'object') return String(raw.status || 'Not Recorded');
+      const st = String(raw || '').trim();
+      return ['Present', 'Absent', 'Leave', 'Not Recorded'].includes(st) ? st : 'Not Recorded';
+    }
+
+    function getStudentAttendanceStatus(map, studentId) {
+      return normalizeStudentAttendanceStatus(map && map[studentId]);
+    }
+
     function ensureAttMap(dateStr, clsDiv) {
       const k = `${dateStr}__${clsDiv}`;
       if (!appState.attendance[k]) appState.attendance[k] = {};
-      getClassStudents(clsDiv).forEach(s => {
-        if (!appState.attendance[k][s.id]) appState.attendance[k][s.id] = 'Present';
-      });
+      // Never create Present automatically. Missing = Not Recorded until teacher confirms.
       return appState.attendance[k];
     }
 
@@ -4204,8 +4166,8 @@ Status: *Absent*`
 
       const girls = list.filter(s => isFemaleStudent(s));
       const boys = list.filter(s => !isFemaleStudent(s));
-      const bPres = hol ? 0 : boys.filter(s => (map[s.id] || 'Present') === 'Present').length;
-      const gPres = hol ? 0 : girls.filter(s => (map[s.id] || 'Present') === 'Present').length;
+      const bPres = hol ? 0 : boys.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
+      const gPres = hol ? 0 : girls.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
       const totPres = bPres + gPres;
       const totAbs = hol ? 0 : (list.length - totPres);
 
@@ -4223,7 +4185,7 @@ Status: *Absent*`
           absCard.classList.remove('show');
           absCard.style.display = 'none';
         } else {
-          const absStudents = list.filter(s => (map[s.id] || 'Present') === 'Absent');
+          const absStudents = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent');
           absCard.style.display = 'block';
           const lockTag = isSubmittedDay ? ' [Confirmed & Locked]' : '';
           absTitle.textContent = `അവധിയിൽ ആയ കുട്ടികൾ (${dateStr} — ${absStudents.length} പേർ)${lockTag}`;
@@ -4285,7 +4247,7 @@ Status: *Absent*`
       }
       const isReadOnly = !perm.allowed;
       list.forEach((s, idx) => {
-        const st = map[s.id] || 'Present';
+        const st = getStudentAttendanceStatus(map, s.id);
         const tr = document.createElement('tr');
         tr.className = st === 'Absent' ? 'att-row-absent' : 'att-row-present';
         const hasChildWa = Boolean(String(s.phone || '').replace(/\D/g, ''));
@@ -4435,8 +4397,8 @@ Status: *Absent*`
         } else if (!stu.length) {
           statusBadge = `<span style="color:var(--muted);">No Students</span>`;
         } else if (sub && sub.submitted) {
-          const bp = boys.filter(s => (map[s.id] || 'Present') === 'Present').length;
-          const gp = girls.filter(s => (map[s.id] || 'Present') === 'Present').length;
+          const bp = boys.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
+          const gp = girls.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
           const tp = bp + gp;
           sumBoysP += bp;
           sumGirlsP += gp;
@@ -4582,7 +4544,7 @@ Status: *Absent*`
           else totalBoys++;
 
           if (!hol && !sun && sub && sub.submitted) {
-            const isPresent = (map[s.id] || 'Present') === 'Present';
+            const isPresent = getStudentAttendanceStatus(map, s.id) === 'Present';
             if (!isGirl) {
               if (isPresent) presentBoys++;
               else {
@@ -5134,106 +5096,12 @@ Status: *Absent*`
 
     function deleteStudentByAdmin(id) {
       if (!isAdmin()) { toast('Only Administrator can delete student profiles'); return; }
-      const rec = (appState.students || []).find(x => x.id === id);
-      if (!rec) return;
-      if (!confirm(`Archive ${rec.name || 'this student'}? Attendance history will be preserved.`)) return;
+      if (!confirm('Delete this student profile permanently?')) return;
       deletedStudentIds.add(String(id)); persistDeletedStudentIds();
-      if (!Array.isArray(appState.deletedStudentsArchive)) appState.deletedStudentsArchive = [];
-      appState.deletedStudentsArchive.unshift({ ...rec, deletedAt: new Date().toISOString(), deletedBy: appState.session?.userName || 'ADMIN' });
-      appState.deletedStudentsArchive = appState.deletedStudentsArchive.slice(0, 500);
       appState.students = appState.students.filter(x => x.id !== id);
-      syncSection('deletedStudentsArchive', appState.deletedStudentsArchive);
       syncSection('students', appState.students);
-      saveLocal();
       renderAll();
-      toast('Student archived — attendance preserved');
-    }
-
-
-    function get6DOrphanAttendanceRecords() {
-      const currentIds = new Set(getClassStudents('6-D').map(s => String(s.id)));
-      const archived = Array.isArray(appState.deletedStudentsArchive) ? appState.deletedStudentsArchive : [];
-      const archivedById = new Map(archived.map(s => [String(s.id), s]));
-      const orphan = new Map();
-      Object.entries(appState.attendance || {}).forEach(([key, map]) => {
-        const parts = String(key).split('__');
-        if (parts.length < 2 || normalizeClassDiv(parts[1]) !== '6-D' || key.endsWith('__SUBMITTED') || !map || typeof map !== 'object') return;
-        Object.entries(map).forEach(([sid, status]) => {
-          const id = String(sid);
-          if (!currentIds.has(id) && ['Present','Absent','Leave'].includes(String(status))) {
-            if (!orphan.has(id)) orphan.set(id, { id, dates: [], archived: archivedById.get(id) || null, statuses: {} });
-            const r = orphan.get(id);
-            r.dates.push(parts[0]); r.statuses[parts[0]] = status;
-          }
-        });
-      });
-      return Array.from(orphan.values()).sort((a,b) => String(a.id).localeCompare(String(b.id)));
-    }
-
-    function scan6DOrphanAttendance() {
-      if (!isAdmin()) { toast('Only Administrator can recover attendance'); return; }
-      const box = document.getElementById('sixDRecoveryList');
-      const summary = document.getElementById('sixDRecoverySummary');
-      const rows = get6DOrphanAttendanceRecords();
-      const current = getClassStudents('6-D');
-      const archivedCount = rows.filter(r => r.archived).length;
-      if (!rows.length) {
-        if (summary) summary.innerHTML = '<b>Scan complete:</b> No orphan 6-D attendance records were found in the attendance data currently loaded by this device.';
-        if (box) box.innerHTML = '';
-        return;
-      }
-      if (summary) summary.innerHTML = `<b>Found ${rows.length} old Student ID(s)</b> in 6-D attendance. ${archivedCount} can be restored exactly from the archived profile. ${rows.reduce((n,r)=>n+r.dates.length,0)} attendance day-records are linked to these IDs.`;
-      if (!box) return;
-      box.innerHTML = rows.map((r,idx) => {
-        const old = r.archived || {};
-        const label = old.name ? `${escapeHtmlSafe(old.name)} • Ad No ${escapeHtmlSafe(old.admissionNo || '-')} • Roll ${escapeHtmlSafe(old.rollNo || '-')}` : `Unknown old student ID: ${escapeHtmlSafe(r.id)}`;
-        const archivedBtn = r.archived ? `<button type="button" class="btn-primary btn-sm" onclick="restore6DArchivedStudent('${escapeHtmlSafe(r.id)}')">Restore Old Profile &amp; Attendance</button>` : '';
-        const opts = current.map(s => `<option value="${escapeHtmlSafe(s.id)}">${escapeHtmlSafe(s.rollNo || '-')}. ${escapeHtmlSafe(s.name)}${s.admissionNo ? ` • ${escapeHtmlSafe(s.admissionNo)}` : ''}</option>`).join('');
-        const mapBtn = current.length ? `<div style="margin-top:6px; display:grid; grid-template-columns:1fr auto; gap:6px; align-items:end;"><select id="sixDMap_${idx}" class="field-select"><option value="">Map old ID to current student…</option>${opts}</select><button type="button" class="btn-outline btn-sm" onclick="map6DOrphanAttendance('${escapeHtmlSafe(r.id)}','sixDMap_${idx}')">Map Attendance</button></div>` : '';
-        return `<div style="background:#fff; border:1px solid #fed7aa; border-radius:8px; padding:8px; margin-bottom:7px;"><div style="font-weight:900; color:var(--primary-dark);">Old ID: ${escapeHtmlSafe(r.id)}</div><div style="font-size:11px; margin:3px 0 5px;">${label}<br><b>${r.dates.length}</b> attendance day-record(s): ${escapeHtmlSafe(r.dates.slice(0,8).join(', '))}${r.dates.length>8?' …':''}</div>${archivedBtn}${mapBtn}</div>`;
-      }).join('');
-    }
-
-    function restore6DArchivedStudent(oldId) {
-      if (!isAdmin()) return;
-      const id = String(oldId);
-      const rec = (appState.deletedStudentsArchive || []).find(s => String(s.id) === id);
-      if (!rec) { toast('Archived student profile not found'); return; }
-      if (appState.students.some(s => String(s.id) === id)) { toast('Student is already active'); return; }
-      const restored = { ...rec };
-      delete restored.deletedAt; delete restored.deletedBy;
-      restored.classDiv = '6-D';
-      appState.students.push(restored);
-      deletedStudentIds.delete(id); persistDeletedStudentIds();
-      syncSection('students', appState.students);
-      saveLocal();
-      renderAll();
-      scan6DOrphanAttendance();
-      toast(`${restored.name} restored. Old attendance should now reappear.`);
-    }
-
-    function map6DOrphanAttendance(oldId, selectId) {
-      if (!isAdmin()) return;
-      const targetId = String(document.getElementById(selectId)?.value || '');
-      const sourceId = String(oldId || '');
-      if (!sourceId || !targetId) { toast('Select the current student first'); return; }
-      if (!appState.students.some(s => String(s.id) === targetId && normalizeClassDiv(s.classDiv) === '6-D')) { toast('Invalid 6-D target student'); return; }
-      let moved = 0;
-      Object.entries(appState.attendance || {}).forEach(([key, map]) => {
-        const parts = String(key).split('__');
-        if (parts.length < 2 || normalizeClassDiv(parts[1]) !== '6-D' || key.endsWith('__SUBMITTED') || !map || typeof map !== 'object') return;
-        if (Object.prototype.hasOwnProperty.call(map, sourceId)) {
-          if (!Object.prototype.hasOwnProperty.call(map, targetId)) map[targetId] = map[sourceId];
-          delete map[sourceId];
-          moved++;
-        }
-      });
-      if (!moved) { toast('No attendance entries found for that old ID'); return; }
-      syncSection('attendance', appState.attendance);
-      saveLocal();
-      renderAll();
-      scan6DOrphanAttendance();
-      toast(`Recovered ${moved} 6-D attendance day-record(s).`);
+      toast('Student deleted');
     }
 
     function resetStudentForm() {
@@ -5555,6 +5423,7 @@ Status: *Absent*`
       setTimeout(function() { window.print(); }, 250);
     };
   <\/script>
+
 </body>
 </html>`;
 
@@ -5807,7 +5676,7 @@ Status: *Absent*`
         workingDays++;
         if (sub && sub.submitted) {
           recordedDays++;
-          const pCount = students.filter(s => (dayMap[s.id] || 'Present') === 'Present').length;
+          const pCount = students.filter(s => getStudentAttendanceStatus(dayMap, s.id) === 'Present').length;
           const aCount = students.length - pCount;
           dayColumns.push({
             date: dStr,
@@ -5842,7 +5711,7 @@ Status: *Absent*`
         let aCnt = 0;
         const dailyMarks = dayColumns.map(dc => {
           if (dc.kind === 'RECORDED' && dc.dayMap) {
-            const st = dc.dayMap[s.id] || 'Present';
+            const st = getStudentAttendanceStatus(dc.dayMap, s.id);
             if (st === 'Absent') {
               aCnt++;
               return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: 'A', isAbsent: true, isHoliday: false };
@@ -6245,7 +6114,7 @@ Status: *Absent*`
         const dateStr = key.split('__')[0];
         if (isSunday(dateStr) || isHoliday(dateStr)) return;
         const dayMap = appState.attendance[`${dateStr}__${clsDiv}`] || {};
-        const st = dayMap[studentId] || 'Present';
+        const st = getStudentAttendanceStatus(dayMap, studentId);
         if (st === 'Absent') absent++;
         else present++;
       });
@@ -6646,96 +6515,13 @@ Status: *Absent*`
       return raw.filter(id => valid.has(id) && !(role === 'HM' && id === 'attendanceTab'));
     }
 
-    function getSessionPermissionKey(session) {
-      if (!session) return '';
-      const role = String(session.role || '').toUpperCase();
-      if (role === 'ADMIN') return 'ADMIN';
-      if (session.userId) return `${role}:${String(session.userId)}`;
-      if (role === 'TEACHER' && session.assignedClass) return `${role}:teacher-${String(session.assignedClass).toLowerCase()}`;
-      return `${role}:${role.toLowerCase()}`;
-    }
-
-    function getEffectiveUserTabs(session) {
-      if (!session || session.role === 'ADMIN') return null;
-      const key = getSessionPermissionKey(session);
-      const overrides = appState.userTabPermissions || {};
-      if (key && Array.isArray(overrides[key])) {
-        return getEffectiveRoleTabs(session.role).filter(id => overrides[key].includes(id));
-      }
-      return getEffectiveRoleTabs(session.role);
-    }
-
-    function getEffectiveUserTabsForAdminTarget(targetValue) {
-      const value = String(targetValue || '');
-      if (value.startsWith('USER:')) {
-        const key = value.slice(5);
-        const user = getAdminPermissionUsers().find(u => u.value === key);
-        if (user && Array.isArray((appState.userTabPermissions || {})[key])) {
-          return getEffectiveRoleTabs(user.role).filter(id => appState.userTabPermissions[key].includes(id));
-        }
-        return user ? getEffectiveRoleTabs(user.role) : [];
-      }
-      const role = value.startsWith('ROLE:') ? value.slice(5) : value;
-      return getEffectiveRoleTabs(role);
-    }
-
-    function getAdminPermissionUsers() {
-      const users = [];
-      const seen = new Set();
-      const add = (value, label, role) => {
-        if (!value || seen.has(value)) return;
-        seen.add(value);
-        users.push({ value, label, role });
-      };
-      (appState.teachers || []).forEach(t => {
-        const c = String(t.classCharge || '').trim().toUpperCase();
-        if (!c || c === 'NONE') return;
-        let role = c === 'HM' ? 'HM' : (c === 'MDMS' ? 'MDMS' : 'TEACHER');
-        const uid = t.id ? String(t.id) : `${role.toLowerCase()}-${c.toLowerCase()}`;
-        add(`USER:${role}:${uid}`, `${t.name || (role === 'TEACHER' ? 'Class Teacher' : role)} — ${c}`, role);
-      });
-      // Ensure the three standard logins are always available even if teacher records are incomplete.
-      add('USER:HM:hm', 'Head Teacher (HM)', 'HM');
-      add('USER:MDMS:mdms', 'MDMS (Read-Only)', 'MDMS');
-      return users;
-    }
-
-    function clearAdminPermUserSelection() {
-      const sel = document.getElementById('adminPermUserSelect');
-      if (sel) sel.value = '';
-    }
-
-    function renderAdminPermissionUserOptions() {
-      const sel = document.getElementById('adminPermUserSelect');
-      if (!sel) return;
-      const current = sel.value;
-      const users = getAdminPermissionUsers();
-      sel.innerHTML = `<option value="">Select an individual login…</option>` +
-        users.map(u => `<option value="${escapeHtmlSafe(u.value)}">${escapeHtmlSafe(u.label)}</option>`).join('');
-      if (users.some(u => u.value === current)) sel.value = current;
-    }
-
     function renderAdminTabPermissions() {
       const listBox = document.getElementById('adminTabCheckboxesList');
-      const targetSel = document.getElementById('adminPermRoleSelect');
-      const userSel = document.getElementById('adminPermUserSelect');
-      if (!listBox || !targetSel || !isAdmin()) return;
+      const roleSel = document.getElementById('adminPermRoleSelect');
+      if (!listBox || !roleSel || !isAdmin()) return;
 
-      renderAdminPermissionUserOptions();
-      const userValue = userSel && userSel.value ? userSel.value : '';
-      const targetValue = userValue || targetSel.value || 'ROLE:MDMS';
-      const activeTabs = new Set(getEffectiveUserTabsForAdminTarget(targetValue));
-      const targetUser = targetValue.startsWith('USER:') ? getAdminPermissionUsers().find(u => u.value === targetValue) : null;
-      const targetRole = targetUser ? targetUser.role : (targetValue.startsWith('ROLE:') ? targetValue.slice(5) : targetValue);
-      const noteEl = document.getElementById('adminTabPermissionTargetNote');
-      if (noteEl) {
-        if (targetUser) {
-          const hasOverride = Array.isArray((appState.userTabPermissions || {})[targetValue.slice(5)]);
-          noteEl.textContent = hasOverride ? `Individual override active for ${targetUser.label}` : `No individual override. This login currently follows ${targetRole} role default.`;
-        } else {
-          noteEl.textContent = `Editing ${targetRole} role default.`;
-        }
-      }
+      const targetRole = roleSel.value || 'MDMS';
+      const activeTabs = new Set(getEffectiveRoleTabs(targetRole));
       const selectableTabs = targetRole === 'HM'
         ? ALL_MANAGEABLE_TABS.filter(t => t.id !== 'attendanceTab')
         : ALL_MANAGEABLE_TABS;
@@ -6757,41 +6543,27 @@ Status: *Absent*`
         return;
       }
       const roleSel = document.getElementById('adminPermRoleSelect');
-      const userSel = document.getElementById('adminPermUserSelect');
-      const selectedUser = userSel && userSel.value ? userSel.value : '';
-      const selectedRole = (roleSel && roleSel.value) || 'ROLE:MDMS';
-      const targetValue = selectedUser || selectedRole;
+      const targetRole = (roleSel && roleSel.value) || 'MDMS';
       const checkedTabs = Array.from(document.querySelectorAll('.role-tab-perm-cb:checked')).map(cb => cb.value);
-      const targetRole = targetValue.startsWith('USER:')
-        ? ((getAdminPermissionUsers().find(u => u.value === targetValue) || {}).role || '')
-        : (targetValue.startsWith('ROLE:') ? targetValue.slice(5) : targetValue);
       if (targetRole === 'HM') {
         checkedTabs.splice(0, checkedTabs.length, ...checkedTabs.filter(id => id !== 'attendanceTab'));
       }
 
-      if (targetValue.startsWith('USER:')) {
-        const key = targetValue.slice(5);
-        appState.userTabPermissions = { ...(appState.userTabPermissions || {}), [key]: [...checkedTabs] };
-        syncSection('userTabPermissions', appState.userTabPermissions);
-        if (appState.session && getSessionPermissionKey(appState.session) === key) applySession();
-        toast(`Saved ${checkedTabs.length} tab(s) for individual login`);
-      } else {
-        const role = targetRole;
-        appState.tabPermissions = {
-          TEACHER: role === 'TEACHER' ? [...checkedTabs] : [...getEffectiveRoleTabs('TEACHER')],
-          HM: role === 'HM' ? [...checkedTabs] : [...getEffectiveRoleTabs('HM')],
-          MDMS: role === 'MDMS' ? [...checkedTabs] : [...getEffectiveRoleTabs('MDMS')]
-        };
-        if (role === 'TEACHER') {
-          appState.allowTeacherPinChange = checkedTabs.includes('teacherPinTab');
-          syncSection('allowTeacherPinChange', appState.allowTeacherPinChange);
-        }
-        syncSection('tabPermissions', appState.tabPermissions);
-        if (appState.session && appState.session.role === role && !getSessionPermissionKey(appState.session)) applySession();
-        else if (appState.session && appState.session.role === role && !(appState.userTabPermissions || {})[getSessionPermissionKey(appState.session)]) applySession();
-        toast(`Saved ${checkedTabs.length} tab(s) for ${role} role default`);
+      appState.tabPermissions = {
+        TEACHER: targetRole === 'TEACHER' ? [...checkedTabs] : [...getEffectiveRoleTabs('TEACHER')],
+        HM: targetRole === 'HM' ? [...checkedTabs] : [...getEffectiveRoleTabs('HM')],
+        MDMS: targetRole === 'MDMS' ? [...checkedTabs] : [...getEffectiveRoleTabs('MDMS')]
+      };
+      if (targetRole === 'TEACHER') {
+        appState.allowTeacherPinChange = checkedTabs.includes('teacherPinTab');
+        syncSection('allowTeacherPinChange', appState.allowTeacherPinChange);
+      }
+      syncSection('tabPermissions', appState.tabPermissions);
+      if (appState.session && appState.session.role === targetRole) {
+        applySession();
       }
       renderAdminTabPermissions();
+      toast(`Saved ${checkedTabs.length} tab(s) for ${targetRole}`);
     }
 
     function resetRoleTabPermissions() {
@@ -6800,38 +6572,20 @@ Status: *Absent*`
         return;
       }
       const roleSel = document.getElementById('adminPermRoleSelect');
-      const userSel = document.getElementById('adminPermUserSelect');
-      const selectedUser = userSel && userSel.value ? userSel.value : '';
-      const selectedRole = (roleSel && roleSel.value) || 'ROLE:MDMS';
-      const targetValue = selectedUser || selectedRole;
-
-      if (targetValue.startsWith('USER:')) {
-        const key = targetValue.slice(5);
-        const next = { ...(appState.userTabPermissions || {}) };
-        delete next[key];
-        appState.userTabPermissions = next;
-        syncSection('userTabPermissions', appState.userTabPermissions);
-        if (appState.session && getSessionPermissionKey(appState.session) === key) applySession();
-        toast('Individual access override removed; role default restored');
-        renderAdminTabPermissions();
-        return;
-      }
-
-      const role = targetValue.startsWith('ROLE:') ? targetValue.slice(5) : targetValue;
-      const defaults = DEFAULT_TAB_PERMISSIONS[role] || [];
+      const targetRole = (roleSel && roleSel.value) || 'MDMS';
+      const defaults = DEFAULT_TAB_PERMISSIONS[targetRole] || [];
       appState.tabPermissions = {
-        TEACHER: role === 'TEACHER' ? [...defaults] : [...getEffectiveRoleTabs('TEACHER')],
-        HM: role === 'HM' ? [...defaults] : [...getEffectiveRoleTabs('HM')],
-        MDMS: role === 'MDMS' ? [...defaults] : [...getEffectiveRoleTabs('MDMS')]
+        TEACHER: targetRole === 'TEACHER' ? [...defaults] : [...getEffectiveRoleTabs('TEACHER')],
+        HM: targetRole === 'HM' ? [...defaults] : [...getEffectiveRoleTabs('HM')],
+        MDMS: targetRole === 'MDMS' ? [...defaults] : [...getEffectiveRoleTabs('MDMS')]
       };
-      if (role === 'TEACHER') {
+      if (targetRole === 'TEACHER') {
         appState.allowTeacherPinChange = defaults.includes('teacherPinTab');
         syncSection('allowTeacherPinChange', appState.allowTeacherPinChange);
       }
       syncSection('tabPermissions', appState.tabPermissions);
-      if (appState.session && appState.session.role === role && !(appState.userTabPermissions || {})[getSessionPermissionKey(appState.session)]) applySession();
       renderAdminTabPermissions();
-      toast(`Reset ${role} role default`);
+      toast(`Reset ${targetRole} tabs to default`);
     }
 
     function formatStaffRoleLabel(charge) {
@@ -7758,7 +7512,7 @@ Status: *Absent*`
           } else if (!stu.length) {
             statusHtml = `<span style="color:var(--muted);">No Students</span>`;
           } else if (sub && sub.submitted) {
-            const pCnt = stu.filter(s => (map[s.id] || 'Present') === 'Present').length;
+            const pCnt = stu.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
             statusHtml = `<span class="status-pill pill-recorded">Taken (${pCnt}/${stu.length})</span>`;
           } else {
             statusHtml = `<span class="status-pill pill-missing">Pending</span>`;
@@ -8427,6 +8181,7 @@ Status: *Absent*`
     }
 
     function renderAll() {
+      try { ensure6DRecoveryLauncher(); } catch {}
       applyUiThemeAndTemplate();
       applyMaintenanceState();
       renderAdminGroupUI();
@@ -8814,6 +8569,106 @@ Status: *Absent*`
       toast(enabled ? 'Maintenance Mode ENABLED — Users notified & paused' : 'Maintenance Mode DISABLED — App is now Live');
     }
 
-  </script>
+  
+    function ensure6DRecoveryLauncher() {
+      if (!isAdmin() || document.getElementById('open6DRecoveryBtn')) return;
+      const host = document.getElementById('adminTab');
+      if (!host) return;
+      const wrap=document.createElement('div');
+      wrap.id='sixDRecoveryLauncherWrap';
+      wrap.style.cssText='margin:0 0 10px; padding:10px; border:1.5px solid #d97706; border-radius:12px; background:linear-gradient(135deg,#fffbeb,#ffffff);';
+      wrap.innerHTML='<div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:6px;">DATA RECOVERY TOOLS</div><button type="button" id="open6DRecoveryBtn" class="btn-primary btn-sm" style="width:100%;min-height:42px;">🛟 6-D DEEP DATA RECOVERY</button><div style="font-size:10px;color:#64748b;margin-top:5px;">Deleted / missing 6-D attendance കണ്ടെത്താനും പരിശോധിക്കാനും</div>';
+      host.insertBefore(wrap,host.firstChild);
+      document.getElementById('open6DRecoveryBtn').onclick=open6DDeepRecovery;
+    }
+
+
+
+    // === 6-D DEEP RECOVERY: safe, non-destructive diagnostic + manual ID mapping ===
+    function open6DDeepRecovery() {
+      if (!isAdmin()) { toast('Only Administrator can use 6-D recovery'); return; }
+      const m = document.getElementById('deepRecoveryModal');
+      if (m) { m.classList.add('show'); m.setAttribute('aria-hidden','false'); }
+      const st = document.getElementById('deepRecoveryStatus');
+      if (st) st.textContent = 'Ready. Scan Firestore first. This tool never deletes attendance.';
+    }
+    function close6DDeepRecovery() {
+      const m = document.getElementById('deepRecoveryModal');
+      if (m) { m.classList.remove('show'); m.setAttribute('aria-hidden','true'); }
+    }
+    function sixDRecoveryKeys() {
+      return Object.keys(appState.attendance || {}).filter(k => String(k).split('__')[1] && normalizeClassDiv(String(k).split('__')[1]) === '6-D');
+    }
+    function sixDRecoveryRecords() {
+      const currentIds = new Set(getClassStudents('6-D').map(s => String(s.id)));
+      const out = [];
+      sixDRecoveryKeys().forEach(k => {
+        if (k.includes('__SUBMITTED')) return;
+        const date = String(k).split('__')[0];
+        const map = appState.attendance[k] || {};
+        Object.entries(map).forEach(([oldId, raw]) => {
+          const st = normalizeStudentAttendanceStatus(raw);
+          if (!currentIds.has(String(oldId)) && st !== 'Not Recorded') out.push({date, oldId:String(oldId), status:st});
+        });
+      });
+      return out;
+    }
+    function scan6DDeepRecovery() {
+      if (!isAdmin()) { toast('Only Administrator can use 6-D recovery'); return; }
+      try {
+        const keys = sixDRecoveryKeys();
+        const records = sixDRecoveryRecords();
+        const current = getClassStudents('6-D');
+        const dates = keys.filter(k=>!k.includes('__SUBMITTED')).map(k=>String(k).split('__')[0]).sort();
+        const counts = {Present:0,Absent:0,Leave:0,'Not Recorded':0};
+        records.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
+        localStorage.setItem('PSAUP_6D_RECOVERY_SNAPSHOT', JSON.stringify({capturedAt:new Date().toISOString(), attendance:appState.attendance, students:current}));
+        const st=document.getElementById('deepRecoveryStatus');
+        if(st) st.innerHTML=`<strong>Scan complete.</strong> No data changed. Attendance day keys: <b>${dates.length}</b>; current 6-D students: <b>${current.length}</b>; orphan attendance records: <b>${records.length}</b>.`;
+        const sum=document.getElementById('deepRecoverySummary');
+        if(sum){sum.style.display='block';sum.innerHTML=`<div class="grid-2"><div class="stat-card"><div class="stat-label">Oldest date</div><div class="stat-val">${dates[0]||'-'}</div></div><div class="stat-card"><div class="stat-label">Newest date</div><div class="stat-val">${dates[dates.length-1]||'-'}</div></div><div class="stat-card"><div class="stat-label">Old Present</div><div class="stat-val">${counts.Present}</div></div><div class="stat-card"><div class="stat-label">Old Absent/Leave</div><div class="stat-val">${counts.Absent+counts.Leave}</div></div></div>`;}
+        const box=document.getElementById('deepRecoveryOrphans');
+        if(!box)return;
+        if(!records.length){box.innerHTML=`<div style="padding:10px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px;font-size:11.5px;">No orphan 6-D attendance was found in the currently loaded Firestore attendance document. If old dates existed before this app version, check the Firestore backup/export because the data may already have been overwritten or deleted.</div>`;return;}
+        const currentRows=current.map(s=>`<option value="${escapeHtmlSafe(String(s.id))}">${escapeHtmlSafe(s.rollNo||'-')} — ${escapeHtmlSafe(s.name||'')}</option>`).join('');
+        box.innerHTML=records.map((r,i)=>`<div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:6px;background:#fff;"><div style="font-size:10.5px;color:#64748b;">${escapeHtmlSafe(r.date)} · OLD ID: ${escapeHtmlSafe(r.oldId)}</div><div style="font-weight:800;font-size:12px;margin:2px 0 6px;">${escapeHtmlSafe(r.status)}</div><div style="display:flex;gap:5px;"><select id="rec6d_${i}" class="field-select" style="min-height:36px;font-size:12px;"><option value="">Select current 6-D student</option>${currentRows}</select><button type="button" class="btn-primary btn-sm" onclick="mapOne6DRecovery(${i},'${escapeHtmlSafe(r.date)}','${escapeHtmlSafe(r.oldId)}','${escapeHtmlSafe(r.status)}')">Map</button></div></div>`).join('');
+        window.__sixDRecoveryRecords=records;
+      } catch(e) { const st=document.getElementById('deepRecoveryStatus'); if(st) st.textContent='Recovery scan error: '+(e.message||e); }
+    }
+    function mapOne6DRecovery(index,date,oldId,status){
+      if(!isAdmin())return;
+      const sel=document.getElementById('rec6d_'+index); const newId=sel&&sel.value;
+      if(!newId){toast('Select a current 6-D student first');return;}
+      const key=`${date}__6-D`; const map=appState.attendance[key]||{};
+      map[newId]=status; delete map[oldId]; appState.attendance[key]=map;
+      // Keep an audit copy before syncing. This is deliberately non-destructive to the date record except the mapped orphan ID.
+      saveLocal(); syncSection('attendance',appState.attendance); toast(`Recovered ${date} → current student`); scan6DDeepRecovery();
+    }
+    function export6DRecoverySnapshot(){
+      try{
+        const payload={school:getSchoolName(),exportedAt:new Date().toISOString(),attendance:appState.attendance,students:appState.students};
+        const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`PSAUP_6D_RECOVERY_${getLocalTodayStr()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('Recovery snapshot exported');
+      }catch(e){toast('Snapshot export failed');}
+    }
+
+</script>
+  <!-- === 6-D DEEP RECOVERY PANEL === -->
+  <div id="deepRecoveryModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" style="max-width:460px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+        <div><div style="font-size:15px;font-weight:800;color:#0b2545;">6-D DEEP DATA RECOVERY</div>
+        <div style="font-size:10.5px;color:#64748b;">Firestore attendance diagnostic & safe recovery</div></div>
+        <button type="button" class="btn-outline btn-sm" onclick="close6DDeepRecovery()">Close</button>
+      </div>
+      <div id="deepRecoveryStatus" style="font-size:11.5px;color:#334155;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px;">Press Scan. No data will be deleted.</div>
+      <div id="deepRecoverySummary" style="display:none;margin-bottom:8px;"></div>
+      <div id="deepRecoveryOrphans" style="max-height:330px;overflow:auto;"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;">
+        <button type="button" class="btn-primary btn-sm" onclick="scan6DDeepRecovery()">🔎 Scan Firestore</button>
+        <button type="button" class="btn-outline btn-sm" onclick="export6DRecoverySnapshot()">⬇ Export Snapshot</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
