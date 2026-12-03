@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#0b2545" />
 
   <title>PSAUP SCHOOL KIZHATTUR — Attendance & MDMS Mobile App</title>
+  <!-- Attendance Safe v2 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -179,6 +180,28 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+    .login-cover {
+      width: 100%;
+      height: 150px;
+      border-radius: 12px;
+      margin: -2px 0 12px;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent));
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+    }
+    .login-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .login-cover::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.03), rgba(0,0,0,0.30));
+      pointer-events: none;
+    }
+    .login-cover-fallback {
+      width: 100%; height: 100%; display: grid; place-items: center;
+      color: #fff; font-size: 20px; font-weight: 900; letter-spacing: .8px;
+      text-shadow: 0 2px 8px rgba(0,0,0,.35);
     }
     .login-heading { font-size: 17px; font-weight: 800; color: var(--primary-dark); text-align: center; }
     .login-desc { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 12px; }
@@ -556,6 +579,7 @@
 
     tr.att-row-present { background: #f0fdf4; }
     tr.att-row-absent { background: #fef2f2; }
+    tr.att-row-unrecorded { background: #fffbeb; }
 
     .status-group { display: inline-flex; gap: 5px; flex-wrap: wrap; }
     .att-btn {
@@ -1194,7 +1218,11 @@
     }
   </style>
 
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
+
+
+
+</script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
@@ -1231,6 +1259,9 @@
       </div>
       <div class="card" id="loginRoleSelectionCard">
         <div class="login-logo-center" id="loginLogoBox" onclick="handleSecretLogoTap()" title="Tap 5 times for Admin Login">PS</div>
+        <div class="login-cover" id="loginCoverBox" aria-label="School cover photo">
+          <div class="login-cover-fallback">PSAUP SCHOOL KIZHATTUR</div>
+        </div>
         <div class="login-heading" id="loginSchoolHeading">PSAUP SCHOOL KIZHATTUR</div>
         <div class="login-desc" style="font-weight:700; color:var(--primary); margin-top:4px; margin-bottom:10px;">Select Your Role</div>
 
@@ -2054,7 +2085,8 @@
         </div>
 
         <div class="card" data-admin-sec="branding" style="display:none;">
-          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">School Name &amp; Logo (Admin Only)</h2>
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">School Branding (Admin Only)</h2>
+          <p class="hint-text" style="margin-bottom:8px;">Set the school name, logo and login-screen cover photo. Cover photo is stored with the school branding and synced to Firestore.</p>
           <form onsubmit="saveSchoolBranding(event)">
             <div class="form-group">
               <label>School Name</label>
@@ -2070,6 +2102,14 @@
                 <div id="adminLogoPreview" class="brand-logo" style="width:44px; height:44px; cursor:default;">PS</div>
                 <input type="file" id="cfgSchoolLogoFile" accept="image/*" onchange="handleSchoolLogoUpload(event)" style="font-size:12px; padding:6px; flex:1; min-width:0;" />
               </div>
+            </div>
+            <div class="form-group">
+              <label>Login Screen Cover Photo</label>
+              <div id="adminCoverPreview" class="login-cover" style="height:110px; margin:0 0 7px;">
+                <div class="login-cover-fallback">PSAUP SCHOOL KIZHATTUR</div>
+              </div>
+              <input type="file" id="cfgSchoolCoverFile" accept="image/*" onchange="handleSchoolCoverUpload(event)" style="font-size:12px; padding:6px; width:100%;" />
+              <div class="hint-text">Recommended: landscape image, preferably 16:6 or 3:1. A school building / campus / school event photo works well.</div>
             </div>
             <div class="grid-2">
               <button type="button" class="btn-outline" onclick="resetSchoolBranding()">Reset Default</button>
@@ -2714,7 +2754,8 @@
       branding: {
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
-        logo: ''
+        logo: '',
+        coverPhoto: ''
       },
       staffAttendance: {},
       hmSectionPermissions: [...DEFAULT_HM_SECTIONS],
@@ -3017,10 +3058,7 @@
     function purgePreLaunchData(syncCloudToo = false) {
       let changed = false;
 
-      // IMPORTANT: Never purge historical student attendance by launch date.
-      // Old attendance may be needed for recovery after a student-list replacement.
-      // Attendance is retained exactly as stored in Firestore.
-
+      // IMPORTANT: historical student attendance is never purged by launch date.
 
       if (appState.holidays && typeof appState.holidays === 'object') {
         const nextHol = {};
@@ -3291,6 +3329,16 @@
           box.textContent = initials;
         }
       });
+      const coverTargets = [document.getElementById('loginCoverBox'), document.getElementById('adminCoverPreview')];
+      coverTargets.forEach(box => {
+        if (!box) return;
+        if (b.coverPhoto && b.coverPhoto.startsWith('data:image')) {
+          box.innerHTML = `<img src="${b.coverPhoto}" alt="School Cover Photo" />`;
+        } else {
+          box.innerHTML = `<div class="login-cover-fallback">${escapeHtmlSafe(sName)}</div>`;
+        }
+      });
+
       const nameInp = document.getElementById('cfgSchoolName');
       const subInp = document.getElementById('cfgSchoolSub');
       if (nameInp && document.activeElement !== nameInp) nameInp.value = sName;
@@ -3328,6 +3376,46 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+    }
+
+    function resizeCoverDataUrl(file, maxW = 1280, maxH = 480) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width, height = img.height;
+            const scale = Math.min(1, maxW / width, maxH / height);
+            width = Math.max(1, Math.round(width * scale));
+            height = Math.max(1, Math.round(height * scale));
+            const c = document.createElement('canvas');
+            c.width = width; c.height = height;
+            c.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(c.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleSchoolCoverUpload(e) {
+      if (!isAdmin()) { toast('Only Administrator can change school cover photo'); return; }
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await resizeCoverDataUrl(file);
+        appState.branding = { ...(appState.branding || {}), coverPhoto: dataUrl };
+        applySchoolBranding();
+        await syncSection('branding', appState.branding);
+        toast('School cover photo updated');
+      } catch {
+        toast('Failed to load cover photo');
+      } finally {
+        e.target.value = '';
+      }
     }
 
     async function handleSchoolLogoUpload(e) {
@@ -3368,10 +3456,13 @@
       appState.branding = {
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
-        logo: ''
+        logo: '',
+        coverPhoto: ''
       };
       const fileInp = document.getElementById('cfgSchoolLogoFile');
+      const coverInp = document.getElementById('cfgSchoolCoverFile');
       if (fileInp) fileInp.value = '';
+      if (coverInp) coverInp.value = '';
       applySchoolBranding();
       syncSection('branding', appState.branding);
       toast('Reset to default school name & logo');
@@ -3957,19 +4048,24 @@
     }
 
     function normalizeStudentAttendanceStatus(raw) {
-      if (raw && typeof raw === 'object') return String(raw.status || 'Not Recorded');
+      if (raw && typeof raw === 'object') {
+        const st = String(raw.status || 'Not Recorded').trim();
+        return ['Present','Absent','Leave','Not Recorded'].includes(st) ? st : 'Not Recorded';
+      }
       const st = String(raw || '').trim();
-      return ['Present', 'Absent', 'Leave', 'Not Recorded'].includes(st) ? st : 'Not Recorded';
+      return ['Present','Absent','Leave','Not Recorded'].includes(st) ? st : 'Not Recorded';
     }
 
     function getStudentAttendanceStatus(map, studentId) {
       return normalizeStudentAttendanceStatus(map && map[studentId]);
     }
 
+    // IMPORTANT: Never create Present merely because the attendance map is opened/rendered.
+    // A student becomes Present only when the teacher/Admin explicitly marks Present,
+    // or when the teacher confirms the day's attendance.
     function ensureAttMap(dateStr, clsDiv) {
       const k = `${dateStr}__${clsDiv}`;
-      if (!appState.attendance[k]) appState.attendance[k] = {};
-      // Never create Present automatically. Missing = Not Recorded until teacher confirms.
+      if (!appState.attendance[k] || typeof appState.attendance[k] !== 'object') appState.attendance[k] = {};
       return appState.attendance[k];
     }
 
@@ -3988,7 +4084,11 @@
       const map = ensureAttMap(dateStr, clsDiv);
       map[studentId] = status;
       saveLocal();
+      syncSection('attendance', appState.attendance);
       renderAttendanceTab();
+      renderMdmsTab();
+      renderHmSchoolSummary();
+      renderMonthlyTab();
     }
 
     function markAll(status) {
@@ -4006,7 +4106,11 @@
       const map = ensureAttMap(dateStr, clsDiv);
       getClassStudents(clsDiv).forEach(s => { map[s.id] = status; });
       saveLocal();
+      syncSection('attendance', appState.attendance);
       renderAttendanceTab();
+      renderMdmsTab();
+      renderHmSchoolSummary();
+      renderMonthlyTab();
       toast(`Marked all as ${status}`);
     }
 
@@ -4032,18 +4136,21 @@
       }
       const list = getClassStudents(clsDiv);
       const map = ensureAttMap(dateStr, clsDiv);
-      const absentStudents = list.filter(s => map[s.id] === 'Absent');
-      const presCount = list.length - absentStudents.length;
+      const absentStudents = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent');
+      const presentCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
+      const leaveCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Leave').length;
+      const unrecordedCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Not Recorded').length;
       const absCount = absentStudents.length;
 
       document.getElementById('attConfirmSummaryText').innerHTML =
         `Class: <strong>${escapeHtmlSafe(clsDiv)}</strong> | Date: <strong>${escapeHtmlSafe(formatDateWithWeekdayEn(dateStr))}</strong><br>` +
-        `Present: <strong>${presCount}</strong> | Absent: <strong style="color:var(--absent-fg);">${absCount}</strong>`;
+        `Present: <strong>${presentCount}</strong> | Absent: <strong style="color:var(--absent-fg);">${absCount}</strong> | ` +
+        `Leave: <strong>${leaveCount}</strong> | Not Recorded: <strong style="color:#b45309;">${unrecordedCount}</strong>`;
 
       const absBox = document.getElementById('attConfirmAbsentListBox');
       if (absBox) {
-        if (!absentStudents.length) {
-          absBox.innerHTML = `<div style="color:var(--present-fg); font-weight:800;">ആരും ആബ്സെന്റ് അല്ല (All students are Present).</div>`;
+        if (!absentStudents.length && unrecordedCount === 0) {
+          absBox.innerHTML = `<div style="color:var(--present-fg); font-weight:800;">Absent / Not Recorded ഇല്ല. Attendance review ചെയ്യാം.</div>`;
         } else {
           absBox.innerHTML =
             `<div style="font-weight:800; color:var(--absent-fg); margin-bottom:4px;">Absent Students (${absCount}):</div>` +
@@ -4051,6 +4158,11 @@
               `<div style="padding:2px 0; border-bottom:1px dashed #fecaca; color:#7f1d1d;"><strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> [<strong>${getStudentBgCode(s)}</strong>]</div>`
             ).join('');
         }
+      }
+
+      if (absBox && unrecordedCount > 0) {
+        const warning = `<div style="margin-top:6px;padding:7px 8px;border:1px solid #f59e0b;background:#fffbeb;border-radius:8px;color:#92400e;font-weight:700;font-size:11px;">${unrecordedCount} student(s) are Not Recorded. On confirmation, these remaining students will be finalized as Present.</div>`;
+        absBox.innerHTML += warning;
       }
 
       const cb = document.getElementById('attAbsentReviewedCheckbox');
@@ -4102,7 +4214,12 @@
         toast(perm.reason);
         return;
       }
-      ensureAttMap(dateStr, clsDiv);
+      const finalMap = ensureAttMap(dateStr, clsDiv);
+      // Explicit confirmation is the only point at which remaining Not Recorded
+      // students are finalized as Present. This preserves the review workflow.
+      getClassStudents(clsDiv).forEach(student => {
+        if (getStudentAttendanceStatus(finalMap, student.id) === 'Not Recorded') finalMap[student.id] = 'Present';
+      });
       deletedAttendanceKeys.delete(`${dateStr}__${clsDiv}`);
       deletedAttendanceKeys.delete(`${dateStr}__${clsDiv}__SUBMITTED`);
       const nowObj = new Date();
@@ -4249,7 +4366,7 @@ Status: *Absent*`
       list.forEach((s, idx) => {
         const st = getStudentAttendanceStatus(map, s.id);
         const tr = document.createElement('tr');
-        tr.className = st === 'Absent' ? 'att-row-absent' : 'att-row-present';
+        tr.className = st === 'Absent' ? 'att-row-absent' : (st === 'Not Recorded' ? 'att-row-unrecorded' : 'att-row-present');
         const hasChildWa = Boolean(String(s.phone || '').replace(/\D/g, ''));
         const alertLogMatch = st === 'Absent' ? getAbsentAlertLogForStudent(dateStr, s.id, s.classDiv || clsDiv) : null;
         const sentTag = alertLogMatch
@@ -4359,7 +4476,7 @@ Status: *Absent*`
       tbody.innerHTML = '';
       if (clsBody) clsBody.innerHTML = '';
 
-      let sumBoysP = 0, sumBoysT = 0, sumGirlsP = 0, sumGirlsT = 0, sumTotP = 0, recBoysT = 0, recGirlsT = 0;
+      let sumBoysP = 0, sumBoysT = 0, sumGirlsP = 0, sumGirlsT = 0, sumTotP = 0, recBoysT = 0, recGirlsT = 0, recBoysA = 0, recGirlsA = 0;
       const missingClasses = [];
       const classTotals = {
         '5': { bp: 0, bt: 0, gp: 0, gt: 0, tp: 0, tt: 0 },
@@ -4399,12 +4516,16 @@ Status: *Absent*`
         } else if (sub && sub.submitted) {
           const bp = boys.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
           const gp = girls.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
+          const ba = boys.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent').length;
+          const ga = girls.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent').length;
           const tp = bp + gp;
           sumBoysP += bp;
           sumGirlsP += gp;
           sumTotP += tp;
           recBoysT += boys.length;
           recGirlsT += girls.length;
+          recBoysA += ba;
+          recGirlsA += ga;
           if (classTotals[grade]) {
             classTotals[grade].bp += bp;
             classTotals[grade].gp += gp;
@@ -4474,8 +4595,8 @@ Status: *Absent*`
       }
 
       const totalSchoolStudents = (appState.students || []).length;
-      const sumBoysA = Math.max(0, recBoysT - sumBoysP);
-      const sumGirlsA = Math.max(0, recGirlsT - sumGirlsP);
+      const sumBoysA = recBoysA;
+      const sumGirlsA = recGirlsA;
       const sumTotA = sumBoysA + sumGirlsA;
 
       const strengthEl = document.getElementById('mdmsSchoolStrengthText');
@@ -5424,6 +5545,8 @@ Status: *Absent*`
     };
   <\/script>
 
+
+
 </body>
 </html>`;
 
@@ -5542,12 +5665,25 @@ Status: *Absent*`
         const cleanAdNo = String(adNo || '').trim();
         const validAdNo = cleanAdNo && !['0', '-', 'NA', 'N/A', 'NIL', 'NONE'].includes(cleanAdNo.toUpperCase());
 
-        const existingIdx = appState.students.findIndex(
-          s => !touchedIds.has(s.id) && normalizeClassDiv(s.classDiv) === cleanClsDiv && (
-            (validAdNo && String(s.admissionNo || '').trim() === cleanAdNo && String(s.name || '').trim().toUpperCase() === cleanName) ||
-            (rollNo && String(s.rollNo || '').trim() === String(rollNo).trim() && String(s.name || '').trim().toUpperCase() === cleanName)
-          )
+        const candidates = appState.students.filter(
+          s => !touchedIds.has(s.id) && normalizeClassDiv(s.classDiv) === cleanClsDiv
         );
+        const sameAd = validAdNo
+          ? candidates.filter(s => String(s.admissionNo || '').trim().toUpperCase() === cleanAdNo.toUpperCase())
+          : [];
+        const sameRoll = rollNo
+          ? candidates.filter(s => String(s.rollNo || '').trim() === String(rollNo).trim())
+          : [];
+        const sameNameGender = candidates.filter(
+          s => String(s.name || '').trim().toUpperCase() === cleanName && normalizeGenderValue(s.gender) === gender
+        );
+        let existingStudent = null;
+        if (sameAd.length === 1) existingStudent = sameAd[0];
+        else if (sameRoll.length === 1) existingStudent = sameRoll[0];
+        else if (sameNameGender.length === 1) existingStudent = sameNameGender[0];
+        const existingIdx = existingStudent
+          ? appState.students.findIndex(s => s.id === existingStudent.id)
+          : -1;
 
         const recId = existingIdx >= 0 ? appState.students[existingIdx].id : `st-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`;
         touchedIds.add(recId);
@@ -6648,7 +6784,8 @@ Status: *Absent*`
 
     function parseStaffAttEntry(rawVal) {
       if (rawVal && typeof rawVal === 'object') {
-        const st = rawVal.status || 'Present';
+        const stRaw = String(rawVal.status || 'Not Recorded').trim();
+        const st = ['Present','Absent','Leave','Not Recorded'].includes(stRaw) ? stRaw : 'Not Recorded';
         const defaultSess = st === 'Leave' ? 'FULL DAY' : '';
         return {
           status: st,
@@ -6656,26 +6793,21 @@ Status: *Absent*`
           leaveType: rawVal.leaveType || ''
         };
       }
-      const st = rawVal || 'Present';
+      const stRaw = String(rawVal || '').trim();
+      const st = ['Present','Absent','Leave','Not Recorded'].includes(stRaw) ? stRaw : 'Not Recorded';
       return { status: st, session: st === 'Leave' ? 'FULL DAY' : '', leaveType: '' };
     }
 
+    // Do not materialize Present for a staff member merely because the date is opened.
+    // Missing staff records remain Not Recorded until explicitly marked.
     function ensureStaffAttMap(dateStr) {
       if (!appState.staffAttendance) appState.staffAttendance = {};
-      if (!appState.staffAttendance[dateStr]) appState.staffAttendance[dateStr] = {};
-      const map = appState.staffAttendance[dateStr];
-      (appState.teachers || []).forEach(t => {
-        if (!map[t.id]) {
-          map[t.id] = { status: 'Present', session: '', leaveType: '' };
-        } else if (typeof map[t.id] === 'string') {
-          const st = map[t.id];
-          map[t.id] = { status: st, session: st === 'Leave' ? 'FULL DAY' : '', leaveType: '' };
-        } else {
-          const parsed = parseStaffAttEntry(map[t.id]);
-          map[t.id] = parsed;
-        }
-      });
-      return map;
+      if (!appState.staffAttendance[dateStr] || typeof appState.staffAttendance[dateStr] !== 'object') appState.staffAttendance[dateStr] = {};
+      return appState.staffAttendance[dateStr];
+    }
+
+    function getStaffAttendanceStatus(map, staffId) {
+      return parseStaffAttEntry(map && map[staffId]).status;
     }
 
     function setStaffMemberAtt(staffId, status) {
@@ -6692,6 +6824,7 @@ Status: *Absent*`
       const nextSess = status === 'Leave' ? (cur.session || 'FULL DAY') : '';
       map[staffId] = { status, session: nextSess, leaveType: nextLeave };
       saveLocal();
+      syncSection('staffAttendance', appState.staffAttendance);
       renderHmStaffAttendance();
     }
 
@@ -6711,6 +6844,7 @@ Status: *Absent*`
         : 'Half-Day Leave';
       map[staffId] = { status: 'Leave', session: cleanSess, leaveType: nextLeave };
       saveLocal();
+      syncSection('staffAttendance', appState.staffAttendance);
       renderHmStaffAttendance();
     }
 
@@ -6730,6 +6864,7 @@ Status: *Absent*`
         : (cur.session || 'FULL DAY');
       map[staffId] = { status: nextStatus, session: nextSess, leaveType: leaveTypeVal || '' };
       saveLocal();
+      syncSection('staffAttendance', appState.staffAttendance);
       renderHmStaffAttendance();
     }
 
@@ -6746,6 +6881,7 @@ Status: *Absent*`
         map[t.id] = { status, session: status === 'Leave' ? 'FULL DAY' : '', leaveType: status === 'Leave' ? 'Casual Leave (CL)' : '' };
       });
       saveLocal();
+      syncSection('staffAttendance', appState.staffAttendance);
       renderHmStaffAttendance();
       toast(`Marked all staff as ${status}`);
     }
@@ -6776,6 +6912,7 @@ Status: *Absent*`
       const presentItems = [];
       const leaveItems = [];
       const absentItems = [];
+      const notRecordedItems = [];
 
       staffList.forEach(t => {
         const entry = parseStaffAttEntry(savedDayMap[t.id]);
@@ -6791,8 +6928,10 @@ Status: *Absent*`
           leaveItems.push(`${baseText} [${detailParts.join(' • ')}]`);
         } else if (entry.status === 'Absent') {
           absentItems.push(baseText);
-        } else {
+        } else if (entry.status === 'Present') {
           presentItems.push(baseText);
+        } else {
+          notRecordedItems.push(baseText);
         }
       });
 
@@ -6801,7 +6940,8 @@ Status: *Absent*`
       const pLines = Math.max(1, presentItems.length);
       const lLines = Math.max(1, leaveItems.length);
       const aLines = absentItems.length ? absentItems.length : 0;
-      const H = 250 + (pLines + lLines + aLines + (aLines ? 2 : 0)) * lineH;
+      const nLines = notRecordedItems.length ? notRecordedItems.length : 0;
+      const H = 250 + (pLines + lLines + aLines + nLines + (aLines ? 2 : 0) + (nLines ? 2 : 0)) * lineH;
 
       const c = document.createElement('canvas');
       c.width = W;
@@ -6895,6 +7035,22 @@ Status: *Absent*`
         });
       }
 
+      if (notRecordedItems.length) {
+        y += 10;
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(46, y - 22, W - 92, 32);
+        ctx.fillStyle = '#92400e';
+        ctx.font = '800 15px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.fillText(`NOT RECORDED (${notRecordedItems.length})`, 60, y);
+        y += 30;
+        ctx.fillStyle = '#78350f';
+        ctx.font = '600 14px "Plus Jakarta Sans", Arial, sans-serif';
+        notRecordedItems.forEach((txt, idx) => {
+          ctx.fillText(`${idx + 1}. ${txt}`, 64, y);
+          y += lineH;
+        });
+      }
+
       ctx.fillStyle = '#64748b';
       ctx.font = '500 12px "Plus Jakarta Sans", Arial, sans-serif';
       ctx.fillText(`Generated on ${getLocalTodayStr()}`, 46, H - 36);
@@ -6918,12 +7074,13 @@ Status: *Absent*`
       const savedDayMap = (appState.staffAttendance && appState.staffAttendance[dateStr]) || {};
       const isRecordedDay = Boolean(appState.staffAttendance && appState.staffAttendance[dateStr]);
 
-      let pCnt = 0, aCnt = 0, lCnt = 0;
+      let pCnt = 0, aCnt = 0, lCnt = 0, nrCnt = 0;
       staffList.forEach(t => {
         const entry = parseStaffAttEntry(savedDayMap[t.id]);
         if (entry.status === 'Absent') aCnt++;
         else if (entry.status === 'Leave') lCnt++;
-        else pCnt++;
+        else if (entry.status === 'Not Recorded') nrCnt++;
+        else if (entry.status === 'Present') pCnt++;
       });
 
       if (sumEl) {
@@ -6937,7 +7094,8 @@ Status: *Absent*`
           `Date: <strong>${escapeHtmlSafe(dateStr)}</strong>${recBadge} | Staff Shown: <strong>${staffList.length}</strong> &nbsp;|&nbsp; ` +
           `<span style="color:var(--present-fg);">Present: <strong>${pCnt}</strong></span> &nbsp;|&nbsp; ` +
           `<span style="color:var(--absent-fg);">Absent: <strong>${aCnt}</strong></span> &nbsp;|&nbsp; ` +
-          `<span style="color:#b45309;">Leave: <strong>${lCnt}</strong></span>${lockNote}`;
+          `<span style="color:#b45309;">Leave: <strong>${lCnt}</strong></span> &nbsp;|&nbsp; ` +
+          `<span style="color:#92400e;">Not Recorded: <strong>${nrCnt}</strong></span>${lockNote}`;
       }
 
       tbody.innerHTML = '';
@@ -6968,7 +7126,6 @@ Status: *Absent*`
           ? `<strong>${escapeHtmlSafe(st)}</strong>`
           : `<div class="status-group">
                <button type="button" class="att-btn present ${st === 'Present' ? 'active' : ''}" onclick="setStaffMemberAtt('${t.id}','Present')">P</button>
-               <button type="button" class="att-btn absent ${st === 'Absent' ? 'active' : ''}" onclick="setStaffMemberAtt('${t.id}','Absent')">A</button>
                <button type="button" class="att-btn ${st === 'Leave' ? 'active' : ''}" style="${st === 'Leave' ? 'background:#d97706; color:#fff; border-color:#b45309;' : ''}" onclick="setStaffMemberAtt('${t.id}','Leave')">L</button>
              </div>`;
 
@@ -7387,7 +7544,7 @@ Status: *Absent*`
         const map = (appState.attendance && appState.attendance[`${targetDate}__${cd}`]) || {};
         const stuList = getClassStudents(cd);
         stuList.forEach(st => {
-          if (map[st.id] === 'Absent') totalAbsentOnDay++;
+          if (getStudentAttendanceStatus(map, st.id) === 'Absent') totalAbsentOnDay++;
         });
       });
 
@@ -8181,7 +8338,6 @@ Status: *Absent*`
     }
 
     function renderAll() {
-      try { ensure6DRecoveryLauncher(); } catch {}
       applyUiThemeAndTemplate();
       applyMaintenanceState();
       renderAdminGroupUI();
@@ -8197,6 +8353,7 @@ Status: *Absent*`
 
       if (isAdmin()) {
         renderAdminExtraTabLaunchers();
+        try { ensure6DRecoveryLauncher(); } catch {}
       } else {
         hideAdminExtraTabLaunchers();
       }
@@ -8650,7 +8807,6 @@ Status: *Absent*`
         const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`PSAUP_6D_RECOVERY_${getLocalTodayStr()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('Recovery snapshot exported');
       }catch(e){toast('Snapshot export failed');}
     }
-
 </script>
   <!-- === 6-D DEEP RECOVERY PANEL === -->
   <div id="deepRecoveryModal" class="modal-backdrop" aria-hidden="true">
