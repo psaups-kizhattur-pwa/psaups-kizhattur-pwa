@@ -9,7 +9,6 @@
   <meta name="theme-color" content="#0b2545" />
 
   <title>PSAUP SCHOOL KIZHATTUR — Attendance & MDMS Mobile App</title>
-  <!-- Attendance Integrity Safe v3 | generated 2026-12-05 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -180,28 +179,6 @@
       height: 100%;
       object-fit: cover;
       display: block;
-    }
-    .login-cover {
-      width: 100%;
-      height: 150px;
-      border-radius: 12px;
-      margin: -2px 0 12px;
-      overflow: hidden;
-      position: relative;
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent));
-      border: 1px solid var(--border);
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
-    }
-    .login-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .login-cover::after {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.03), rgba(0,0,0,0.30));
-      pointer-events: none;
-    }
-    .login-cover-fallback {
-      width: 100%; height: 100%; display: grid; place-items: center;
-      color: #fff; font-size: 20px; font-weight: 900; letter-spacing: .8px;
-      text-shadow: 0 2px 8px rgba(0,0,0,.35);
     }
     .login-heading { font-size: 17px; font-weight: 800; color: var(--primary-dark); text-align: center; }
     .login-desc { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 12px; }
@@ -579,7 +556,6 @@
 
     tr.att-row-present { background: #f0fdf4; }
     tr.att-row-absent { background: #fef2f2; }
-    tr.att-row-unrecorded { background: #fffbeb; }
 
     .status-group { display: inline-flex; gap: 5px; flex-wrap: wrap; }
     .att-btn {
@@ -1177,113 +1153,6 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-
-    /* ================= CHRISTMAS WELCOME THEME ================= */
-    #loginRoleSelectionCard {
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(255,255,255,.96) 0 7%, transparent 8%),
-        radial-gradient(circle at 88% 12%, rgba(255,255,255,.85) 0 5%, transparent 6%),
-        linear-gradient(180deg, #ffffff 0%, #fffdfb 58%, #fff8f7 100%);
-    }
-    #loginRoleSelectionCard::before,
-    #loginRoleSelectionCard::after {
-      position: absolute;
-      pointer-events: none;
-      z-index: 0;
-      opacity: .42;
-      color: #d4a017;
-      font-size: 17px;
-      line-height: 1;
-    }
-    #loginRoleSelectionCard::before {
-      content: '✦  ❄  ✦  ❄  ✦';
-      top: 8px;
-      left: 10px;
-      transform: rotate(-8deg);
-    }
-    #loginRoleSelectionCard::after {
-      content: '❄  ✦  ❄  ✦  ❄';
-      top: 9px;
-      right: 10px;
-      transform: rotate(8deg);
-    }
-    #loginRoleSelectionCard > * { position: relative; z-index: 1; }
-
-    .christmas-welcome-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin: -2px auto 9px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #8f1d1d, #b91c1c);
-      color: #fff8e1;
-      border: 1px solid rgba(212,160,23,.75);
-      box-shadow: 0 4px 12px rgba(127,29,29,.14);
-      font-size: 9.5px;
-      font-weight: 900;
-      letter-spacing: .35px;
-      text-transform: uppercase;
-    }
-    .christmas-welcome-badge .gold { color: #ffd76a; }
-
-    #loginRoleSelectionCard .login-logo-center {
-      box-shadow: 0 7px 18px rgba(212,160,23,.18);
-    }
-    #loginRoleSelectionCard .login-heading {
-      color: #741c1c;
-      letter-spacing: .2px;
-      text-shadow: 0 1px 0 #fff;
-    }
-    #loginRoleSelectionCard .login-desc {
-      color: #8f2d2d !important;
-    }
-    #loginRoleSelectionCard .role-card-btn {
-      border-color: #e7d8d8;
-      background: linear-gradient(180deg, #ffffff 0%, #fffafa 100%);
-      box-shadow: 0 4px 12px rgba(127,29,29,.06);
-    }
-    #loginRoleSelectionCard .role-card-btn:hover {
-      border-color: #d4a017;
-      transform: translateY(-1px);
-    }
-    #loginRoleSelectionCard .role-card-btn.selected {
-      border-color: #a51d1d;
-      background: linear-gradient(135deg, #fff4f4 0%, #fffdf4 100%);
-      color: #741c1c;
-      box-shadow: 0 5px 14px rgba(127,29,29,.10);
-    }
-    #loginRoleSelectionCard .role-card-icon {
-      filter: drop-shadow(0 1px 1px rgba(127,29,29,.08));
-    }
-    #loginRoleSelectionCard .btn-primary {
-      background: linear-gradient(135deg, #8f1d1d 0%, #b91c1c 100%);
-      border: 1px solid #7f1d1d;
-      box-shadow: 0 5px 14px rgba(127,29,29,.18);
-    }
-    #loginRoleSelectionCard .btn-primary:hover {
-      background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
-    }
-    #loginRoleSelectionCard .btn-outline {
-      border-color: #ead9b1;
-    }
-    #loginRoleSelectionCard #browserRecBanner {
-      background: linear-gradient(135deg, #fff8e8 0%, #fffdf7 100%) !important;
-      border-color: #ead9b1 !important;
-      color: #7a4f00 !important;
-    }
-    #loginRoleSelectionCard #installAppBtn {
-      border-color: #e7d8d8;
-    }
-    @media (max-width: 380px) {
-      .christmas-welcome-badge { font-size: 8.5px; padding: 4px 8px; }
-      #loginRoleSelectionCard::before, #loginRoleSelectionCard::after { font-size: 14px; }
-    }
-    /* ========================================================== */
-
     .tab-launcher-tile {
       min-height: 70px;
       padding: 7px 6px;
@@ -1325,11 +1194,7 @@
     }
   </style>
 
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
-
-
-
-</script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
@@ -1346,7 +1211,6 @@
       <span class="role-badge" id="liveClockBadge">--:--:-- | ----/--/--</span>
       <span class="role-badge" id="lastUpdatedBadge" title="Last data/sync update">Updated: --</span>
       <span class="cloud-sync-pill" id="cloudSyncBadge" onclick="showSyncStatusInfo()" style="cursor:pointer;">Cloud Synced</span>
-      <button type="button" class="btn-light btn-sm" id="syncNowBtn" onclick="syncNowByUser()" title="Immediately sync pending data">Sync Now</button>
       <span class="role-badge" id="activeRoleBadge">Logged Out</span>
       <button type="button" class="btn-light btn-sm" id="logoutBtn" style="display:none;" onclick="logoutUser()">Logout</button>
     </div>
@@ -1367,10 +1231,6 @@
       </div>
       <div class="card" id="loginRoleSelectionCard">
         <div class="login-logo-center" id="loginLogoBox" onclick="handleSecretLogoTap()" title="Tap 5 times for Admin Login">PS</div>
-        <div class="login-cover" id="loginCoverBox" aria-label="School cover photo">
-          <div class="login-cover-fallback">PSAUP SCHOOL KIZHATTUR</div>
-        </div>
-        <div class="christmas-welcome-badge" aria-label="Christmas season welcome">🎄 <span class="gold">Merry Christmas</span> ✨ Season's Greetings 🎅</div>
         <div class="login-heading" id="loginSchoolHeading">PSAUP SCHOOL KIZHATTUR</div>
         <div class="login-desc" style="font-weight:700; color:var(--primary); margin-top:4px; margin-bottom:10px;">Select Your Role</div>
 
@@ -1393,20 +1253,33 @@
         </div>
 
         <form id="panel-TEACHER" class="role-panel" onsubmit="handleLogin(event, 'TEACHER')">
-          <h3 style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary-dark);">Staff Login</h3>
-          <p class="hint-text" style="margin-bottom:10px;">Enter your personal 5-digit Staff PIN and select the class you are recording attendance for. To change class, logout and login again.</p>
+          <h3 style="font-size:14px; font-weight:800; margin-bottom:8px; color:var(--primary-dark);">Class Teacher Login</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Class</label>
+              <select id="loginClass" class="field-select" onchange="syncLoginDivisions()">
+                <option value="5">Class 5</option>
+                <option value="6">Class 6</option>
+                <option value="7" selected>Class 7</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Division</label>
+              <select id="loginDiv" class="field-select" onchange="updateLoginTeacherPreview()"></select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>Class Teacher</label>
+            <div id="loginTeacherNamePreview" style="padding:8px 10px; border-radius:10px; background:#e6eef8; border:1px solid #cbd5e1; font-size:13px; font-weight:800; color:var(--primary-dark);">Class Teacher</div>
+          </div>
           <div class="form-group">
-            <label>Personal Staff PIN (5 digits)</label>
+            <label>4-Digit PIN</label>
             <div class="pin-input-wrap">
-              <input type="password" id="teacherPinInput" class="pin-input" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="&bull;&bull;&bull;&bull;&bull;" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,5)" />
+              <input type="password" id="teacherPinInput" class="pin-input" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="&bull;&bull;&bull;&bull;" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
               <button type="button" class="toggle-eye-btn" onclick="toggleEye('teacherPinInput', this)">Show</button>
             </div>
           </div>
-          <div class="form-group">
-            <label>Select Class &amp; Division</label>
-            <select id="teacherLoginClass" class="field-select" required></select>
-          </div>
-          <button type="submit" class="btn-primary" style="width:100%;">Login as Staff</button>
+          <button type="submit" class="btn-primary" style="width:100%;">Login as Class Teacher</button>
         </form>
 
         <form id="panel-HM" class="role-panel" onsubmit="handleLogin(event, 'HM')">
@@ -1510,11 +1383,6 @@
           <div id="mlSubmitWarningBanner" class="att-alert-banner" style="background:#fef2f2; border:1.5px solid #ef4444; border-left:5px solid #dc2626; color:#dc2626; padding:8px 11px; margin-bottom:8px; font-size:12.5px; font-weight:800;">
             <span id="mlSubmitWarningText">അറ്റൻഡൻസ് രേഖപ്പെടുത്തിയതിനുശേഷം കൺഫോം ചെയ്യാൻ മറക്കരുത്; കൺഫോം ചെയ്താൽ മാത്രമേ സേവ് ആവുകയുള്ളൂ</span>
           </div>
-          <div style="display:flex; justify-content:flex-end; gap:5px; margin-bottom:8px;">
-            <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:2px 7px; font-size:10px; width:auto;" onclick="downloadDailyAttendancePng()" title="Download Daily Attendance PNG">⬇️ Daily</button>
-            <button type="button" class="btn-outline btn-sm" style="min-height:26px; padding:2px 7px; font-size:10px; width:auto;" onclick="downloadAbsenteeReportPng()" title="Download Absentee Report PNG">⬇️ Absentees</button>
-            <button type="button" class="btn-primary btn-sm" style="min-height:26px; padding:2px 7px; font-size:10px; width:auto;" onclick="downloadMdmsSummaryPng()" title="Download MDMS Summary PNG">⬇️ MDMS</button>
-          </div>
 
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="stat-card">
@@ -1615,16 +1483,16 @@
           <div style="background:#fef3c7; border:1px solid #fcd34d; color:#92400e; border-radius:8px; padding:7px 10px; margin-bottom:10px; font-size:11.5px; font-weight:700;">
             പുതിയ സൗകര്യം: ക്ലാസ് ടീച്ചർമാർക്ക് സ്വന്തം 4-അക്ക ലോഗിൻ PIN ഇവിടെ നിന്ന് സുരക്ഷിതമായി മാറ്റാവുന്നതാണ്.
           </div>
-          <p class="hint-text" style="margin-bottom:10px;" id="teacherChangePinSubtitle">Enter your current 5-digit PIN and set a new 5-digit PIN.</p>
+          <p class="hint-text" style="margin-bottom:10px;" id="teacherChangePinSubtitle">Enter your current 4-digit PIN and set a new 4-digit PIN.</p>
           <form onsubmit="changeOwnTeacherPin(event)">
             <div class="grid-2">
               <div class="form-group" style="margin-bottom:10px;">
                 <label>Current 4-Digit PIN</label>
-                <input type="password" id="curTeacherOwnPinInput" class="pin-input" style="font-size:16px !important; letter-spacing:5px; min-height:42px;" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="•••••" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,5)" />
+                <input type="password" id="curTeacherOwnPinInput" class="pin-input" style="font-size:16px !important; letter-spacing:5px; min-height:42px;" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
               </div>
               <div class="form-group" style="margin-bottom:10px;">
                 <label>New 4-Digit PIN</label>
-                <input type="password" id="newTeacherOwnPinInput" class="pin-input" style="font-size:16px !important; letter-spacing:5px; min-height:42px;" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="•••••" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,5)" />
+                <input type="password" id="newTeacherOwnPinInput" class="pin-input" style="font-size:16px !important; letter-spacing:5px; min-height:42px;" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
               </div>
             </div>
             <button type="submit" class="btn-primary" style="width:100%;">Update My PIN</button>
@@ -2186,8 +2054,7 @@
         </div>
 
         <div class="card" data-admin-sec="branding" style="display:none;">
-          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">School Branding (Admin Only)</h2>
-          <p class="hint-text" style="margin-bottom:8px;">Set the school name, logo and login-screen cover photo. Cover photo is stored with the school branding and synced to Firestore.</p>
+          <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">School Name &amp; Logo (Admin Only)</h2>
           <form onsubmit="saveSchoolBranding(event)">
             <div class="form-group">
               <label>School Name</label>
@@ -2204,14 +2071,6 @@
                 <input type="file" id="cfgSchoolLogoFile" accept="image/*" onchange="handleSchoolLogoUpload(event)" style="font-size:12px; padding:6px; flex:1; min-width:0;" />
               </div>
             </div>
-            <div class="form-group">
-              <label>Login Screen Cover Photo</label>
-              <div id="adminCoverPreview" class="login-cover" style="height:110px; margin:0 0 7px;">
-                <div class="login-cover-fallback">PSAUP SCHOOL KIZHATTUR</div>
-              </div>
-              <input type="file" id="cfgSchoolCoverFile" accept="image/*" onchange="handleSchoolCoverUpload(event)" style="font-size:12px; padding:6px; width:100%;" />
-              <div class="hint-text">Recommended: landscape image, preferably 16:6 or 3:1. A school building / campus / school event photo works well.</div>
-            </div>
             <div class="grid-2">
               <button type="button" class="btn-outline" onclick="resetSchoolBranding()">Reset Default</button>
               <button type="submit" class="btn-primary">Save Name &amp; Logo</button>
@@ -2221,7 +2080,7 @@
 
         <div class="card" data-admin-sec="roles" style="display:none;">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">HM &amp; MDMS Details &amp; Login PIN (Admin Only)</h2>
-          <p class="hint-text" style="margin-bottom:10px;">Set or update each staff member’s personal 5-digit login PIN. Staff PINs must be unique. HM and MDMS retain their separate login PINs.</p>
+          <p class="hint-text" style="margin-bottom:10px;">Set or update Head Teacher (HM) and MDMS name, phone number, and 4-digit login PIN.</p>
           <form onsubmit="saveRolePinsByAdmin(event)">
             <div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:9px; margin-bottom:10px;">
               <div style="font-size:12px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">Head Teacher (HM)</div>
@@ -2328,8 +2187,8 @@
                 <select id="tClassCharge" class="field-select"></select>
               </div>
               <div class="form-group">
-                <label>Personal 5-Digit PIN (Required)</label>
-                <input type="text" id="tPin" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="12345" required oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,5)" />
+                <label>4-Digit PIN (Optional if no charge)</label>
+                <input type="text" id="tPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" />
               </div>
             </div>
             <div class="form-group">
@@ -2352,7 +2211,7 @@
                 <tr>
                   <th>Name</th>
                   <th>Class</th>
-                  <th>PIN Status</th>
+                  <th>PIN</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -2587,7 +2446,7 @@
 
         <div class="card" data-admin-sec="teachers" style="display:none;" id="adminTeacherPinControlCard">
           <h2 style="font-size:15px; font-weight:800; color:var(--primary-dark); margin-bottom:4px;">Class Teacher PIN Access &amp; PIN List (Admin Only)</h2>
-          <p class="hint-text" style="margin-bottom:8px;">View all teachers' current 5-digit PINs and control whether class teachers can change their own PIN.</p>
+          <p class="hint-text" style="margin-bottom:8px;">View all teachers' current 4-digit PINs and control whether class teachers can change their own PIN.</p>
           <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; margin-bottom:8px; font-size:12px; font-weight:700; color:var(--text); cursor:pointer; background:var(--surface-alt); border:1px solid var(--border); border-radius:8px;">
             <span>Allow Class Teachers to Change Their Own 4-Digit PIN</span>
             <input type="checkbox" id="adminAllowTeacherPinChangeCb" onchange="saveTeacherPinPermissionByAdmin()" style="width:18px; height:18px; min-height:18px; flex-shrink:0;" />
@@ -2855,8 +2714,7 @@
       branding: {
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
-        logo: '',
-        coverPhoto: ''
+        logo: ''
       },
       staffAttendance: {},
       hmSectionPermissions: [...DEFAULT_HM_SECTIONS],
@@ -2914,36 +2772,14 @@
     function persistPendingSyncSections() {
       try { localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(Array.from(pendingSyncSections))); } catch {}
     }
-    let pendingFlushRunning = false;
     async function flushPendingCloudSyncs() {
-      if (!db || !pendingSyncSections.size || !navigator.onLine || pendingFlushRunning) return;
-      pendingFlushRunning = true;
-      setSyncPill('Syncing pending...', false);
-      try {
-        const toFlush = Array.from(pendingSyncSections);
-        for (const sec of toFlush) {
-          if (!navigator.onLine) break;
-          if (appState[sec] !== undefined) await syncSection(sec, appState[sec]);
+      if (!db || !pendingSyncSections.size || !navigator.onLine) return;
+      const toFlush = Array.from(pendingSyncSections);
+      for (const sec of toFlush) {
+        if (appState[sec] !== undefined) {
+          await syncSection(sec, appState[sec]);
         }
-      } finally {
-        pendingFlushRunning = false;
-        if (pendingSyncSections.size) setSyncPill('Sync Pending', true);
-        else if (db && navigator.onLine) setSyncPill('Cloud Synced', false);
       }
-    }
-    function syncNowByUser() {
-      if (!db) { toast('Cloud is not connected. Please check Firebase configuration.'); return; }
-      if (!navigator.onLine) { toast('No internet connection. Changes are kept on this device.'); return; }
-      // Include attendance and other locally queued sections, not just sections
-      // that previously failed. Each section is serialized by syncSection().
-      ['attendance', 'students', 'teachers', 'holidays', 'staffAttendance', 'notices', 'branding'].forEach(sec => {
-        if (appState[sec] !== undefined) pendingSyncSections.add(sec);
-      });
-      persistPendingSyncSections();
-      flushPendingCloudSyncs().then(() => {
-        if (!pendingSyncSections.size) toast('All pending data successfully synced to cloud.');
-        else toast('Some data is still pending. Check internet / Firebase permissions.');
-      }).catch(() => toast('Sync failed. Data remains pending on this device.'));
     }
     let logoTaps = 0;
     let logoTimer = null;
@@ -3052,63 +2888,15 @@
     }
 
     function mergeStudentsLists(baseList, incomingList) {
-      // Preserve fields from the existing record when a stale editor submits
-      // only part of a student profile. Incoming values win for fields supplied.
       const byId = new Map();
       (Array.isArray(baseList) ? baseList : []).forEach(s => {
-        if (s && s.id) byId.set(String(s.id), { ...s });
+        if (s && s.id) {
+          byId.set(String(s.id), { ...s, classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) });
+        }
       });
       (Array.isArray(incomingList) ? incomingList : []).forEach(s => {
         if (s && s.id) {
-          const id = String(s.id);
-          const merged = { ...(byId.get(id) || {}), ...s, id };
-          merged.classDiv = normalizeClassDiv(merged.classDiv);
-          merged.gender = normalizeGenderValue(merged.gender);
-          byId.set(id, merged);
-        }
-      });
-      return Array.from(byId.values()).map(s => ({
-        ...s,
-        classDiv: normalizeClassDiv(s.classDiv),
-        gender: normalizeGenderValue(s.gender)
-      }));
-    }
-
-    // Merge attendance at class/date AND individual-student level. This keeps
-    // different students' marks from two devices instead of replacing the
-    // entire date/class map. For the same student, the latest submitted local
-    // value wins; simultaneous edits to the same student still need review.
-    function mergeAttendanceSection(remoteData, localData) {
-      const merged = { ...(remoteData && typeof remoteData === 'object' ? remoteData : {}) };
-      Object.entries(localData && typeof localData === 'object' ? localData : {}).forEach(([key, localValue]) => {
-        const remoteValue = merged[key];
-        if (key.endsWith('__SUBMITTED')) {
-          merged[key] = localValue;
-        } else if (localValue && typeof localValue === 'object' && !Array.isArray(localValue)) {
-          merged[key] = {
-            ...(remoteValue && typeof remoteValue === 'object' && !Array.isArray(remoteValue) ? remoteValue : {}),
-            ...localValue
-          };
-        } else {
-          merged[key] = localValue;
-        }
-      });
-      deletedAttendanceKeys.forEach(k => { delete merged[k]; });
-      return merged;
-    }
-
-    // Staff records are retained by stable staff ID. Remote-only records are
-    // never discarded when another device saves its staff list. The incoming
-    // list wins for matching IDs, allowing edits and soft-deactivation to sync.
-    function mergeTeachersLists(baseList, incomingList) {
-      const byId = new Map();
-      (Array.isArray(baseList) ? baseList : []).forEach(t => {
-        if (t && t.id != null && String(t.id).trim()) byId.set(String(t.id), { ...t });
-      });
-      (Array.isArray(incomingList) ? incomingList : []).forEach(t => {
-        if (t && t.id != null && String(t.id).trim()) {
-          const id = String(t.id);
-          byId.set(id, { ...(byId.get(id) || {}), ...t, id });
+          byId.set(String(s.id), { ...s, classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) });
         }
       });
       return Array.from(byId.values());
@@ -3116,90 +2904,64 @@
 
     const PRESENCE_SECTIONS = new Set(['activeSessions', 'loginLogs']);
 
-    function clearDeletionMarkerForStudent(studentId) {
-      if (studentId != null) deletedStudentIds.delete(String(studentId));
-    }
-    function clearDeletionMarkerForAttendance(attKey) {
-      if (attKey != null) deletedAttendanceKeys.delete(String(attKey));
-    }
-
-    // Serialize writes per Firestore section. Rapid attendance taps previously
-    // launched overlapping whole-document writes; an older snapshot could finish
-    // last and overwrite a newer attendance map.
-    const sectionSyncQueues = new Map();
-    function syncSection(section, val) {
-      saveLocal(PRESENCE_SECTIONS.has(section));
-      const previous = sectionSyncQueues.get(section) || Promise.resolve();
-      const task = previous.catch(() => {}).then(() => syncSectionNow(section, appState[section]));
-      sectionSyncQueues.set(section, task);
-      task.finally(() => {
-        if (sectionSyncQueues.get(section) === task) sectionSyncQueues.delete(section);
-      }).catch(() => {});
-      return task;
-    }
-
-    async function syncSectionNow(section, val) {
-      // Always read the latest in-memory value when the queued write begins.
-      val = appState[section];
+    async function syncSection(section, val) {
       const isPresence = PRESENCE_SECTIONS.has(section);
       saveLocal(isPresence);
-      if (!db || applyingCloud || !navigator.onLine) {
-        pendingSyncSections.add(section);
-        persistPendingSyncSections();
-        setSyncPill('Sync Pending', true);
-        return false;
-      }
+      if (!db || applyingCloud) return;
       try {
         if (!isPresence) setSyncPill('Syncing...', false);
-        const docRef = db.collection('psaups_simple_v1').doc(section);
         const nowIso = new Date().toISOString();
-        // Firestore transaction prevents two devices from doing a stale
-        // get-then-set and silently overwriting one another's newer changes.
-        const committedData = await db.runTransaction(async tx => {
-          const snap = await tx.get(docRef);
-          const remoteData = snap.exists ? (snap.data() || {}).data : undefined;
-          let nextData = appState[section];
-          if (section === 'students' && Array.isArray(nextData)) {
+        let payloadVal = val;
+        if (section === 'students' && Array.isArray(val)) {
+          const docRef = db.collection('psaups_simple_v1').doc('students');
+          const snap = await docRef.get();
+          if (snap.exists) {
+            const remoteData = (snap.data() || {}).data;
             if (Array.isArray(remoteData)) {
-              const localIds = new Set(nextData.map(x => String(x.id)));
+              // Preserve any students present in remote unless explicitly deleted locally
+              const localIds = new Set(val.map(x => String(x.id)));
               const remoteOnly = remoteData.filter(rs => rs && rs.id && !localIds.has(String(rs.id)) && !deletedStudentIds.has(String(rs.id)));
-              nextData = mergeStudentsLists(nextData, remoteOnly);
+              payloadVal = mergeStudentsLists(val, remoteOnly);
+              appState.students = payloadVal;
+              saveLocal(false);
             }
-          } else if (section === 'teachers' && Array.isArray(nextData)) {
-            // Preserve staff added on another device while keeping this save's
-            // edits/status for IDs present locally. Staff removal is soft-only.
-            nextData = mergeTeachersLists(remoteData, nextData);
-          } else if (section === 'attendance' && nextData && typeof nextData === 'object' && !Array.isArray(nextData)) {
-            nextData = mergeAttendanceSection(remoteData, nextData);
-          } else if (['holidays', 'staffAttendance', 'sharedSeatingIntimations', 'activeSessions'].includes(section) && nextData && typeof nextData === 'object' && !Array.isArray(nextData)) {
-            const merged = { ...(remoteData && typeof remoteData === 'object' && !Array.isArray(remoteData) ? remoteData : {}), ...nextData };
-            if (section === 'holidays') deletedHolidayDates.forEach(k => { delete merged[k]; });
-            if (section === 'activeSessions') {
-              const myDid = getDeviceId();
-              if (!nextData[myDid] && merged[myDid]) delete merged[myDid];
-            }
-            nextData = merged;
           }
-          tx.set(docRef, { data: nextData, updatedAt: nowIso });
-          return nextData;
-        });
-        // Update local memory only after Firestore has committed successfully.
-        appState[section] = committedData;
-        saveLocal(isPresence);
+        }
+        if ((section === 'attendance' || section === 'holidays' || section === 'staffAttendance' || section === 'sharedSeatingIntimations' || section === 'activeSessions') && val && typeof val === 'object' && !Array.isArray(val)) {
+          const docRef = db.collection('psaups_simple_v1').doc(section);
+          const snap = await docRef.get();
+          if (snap.exists) {
+            const remoteObj = (snap.data() || {}).data;
+            if (remoteObj && typeof remoteObj === 'object' && !Array.isArray(remoteObj)) {
+              const merged = { ...remoteObj, ...val };
+              if (section === 'attendance') {
+                deletedAttendanceKeys.forEach(k => { delete merged[k]; });
+              } else if (section === 'holidays') {
+                deletedHolidayDates.forEach(k => { delete merged[k]; });
+              } else if (section === 'activeSessions') {
+                const myDid = getDeviceId();
+                if (!val[myDid] && merged[myDid]) delete merged[myDid];
+              }
+              payloadVal = merged;
+              appState[section] = payloadVal;
+              saveLocal(isPresence);
+            }
+          }
+        }
+        await db.collection('psaups_simple_v1').doc(section).set({ data: payloadVal, updatedAt: nowIso });
         if (section === 'attendance') deletedAttendanceKeys.clear();
         if (section === 'holidays') deletedHolidayDates.clear();
         pendingSyncSections.delete(section);
         persistPendingSyncSections();
         if (!isPresence) recordLastUpdated(nowIso);
-        lastSyncError = '';
-        setSyncPill(pendingSyncSections.size ? 'Sync Pending' : 'Cloud Synced', pendingSyncSections.size > 0);
-        return true;
+        setSyncPill('Cloud Synced', false);
       } catch (err) {
-        pendingSyncSections.add(section);
-        persistPendingSyncSections();
-        lastSyncError = (err && (err.message || err.code)) ? (err.message || err.code) : 'Cloud sync unavailable';
-        setSyncPill('Sync Failed', true);
-        return false;
+        if (!isPresence) {
+          pendingSyncSections.add(section);
+          persistPendingSyncSections();
+        }
+        lastSyncError = (err && err.message) ? err.message : 'Cloud sync unavailable';
+        setSyncPill('Local Mode', true);
       }
     }
 
@@ -3208,14 +2970,11 @@
         if (typeof firebase === 'undefined') { setSyncPill('Local Only', true); return; }
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         db = firebase.firestore();
-        setSyncPill('Connecting...', true);
+        setSyncPill('Cloud Synced', false);
 
         ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword', 'submitNoticeConfig', 'allowTeacherPinChange', 'loginLogs', 'activeSessions', 'absentAlertLogs', 'sharedSeatingIntimations', 'sharedSeatingAssignments', 'uiThemeConfig', 'maintenanceConfig'].forEach(sec => {
           db.collection('psaups_simple_v1').doc(sec).onSnapshot(snap => {
             if (!snap.exists) return;
-            // Do not let an older remote snapshot replace local edits while
-            // this device has a queued/in-flight write for the same section.
-            if (sectionSyncQueues.has(sec)) return;
             const rawDoc = snap.data() || {};
             const isPresence = PRESENCE_SECTIONS.has(sec);
             if (rawDoc.updatedAt && !isPresence) recordLastUpdated(rawDoc.updatedAt);
@@ -3226,13 +2985,7 @@
             let hadPreLaunch = false;
             try {
               if (sec === 'students' && Array.isArray(d)) {
-                appState.students = d.map(s => ({ ...s, status: String(s.status || 'active').toLowerCase() === 'inactive' ? 'inactive' : 'active', classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) }));
-              } else if (sec === 'teachers' && Array.isArray(d)) {
-                // A cloud snapshot must not erase local staff changes waiting
-                // for retry after an offline/failed write.
-                appState.teachers = pendingSyncSections.has('teachers')
-                  ? mergeTeachersLists(d, appState.teachers)
-                  : d.map(t => ({ ...t }));
+                appState.students = d.map(s => ({ ...s, classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) }));
               } else {
                 appState[sec] = d;
               }
@@ -3261,17 +3014,84 @@
       return typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) && dateStr < OFFICIAL_LAUNCH_DATE;
     }
 
-    // DATA-PRESERVATION SAFEGUARD (2026-12-05)
-    // Never automatically delete historical records during app startup or
-    // Firestore snapshot handling. Earlier launch-date cleanup could remove
-    // historical holidays, staff attendance, notices, absent-alert logs and
-    // even sample-looking student IDs. All records are now preserved.
-    // Any future cleanup must be an explicit, separately confirmed Admin
-    // action after a verified export/backup.
     function purgePreLaunchData(syncCloudToo = false) {
-      // Intentionally disabled: preserve every existing record.
-      // Keep this function for backward compatibility with existing callers.
-      return false;
+      let changed = false;
+
+      if (appState.attendance && typeof appState.attendance === 'object') {
+        const nextAtt = {};
+        Object.entries(appState.attendance).forEach(([k, v]) => {
+          const dPart = String(k).split('__')[0];
+          if (isBeforeLaunchDate(dPart)) {
+            changed = true;
+          } else {
+            nextAtt[k] = v;
+          }
+        });
+        appState.attendance = nextAtt;
+      }
+
+      if (appState.holidays && typeof appState.holidays === 'object') {
+        const nextHol = {};
+        Object.entries(appState.holidays).forEach(([dStr, v]) => {
+          if (isBeforeLaunchDate(dStr)) {
+            changed = true;
+          } else {
+            nextHol[dStr] = v;
+          }
+        });
+        appState.holidays = nextHol;
+      }
+
+      if (appState.staffAttendance && typeof appState.staffAttendance === 'object') {
+        const nextStAtt = {};
+        Object.entries(appState.staffAttendance).forEach(([dStr, v]) => {
+          if (isBeforeLaunchDate(dStr)) {
+            changed = true;
+          } else {
+            nextStAtt[dStr] = v;
+          }
+        });
+        appState.staffAttendance = nextStAtt;
+      }
+
+      const launchEpoch = new Date(OFFICIAL_LAUNCH_DATE + 'T00:00:00').getTime();
+      if (Array.isArray(appState.notices)) {
+        const beforeLen = appState.notices.length;
+        appState.notices = appState.notices.filter(n => {
+          if (!n) return false;
+          const idMatch = String(n.id || '').match(/^n-(\d{10,})$/);
+          if (idMatch && Number(idMatch[1]) < launchEpoch) return false;
+          return true;
+        });
+        if (appState.notices.length !== beforeLen) changed = true;
+      }
+
+      if (Array.isArray(appState.absentAlertLogs)) {
+        const beforeAl = appState.absentAlertLogs.length;
+        appState.absentAlertLogs = appState.absentAlertLogs.filter(al => {
+          if (!al || !al.date) return true;
+          return !isBeforeLaunchDate(String(al.date));
+        });
+        if (appState.absentAlertLogs.length !== beforeAl) changed = true;
+      }
+
+      // Remove default sample demo student entries (st-1..st-5)
+      const sampleIds = new Set(['st-1', 'st-2', 'st-3', 'st-4', 'st-5']);
+      if (Array.isArray(appState.students)) {
+        const beforeStu = appState.students.length;
+        appState.students = appState.students.filter(s => s && !sampleIds.has(String(s.id || '')));
+        if (appState.students.length !== beforeStu) changed = true;
+      }
+
+      saveLocal();
+      if (syncCloudToo && changed && db && !applyingCloud) {
+        syncSection('attendance', appState.attendance);
+        syncSection('holidays', appState.holidays);
+        syncSection('staffAttendance', appState.staffAttendance);
+        syncSection('notices', appState.notices);
+        syncSection('students', appState.students);
+      }
+      return changed;
     }
 
     function loadInitial() {
@@ -3374,6 +3194,7 @@
           el.value = effectiveToday;
         }
       });
+      syncLoginDivisions();
       populateClassDropdowns();
       purgePreLaunchData(false);
     }
@@ -3478,16 +3299,6 @@
           box.textContent = initials;
         }
       });
-      const coverTargets = [document.getElementById('loginCoverBox'), document.getElementById('adminCoverPreview')];
-      coverTargets.forEach(box => {
-        if (!box) return;
-        if (b.coverPhoto && b.coverPhoto.startsWith('data:image')) {
-          box.innerHTML = `<img src="${b.coverPhoto}" alt="School Cover Photo" />`;
-        } else {
-          box.innerHTML = `<div class="login-cover-fallback">${escapeHtmlSafe(sName)}</div>`;
-        }
-      });
-
       const nameInp = document.getElementById('cfgSchoolName');
       const subInp = document.getElementById('cfgSchoolSub');
       if (nameInp && document.activeElement !== nameInp) nameInp.value = sName;
@@ -3525,46 +3336,6 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-    }
-
-    function resizeCoverDataUrl(file, maxW = 1280, maxH = 480) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            let width = img.width, height = img.height;
-            const scale = Math.min(1, maxW / width, maxH / height);
-            width = Math.max(1, Math.round(width * scale));
-            height = Math.max(1, Math.round(height * scale));
-            const c = document.createElement('canvas');
-            c.width = width; c.height = height;
-            c.getContext('2d').drawImage(img, 0, 0, width, height);
-            resolve(c.toDataURL('image/jpeg', 0.82));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleSchoolCoverUpload(e) {
-      if (!isAdmin()) { toast('Only Administrator can change school cover photo'); return; }
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        const dataUrl = await resizeCoverDataUrl(file);
-        appState.branding = { ...(appState.branding || {}), coverPhoto: dataUrl };
-        applySchoolBranding();
-        await syncSection('branding', appState.branding);
-        toast('School cover photo updated');
-      } catch {
-        toast('Failed to load cover photo');
-      } finally {
-        e.target.value = '';
-      }
     }
 
     async function handleSchoolLogoUpload(e) {
@@ -3605,21 +3376,33 @@
       appState.branding = {
         name: 'PSAUP SCHOOL KIZHATTUR',
         sub: 'Kizhattoor, Malappuram, Kerala 679325',
-        logo: '',
-        coverPhoto: ''
+        logo: ''
       };
       const fileInp = document.getElementById('cfgSchoolLogoFile');
-      const coverInp = document.getElementById('cfgSchoolCoverFile');
       if (fileInp) fileInp.value = '';
-      if (coverInp) coverInp.value = '';
       applySchoolBranding();
       syncSection('branding', appState.branding);
       toast('Reset to default school name & logo');
     }
 
-    // Legacy helpers retained as safe no-ops for older saved UI references.
-    function updateLoginTeacherPreview() { return; }
-    function syncLoginDivisions() { return; }
+    function updateLoginTeacherPreview() {
+      const cls = document.getElementById('loginClass').value || '7';
+      const div = document.getElementById('loginDiv').value || 'A';
+      const clsDiv = `${cls}-${div}`;
+      const matched = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === clsDiv);
+      const el = document.getElementById('loginTeacherNamePreview');
+      if (el) {
+        el.textContent = matched && matched.name ? `${matched.name} (${clsDiv})` : `Class ${clsDiv} Teacher`;
+      }
+    }
+
+    function syncLoginDivisions() {
+      const cls = document.getElementById('loginClass').value || '7';
+      const divSel = document.getElementById('loginDiv');
+      const divs = DEFAULT_CLASSES.filter(c => c.startsWith(cls + '-')).map(c => c.split('-')[1]);
+      divSel.innerHTML = divs.map(d => `<option value="${d}" ${cls === '7' && d === 'C' ? 'selected' : ''}>Div ${d}</option>`).join('');
+      updateLoginTeacherPreview();
+    }
 
     function updateLiveDateTime() {
       const el = document.getElementById('liveClockBadge');
@@ -3632,8 +3415,6 @@
 
     function populateClassDropdowns() {
       const opts = DEFAULT_CLASSES.map(c => `<option value="${c}">${c}</option>`).join('');
-      const loginClassSel = document.getElementById('teacherLoginClass');
-      if (loginClassSel) loginClassSel.innerHTML = '<option value="">Select Class</option>' + opts;
       const attSel = document.getElementById('attClassSelect');
       const mSel = document.getElementById('monthlyClassSelect');
       const pSel = document.getElementById('profileClassSelect');
@@ -3651,9 +3432,9 @@
       if (uSel) uSel.innerHTML = opts;
       if (fSel) fSel.innerHTML = `<option value="ALL">All Classes</option>` + opts;
       const hmAbsSel = document.getElementById('hmAbsentClassFilter');
-      if (hmAbsSel) hmAbsSel.innerHTML = `<option value="ALL">All Classes (5-A to 5-E, 6-A to 6-D, 7-A to 7-D)</option><option value="GRADE:5">All Std 5 (5-A to 5-E)</option><option value="GRADE:6">All Std 6 (6-A to 6-D)</option><option value="GRADE:7">All Std 7 (7-A to 7-D)</option>` + opts;
+      if (hmAbsSel) hmAbsSel.innerHTML = `<option value="ALL">All Classes (5-A to 7-D)</option><option value="GRADE:5">All Std 5 (5-A to 5-E)</option><option value="GRADE:6">All Std 6 (6-A to 6-D)</option><option value="GRADE:7">All Std 7 (7-A to 7-D)</option>` + opts;
       const hmSearchSel = document.getElementById('hmSearchClassSelect');
-      if (hmSearchSel) hmSearchSel.innerHTML = `<option value="ALL">All Classes (5-A to 5-E, 6-A to 6-D, 7-A to 7-D)</option>` + opts;
+      if (hmSearchSel) hmSearchSel.innerHTML = `<option value="ALL">All Classes (5-A to 7-D)</option>` + opts;
       const admAlertClsSel = document.getElementById('adminAbsentAlertClass');
       if (admAlertClsSel) admAlertClsSel.innerHTML = `<option value="ALL">All Classes</option>` + opts;
 
@@ -3675,17 +3456,6 @@
         return { allowed: false, reason: 'HM can view absentees and reset class attendance, not record or edit class attendance.' };
       }
       if (role === 'ADMIN') return { allowed: true, reason: '' };
-      if (role === 'TEACHER') {
-        const staffId = String(appState.session.staffId || '');
-        const staffRec = (appState.teachers || []).find(t => String(t.id) === staffId);
-        if (!staffRec || String(staffRec.status || 'active').toLowerCase() === 'inactive') {
-          return { allowed: false, reason: 'This staff account is inactive or unavailable. Please login again.' };
-        }
-        const assigned = normalizeClassDiv(appState.session.assignedClass || '');
-        if (!DEFAULT_CLASSES.includes(assigned) || normalizeClassDiv(clsDiv) !== assigned) {
-          return { allowed: false, reason: 'You can record attendance only for the class selected at login. Logout and login again to change class.' };
-        }
-      }
 
       const todayStr = getLocalTodayStr();
       const isSubmitted = Boolean(appState.attendance && appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`]);
@@ -3911,28 +3681,22 @@
         return;
       }
       if (role === 'TEACHER') {
+        const clsDiv = `${document.getElementById('loginClass').value}-${document.getElementById('loginDiv').value}`;
         const pin = (document.getElementById('teacherPinInput').value || '').trim();
-        if (!/^[0-9]{5}$/.test(pin)) {
-          toast('Enter your valid 5-digit Staff PIN');
+        if (!/^[0-9]{4}$/.test(pin)) {
+          toast('Enter valid 4-digit PIN');
           return;
         }
-        const matches = (appState.teachers || []).filter(t =>
-          String(t.pin || '').trim() === pin &&
-          !['HM', 'MDMS'].includes(String(t.classCharge || '').trim().toUpperCase()) &&
-          String(t.status || 'active').toLowerCase() !== 'inactive'
-        );
-        if (matches.length !== 1) {
-          toast(matches.length > 1 ? 'This PIN is assigned to more than one staff member. Contact Administrator.' : 'Incorrect Staff PIN or staff account is inactive.');
+        const matched = appState.teachers.find(t => String(t.classCharge || '').toUpperCase() === clsDiv);
+        const expectedPin = (matched && matched.pin) ? String(matched.pin).trim() : '1234';
+        if (expectedPin !== pin) {
+          toast(`Incorrect PIN for Class ${clsDiv} Teacher`);
           return;
         }
-        const matched = matches[0];
-        const selectedClass = normalizeClassDiv((document.getElementById('teacherLoginClass') || {}).value || '');
-        if (!DEFAULT_CLASSES.includes(selectedClass)) { toast('Please select a valid class'); return; }
         appState.session = {
           role: 'TEACHER',
-          userName: matched.name || 'Staff Member',
-          staffId: String(matched.id),
-          assignedClass: selectedClass
+          userName: matched && matched.name ? matched.name : `Class ${clsDiv} Teacher`,
+          assignedClass: clsDiv
         };
       } else if (role === 'HM') {
         const pin = (document.getElementById('hmPinInput').value || '').trim();
@@ -3994,6 +3758,7 @@
       document.getElementById('activeRoleBadge').textContent = 'Logged Out';
       document.getElementById('bottomNav').classList.add('hidden-nav');
       clearLoginPinInputs();
+      populateClassDropdowns();
     }
 
     function clearLoginPinInputs() {
@@ -4007,20 +3772,6 @@
     function applySession() {
       if (!appState.session) return;
       const role = appState.session.role;
-      if (role === 'TEACHER') {
-        const staffRec = (appState.teachers || []).find(t => String(t.id) === String(appState.session.staffId));
-        if (!staffRec || String(staffRec.status || 'active').toLowerCase() === 'inactive') {
-          logoutUser();
-          toast('This staff account is inactive. Please contact Administrator.');
-          return;
-        }
-        const assigned = normalizeClassDiv(appState.session.assignedClass || '');
-        if (!DEFAULT_CLASSES.includes(assigned)) {
-          logoutUser();
-          toast('Invalid class session. Please login again.');
-          return;
-        }
-      }
       if (isMaintenanceActive() && role !== 'ADMIN') {
         logoutUser();
         applyMaintenanceState();
@@ -4032,7 +3783,7 @@
       document.getElementById('logoutBtn').style.display = 'inline-flex';
       document.getElementById('bottomNav').classList.remove('hidden-nav');
       document.getElementById('activeRoleBadge').textContent =
-        role === 'TEACHER' ? `${appState.session.userName} (STAFF)` : role;
+        role === 'TEACHER' ? `${appState.session.userName} (${appState.session.assignedClass})` : role;
 
       const perms = appState.tabPermissions || DEFAULT_TAB_PERMISSIONS;
       const validIds = new Set(ALL_MANAGEABLE_TABS.map(t => t.id));
@@ -4048,9 +3799,24 @@
         ADMIN: ['attendanceTab', 'monthlyTab', 'profilesTab', 'staffTab', 'mdmsTab', 'hmAbsenteesTab', 'hmStudentSearchTab', 'hmHolidayTab', 'hmNoticeTab', 'hmStaffAttTab', 'hmResetAttTab', 'adminTab']
       };
       const mSel = document.getElementById('monthlyClassSelect');
-      if (mSel) mSel.disabled = false;
+      if (mSel) {
+        if (role === 'TEACHER') {
+          mSel.value = appState.session.assignedClass;
+          mSel.disabled = true;
+        } else {
+          mSel.disabled = false;
+        }
+      }
       const pSel = document.getElementById('profileClassSelect');
-      if (pSel) pSel.disabled = false;
+      if (pSel) {
+        if (role === 'TEACHER') {
+          pSel.value = appState.session.assignedClass;
+          pSel.disabled = true;
+        } else {
+          pSel.disabled = false;
+        }
+      }
+      restrictTeacherClassSelectors();
       const allowed = tabMap[role] || ['attendanceTab'];
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.style.display = allowed.includes(btn.getAttribute('data-tab')) ? 'inline-flex' : 'none';
@@ -4061,16 +3827,11 @@
       syncHeaderHeightVar();
 
       const attSel = document.getElementById('attClassSelect');
-      if (attSel) {
-        if (role === 'TEACHER') {
-          attSel.value = normalizeClassDiv(appState.session.assignedClass);
-          attSel.disabled = true;
-        } else {
-          attSel.disabled = false;
-          if (!attSel.value || !DEFAULT_CLASSES.includes(normalizeClassDiv(attSel.value))) {
-            attSel.value = DEFAULT_CLASSES.includes('7-C') ? '7-C' : DEFAULT_CLASSES[0];
-          }
-        }
+      if (role === 'TEACHER') {
+        attSel.value = appState.session.assignedClass;
+        attSel.disabled = true;
+      } else {
+        attSel.disabled = false;
       }
 
       const activeClsDiv = normalizeClassDiv((attSel && attSel.value) || (appState.session && appState.session.assignedClass) || '');
@@ -4181,13 +3942,7 @@
     }
 
     function normalizeClassDiv(val) {
-      const raw = String(val || '').trim().toUpperCase().replace(/\s+/g, '');
-      // Accept both legacy forms (5E / 5-E) and store/compare consistently as 5-E.
-      const compact = raw.match(/^([567])([A-E])$/);
-      if (compact) return `${compact[1]}-${compact[2]}`;
-      const separated = raw.match(/^([567])[-_]([A-E])$/);
-      if (separated) return `${separated[1]}-${separated[2]}`;
-      return raw;
+      return String(val || '').trim().toUpperCase();
     }
 
     function normalizeGenderValue(val) {
@@ -4204,51 +3959,19 @@
       return normalizeGenderValue(s && s.gender) === 'Female';
     }
 
-    // Student lifecycle safety: removed students stay in the database as INACTIVE.
-    // Their historical attendance remains linked, while inactive students are excluded
-    // from current class strength and daily attendance calculations.
-    function isStudentActive(s) {
-      return !s || !String(s.status || 'active').toLowerCase().includes('inactive');
-    }
-
     function getClassStudents(clsDiv) {
       const target = normalizeClassDiv(clsDiv);
       return (appState.students || [])
-        .filter(s => normalizeClassDiv(s.classDiv) === target && isStudentActive(s))
+        .filter(s => normalizeClassDiv(s.classDiv) === target)
         .sort((a, b) => (parseInt(a.rollNo, 10) || 999) - (parseInt(b.rollNo, 10) || 999));
     }
 
-    function generateUniqueStudentId() {
-      let id = '';
-      try {
-        if (window.crypto && typeof window.crypto.randomUUID === 'function') id = 'st-' + window.crypto.randomUUID();
-      } catch {}
-      if (!id) id = 'st-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
-      while ((appState.students || []).some(s => String(s.id) === String(id))) {
-        id = 'st-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
-      }
-      return id;
-    }
-
-    function normalizeStudentAttendanceStatus(raw) {
-      if (raw && typeof raw === 'object') {
-        const st = String(raw.status || 'Not Recorded').trim();
-        return ['Present','Absent','Leave','Not Recorded'].includes(st) ? st : 'Not Recorded';
-      }
-      const st = String(raw || '').trim();
-      return ['Present','Absent','Leave','Not Recorded'].includes(st) ? st : 'Not Recorded';
-    }
-
-    function getStudentAttendanceStatus(map, studentId) {
-      return normalizeStudentAttendanceStatus(map && map[studentId]);
-    }
-
-    // IMPORTANT: Never create Present merely because the attendance map is opened/rendered.
-    // A student becomes Present only when the teacher/Admin explicitly marks Present,
-    // or when the teacher confirms the day's attendance.
     function ensureAttMap(dateStr, clsDiv) {
       const k = `${dateStr}__${clsDiv}`;
-      if (!appState.attendance[k] || typeof appState.attendance[k] !== 'object') appState.attendance[k] = {};
+      if (!appState.attendance[k]) appState.attendance[k] = {};
+      getClassStudents(clsDiv).forEach(s => {
+        if (!appState.attendance[k][s.id]) appState.attendance[k][s.id] = 'Present';
+      });
       return appState.attendance[k];
     }
 
@@ -4264,17 +3987,10 @@
         toast('Holiday marked on this date');
         return;
       }
-      const attKey = `${dateStr}__${clsDiv}`;
-      clearDeletionMarkerForAttendance(attKey);
-      clearDeletionMarkerForAttendance(`${dateStr}__${clsDiv}__SUBMITTED`);
       const map = ensureAttMap(dateStr, clsDiv);
       map[studentId] = status;
       saveLocal();
-      syncSection('attendance', appState.attendance);
       renderAttendanceTab();
-      renderMdmsTab();
-      renderHmSchoolSummary();
-      renderMonthlyTab();
     }
 
     function markAll(status) {
@@ -4292,11 +4008,7 @@
       const map = ensureAttMap(dateStr, clsDiv);
       getClassStudents(clsDiv).forEach(s => { map[s.id] = status; });
       saveLocal();
-      syncSection('attendance', appState.attendance);
       renderAttendanceTab();
-      renderMdmsTab();
-      renderHmSchoolSummary();
-      renderMonthlyTab();
       toast(`Marked all as ${status}`);
     }
 
@@ -4304,18 +4016,8 @@
       const cb = document.getElementById('attAbsentReviewedCheckbox');
       const btn = document.getElementById('attConfirmLockBtn');
       if (!cb || !btn) return;
-      const dateEl = document.getElementById('attDate');
-      const classEl = document.getElementById('attClassSelect');
-      const dateStr = dateEl ? dateEl.value : '';
-      const clsDiv = classEl ? normalizeClassDiv(classEl.value) : '';
-      const map = dateStr && clsDiv ? (appState.attendance[`${dateStr}__${clsDiv}`] || {}) : {};
-      const unrecorded = dateStr && clsDiv
-        ? getClassStudents(clsDiv).filter(st => getStudentAttendanceStatus(map, st.id) === 'Not Recorded').length
-        : 0;
-      const canConfirm = Boolean(cb.checked) && unrecorded === 0;
-      btn.disabled = !canConfirm;
-      btn.style.opacity = canConfirm ? '1' : '0.5';
-      btn.title = unrecorded > 0 ? `Mark all ${unrecorded} unrecorded student(s) before confirming.` : '';
+      btn.disabled = !cb.checked;
+      btn.style.opacity = cb.checked ? '1' : '0.5';
     }
 
     function openAttendanceConfirmModal() {
@@ -4332,21 +4034,18 @@
       }
       const list = getClassStudents(clsDiv);
       const map = ensureAttMap(dateStr, clsDiv);
-      const absentStudents = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent');
-      const presentCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
-      const leaveCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Leave').length;
-      const unrecordedCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Not Recorded').length;
+      const absentStudents = list.filter(s => map[s.id] === 'Absent');
+      const presCount = list.length - absentStudents.length;
       const absCount = absentStudents.length;
 
       document.getElementById('attConfirmSummaryText').innerHTML =
         `Class: <strong>${escapeHtmlSafe(clsDiv)}</strong> | Date: <strong>${escapeHtmlSafe(formatDateWithWeekdayEn(dateStr))}</strong><br>` +
-        `Present: <strong>${presentCount}</strong> | Absent: <strong style="color:var(--absent-fg);">${absCount}</strong> | ` +
-        `Leave: <strong>${leaveCount}</strong> | Not Recorded: <strong style="color:#b45309;">${unrecordedCount}</strong>`;
+        `Present: <strong>${presCount}</strong> | Absent: <strong style="color:var(--absent-fg);">${absCount}</strong>`;
 
       const absBox = document.getElementById('attConfirmAbsentListBox');
       if (absBox) {
-        if (!absentStudents.length && unrecordedCount === 0) {
-          absBox.innerHTML = `<div style="color:var(--present-fg); font-weight:800;">Absent / Not Recorded ഇല്ല. Attendance review ചെയ്യാം.</div>`;
+        if (!absentStudents.length) {
+          absBox.innerHTML = `<div style="color:var(--present-fg); font-weight:800;">ആരും ആബ്സെന്റ് അല്ല (All students are Present).</div>`;
         } else {
           absBox.innerHTML =
             `<div style="font-weight:800; color:var(--absent-fg); margin-bottom:4px;">Absent Students (${absCount}):</div>` +
@@ -4356,20 +4055,15 @@
         }
       }
 
-      if (absBox && unrecordedCount > 0) {
-        const warning = `<div style="margin-top:6px;padding:7px 8px;border:1px solid #f59e0b;background:#fffbeb;border-radius:8px;color:#92400e;font-weight:700;font-size:11px;">${unrecordedCount} student(s) are Not Recorded. Please mark each student as Present, Absent or Leave before confirming. Confirmation is blocked until none remain unrecorded.</div>`;
-        absBox.innerHTML += warning;
-      }
-
       const cb = document.getElementById('attAbsentReviewedCheckbox');
-      if (cb) { cb.checked = false; cb.disabled = unrecordedCount > 0; }
+      if (cb) cb.checked = false;
       toggleConfirmLockBtn();
       document.getElementById('attConfirmModal').classList.add('show');
     }
 
     function closeAttendanceConfirmModal() {
       const cb = document.getElementById('attAbsentReviewedCheckbox');
-      if (cb) { cb.checked = false; cb.disabled = false; }
+      if (cb) cb.checked = false;
       toggleConfirmLockBtn();
       document.getElementById('attConfirmModal').classList.remove('show');
     }
@@ -4405,22 +4099,12 @@
       const dateStr = document.getElementById('attDate').value;
       const clsDiv = document.getElementById('attClassSelect').value;
       const perm = canModifyAttendance(dateStr, clsDiv);
+      closeAttendanceConfirmModal();
       if (!perm.allowed) {
-        closeAttendanceConfirmModal();
         toast(perm.reason);
         return;
       }
-      const existingMap = appState.attendance[`${dateStr}__${clsDiv}`] || {};
-      const unrecordedNow = getClassStudents(clsDiv).filter(student =>
-        getStudentAttendanceStatus(existingMap, student.id) === 'Not Recorded'
-      );
-      if (unrecordedNow.length > 0) {
-        closeAttendanceConfirmModal();
-        toast(`Cannot confirm: ${unrecordedNow.length} student(s) are still Not Recorded. Mark them first.`);
-        return;
-      }
-      closeAttendanceConfirmModal();
-      const finalMap = ensureAttMap(dateStr, clsDiv);
+      ensureAttMap(dateStr, clsDiv);
       deletedAttendanceKeys.delete(`${dateStr}__${clsDiv}`);
       deletedAttendanceKeys.delete(`${dateStr}__${clsDiv}__SUBMITTED`);
       const nowObj = new Date();
@@ -4428,30 +4112,15 @@
         submitted: true,
         dayName: getWeekdayName(dateStr),
         confirmedBy: appState.session.userName,
-        confirmedByStaffId: appState.session.role === 'TEACHER' ? String(appState.session.staffId || '') : '',
-        confirmedByRole: String(appState.session.role || ''),
-        confirmedClass: normalizeClassDiv(clsDiv),
         time: nowObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         submittedAtIso: nowObj.toISOString()
       };
-      const savePromise = syncSection('attendance', appState.attendance);
+      syncSection('attendance', appState.attendance);
       renderAttendanceTab();
       renderMdmsTab();
-      renderHmSchoolSummary();
       renderMonthlyTab();
       check1040Alert();
-      savePromise.then((synced) => {
-        if (synced === true) {
-          toast(`Attendance confirmed and successfully synced for Class ${clsDiv}`);
-        } else {
-          toast('Attendance saved on this device only. CLOUD SYNC FAILED/PENDING. Please check internet and retry.');
-        }
-      }).catch(() => {
-        pendingSyncSections.add('attendance');
-        persistPendingSyncSections();
-        setSyncPill('Sync Failed', true);
-        toast('Attendance saved on this device only. CLOUD SYNC FAILED. Please retry.');
-      });
+      toast(`Attendance confirmed & saved for Class ${clsDiv}`);
     }
 
     function buildAbsentWaLink(student, dateStr) {
@@ -4499,12 +4168,10 @@ Status: *Absent*`
 
       const girls = list.filter(s => isFemaleStudent(s));
       const boys = list.filter(s => !isFemaleStudent(s));
-      const bPres = hol ? 0 : boys.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
-      const gPres = hol ? 0 : girls.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
+      const bPres = hol ? 0 : boys.filter(s => (map[s.id] || 'Present') === 'Present').length;
+      const gPres = hol ? 0 : girls.filter(s => (map[s.id] || 'Present') === 'Present').length;
       const totPres = bPres + gPres;
-      // Count only explicitly marked Absent. Leave and Not Recorded must not
-      // be silently included in the absent total.
-      const totAbs = hol ? 0 : list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent').length;
+      const totAbs = hol ? 0 : (list.length - totPres);
 
       document.getElementById('boysPresentStat').textContent = `${bPres} / ${boys.length}`;
       document.getElementById('girlsPresentStat').textContent = `${gPres} / ${girls.length}`;
@@ -4520,7 +4187,7 @@ Status: *Absent*`
           absCard.classList.remove('show');
           absCard.style.display = 'none';
         } else {
-          const absStudents = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent');
+          const absStudents = list.filter(s => (map[s.id] || 'Present') === 'Absent');
           absCard.style.display = 'block';
           const lockTag = isSubmittedDay ? ' [Confirmed & Locked]' : '';
           absTitle.textContent = `അവധിയിൽ ആയ കുട്ടികൾ (${dateStr} — ${absStudents.length} പേർ)${lockTag}`;
@@ -4582,9 +4249,9 @@ Status: *Absent*`
       }
       const isReadOnly = !perm.allowed;
       list.forEach((s, idx) => {
-        const st = getStudentAttendanceStatus(map, s.id);
+        const st = map[s.id] || 'Present';
         const tr = document.createElement('tr');
-        tr.className = st === 'Absent' ? 'att-row-absent' : (st === 'Not Recorded' ? 'att-row-unrecorded' : 'att-row-present');
+        tr.className = st === 'Absent' ? 'att-row-absent' : 'att-row-present';
         const hasChildWa = Boolean(String(s.phone || '').replace(/\D/g, ''));
         const alertLogMatch = st === 'Absent' ? getAbsentAlertLogForStudent(dateStr, s.id, s.classDiv || clsDiv) : null;
         const sentTag = alertLogMatch
@@ -4694,7 +4361,7 @@ Status: *Absent*`
       tbody.innerHTML = '';
       if (clsBody) clsBody.innerHTML = '';
 
-      let sumBoysP = 0, sumBoysT = 0, sumGirlsP = 0, sumGirlsT = 0, sumTotP = 0, recBoysT = 0, recGirlsT = 0, recBoysA = 0, recGirlsA = 0;
+      let sumBoysP = 0, sumBoysT = 0, sumGirlsP = 0, sumGirlsT = 0, sumTotP = 0, recBoysT = 0, recGirlsT = 0;
       const missingClasses = [];
       const classTotals = {
         '5': { bp: 0, bt: 0, gp: 0, gt: 0, tp: 0, tt: 0 },
@@ -4732,18 +4399,14 @@ Status: *Absent*`
         } else if (!stu.length) {
           statusBadge = `<span style="color:var(--muted);">No Students</span>`;
         } else if (sub && sub.submitted) {
-          const bp = boys.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
-          const gp = girls.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
-          const ba = boys.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent').length;
-          const ga = girls.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent').length;
+          const bp = boys.filter(s => (map[s.id] || 'Present') === 'Present').length;
+          const gp = girls.filter(s => (map[s.id] || 'Present') === 'Present').length;
           const tp = bp + gp;
           sumBoysP += bp;
           sumGirlsP += gp;
           sumTotP += tp;
           recBoysT += boys.length;
           recGirlsT += girls.length;
-          recBoysA += ba;
-          recGirlsA += ga;
           if (classTotals[grade]) {
             classTotals[grade].bp += bp;
             classTotals[grade].gp += gp;
@@ -4812,9 +4475,9 @@ Status: *Absent*`
         unrecEl.innerHTML = `<span style="color:var(--present-fg); font-weight:700;">All active classes recorded.</span>`;
       }
 
-      const totalSchoolStudents = (appState.students || []).filter(isStudentActive).length;
-      const sumBoysA = recBoysA;
-      const sumGirlsA = recGirlsA;
+      const totalSchoolStudents = (appState.students || []).length;
+      const sumBoysA = Math.max(0, recBoysT - sumBoysP);
+      const sumGirlsA = Math.max(0, recGirlsT - sumGirlsP);
       const sumTotA = sumBoysA + sumGirlsA;
 
       const strengthEl = document.getElementById('mdmsSchoolStrengthText');
@@ -4848,21 +4511,13 @@ Status: *Absent*`
       const absListBox = document.getElementById('hmClassAbsenteesList');
       const card = document.getElementById('hmSchoolSummaryCard');
       if (!box) return;
-
       const isHmOrAdmin = Boolean(appState.session && (appState.session.role === 'HM' || appState.session.role === 'ADMIN'));
       if (card) card.style.display = isHmOrAdmin ? 'block' : 'none';
       if (!isHmOrAdmin) return;
 
-      // Always initialize the report controls so the tab cannot open blank.
       const dateInp = document.getElementById('hmSummaryDate');
-      const defaultDate = getLocalTodayStr();
-      const dateStr = (dateInp && dateInp.value) || defaultDate;
-      if (dateInp && !dateInp.value) dateInp.value = dateStr;
-
-      const classSel = document.getElementById('hmAbsentClassFilter');
-      if (classSel && !classSel.value) classSel.value = 'ALL';
-      const filterCls = (classSel && classSel.value) || 'ALL';
-
+      const dateStr = (dateInp && dateInp.value) || getLocalTodayStr();
+      const filterCls = (document.getElementById('hmAbsentClassFilter') && document.getElementById('hmAbsentClassFilter').value) || 'ALL';
       const hol = appState.holidays && appState.holidays[dateStr];
       const sun = isSunday(dateStr);
 
@@ -4871,15 +4526,12 @@ Status: *Absent*`
         : (filterCls.startsWith('GRADE:')
             ? DEFAULT_CLASSES.filter(c => c.startsWith(filterCls.split(':')[1] + '-'))
             : [normalizeClassDiv(filterCls)]);
-
       let totalBoys = 0;
       let totalGirls = 0;
       let presentBoys = 0;
       let presentGirls = 0;
       let absentBoys = 0;
       let absentGirls = 0;
-      let unrecordedBoys = 0;
-      let unrecordedGirls = 0;
       const classBlocks = [];
 
       targetClasses.forEach(clsDiv => {
@@ -4887,25 +4539,26 @@ Status: *Absent*`
         const sub = appState.attendance && appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`];
         const map = (appState.attendance && appState.attendance[`${dateStr}__${clsDiv}`]) || {};
         const classAbsentees = [];
-        let classUnrecorded = 0;
 
         stu.forEach(s => {
           const isGirl = isFemaleStudent(s);
-          if (isGirl) totalGirls++; else totalBoys++;
+          if (isGirl) totalGirls++;
+          else totalBoys++;
 
-          if (!hol && !sun) {
-            const status = getStudentAttendanceStatus(map, s.id);
-            if (status === 'Present') {
-              if (isGirl) presentGirls++; else presentBoys++;
-            } else if (status === 'Absent') {
-              if (isGirl) absentGirls++; else absentBoys++;
-              classAbsentees.push(s);
-            } else if (status === 'Leave') {
-              // Leave is not counted as Absent.
+          if (!hol && !sun && sub && sub.submitted) {
+            const isPresent = (map[s.id] || 'Present') === 'Present';
+            if (!isGirl) {
+              if (isPresent) presentBoys++;
+              else {
+                absentBoys++;
+                classAbsentees.push(s);
+              }
             } else {
-              // Show an explicit unrecorded state instead of making the report blank.
-              classUnrecorded++;
-              if (isGirl) unrecordedGirls++; else unrecordedBoys++;
+              if (isPresent) presentGirls++;
+              else {
+                absentGirls++;
+                classAbsentees.push(s);
+              }
             }
           }
         });
@@ -4914,16 +4567,13 @@ Status: *Absent*`
           clsDiv,
           totalInClass: stu.length,
           isSubmitted: Boolean(sub && sub.submitted),
-          hasAttendanceMap: Object.keys(map).length > 0,
-          absentees: classAbsentees,
-          unrecordedCount: classUnrecorded
+          absentees: classAbsentees
         });
       });
-
       const totalStudents = totalBoys + totalGirls;
+
       const totalPresent = presentBoys + presentGirls;
       const totalAbsent = absentBoys + absentGirls;
-      const totalUnrecorded = unrecordedBoys + unrecordedGirls;
 
       if (hol) {
         box.innerHTML =
@@ -4938,8 +4588,7 @@ Status: *Absent*`
           `Date: <strong>${escapeHtmlSafe(dateStr)}</strong> (${escapeHtmlSafe(getWeekdayFullLabel(dateStr))})<br>` +
           `Total Students: <strong>${totalStudents}</strong> (Boys: <strong>${totalBoys}</strong>, Girls: <strong>${totalGirls}</strong>)<br>` +
           `Total Present: <strong style="color:var(--present-fg);">${totalPresent}</strong> (Boys: <strong>${presentBoys}</strong>, Girls: <strong>${presentGirls}</strong>)<br>` +
-          `Total Absent: <strong style="color:var(--absent-fg);">${totalAbsent}</strong> (Boys: <strong>${absentBoys}</strong>, Girls: <strong>${absentGirls}</strong>)<br>` +
-          `Not Recorded: <strong style="color:#92400e;">${totalUnrecorded}</strong>`;
+          `Total Absent: <strong style="color:var(--absent-fg);">${totalAbsent}</strong> (Boys: <strong>${absentBoys}</strong>, Girls: <strong>${absentGirls}</strong>)`;
       }
 
       if (!absListBox) return;
@@ -4950,17 +4599,25 @@ Status: *Absent*`
 
       absListBox.innerHTML = classBlocks.map(cb => {
         if (!cb.totalInClass) {
-          return `<div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:var(--muted);"><strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> No students enrolled</div>`;
-        }
-        if (!cb.hasAttendanceMap) {
-          return `<div style="border:1px solid #fcd34d; background:#fffbeb; border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:#92400e;"><strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> Attendance not recorded yet.</div>`;
+          return `
+            <div style="border:1px solid var(--border); background:var(--surface-alt); border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:var(--muted);">
+              <strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> No students enrolled
+            </div>
+          `;
         }
         if (!cb.isSubmitted) {
-          const pendingNote = cb.unrecordedCount ? ` ${cb.unrecordedCount} student(s) not recorded.` : '';
-          return `<div style="border:1px solid #93c5fd; background:#eff6ff; border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:#1e3a8a;"><strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> Attendance saved but not submitted.${escapeHtmlSafe(pendingNote)}</div>`;
+          return `
+            <div style="border:1px solid #fcd34d; background:#fffbeb; border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:#92400e;">
+              <strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> Attendance not submitted yet
+            </div>
+          `;
         }
         if (!cb.absentees.length) {
-          return `<div style="border:1px solid #86efac; background:#f0fdf4; border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:var(--present-fg);"><strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> All Present (0 Absent)</div>`;
+          return `
+            <div style="border:1px solid #86efac; background:#f0fdf4; border-radius:10px; padding:8px 10px; margin-bottom:7px; font-size:12px; color:var(--present-fg);">
+              <strong>Class ${escapeHtmlSafe(cb.clsDiv)}:</strong> All Present (0 Absent)
+            </div>
+          `;
         }
 
         const rowsHtml = cb.absentees.map((s, idx) => {
@@ -4974,14 +4631,18 @@ Status: *Absent*`
                 <strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> [<strong>${getStudentBgCode(s)}</strong>]
               </div>
               <div style="flex-shrink:0;">${phoneHtml}</div>
-            </div>`;
+            </div>
+          `;
         }).join('');
 
         return `
           <div style="border:1.5px solid #fca5a5; background:#fef2f2; border-radius:10px; padding:8px 10px; margin-bottom:8px;">
-            <div style="font-size:12.5px; font-weight:800; color:var(--absent-fg); margin-bottom:4px;">Class ${escapeHtmlSafe(cb.clsDiv)} — Absent (${cb.absentees.length} / ${cb.totalInClass})</div>
+            <div style="font-size:12.5px; font-weight:800; color:var(--absent-fg); margin-bottom:4px;">
+              Class ${escapeHtmlSafe(cb.clsDiv)} — Absent (${cb.absentees.length} / ${cb.totalInClass})
+            </div>
             ${rowsHtml}
-          </div>`;
+          </div>
+        `;
       }).join('');
     }
 
@@ -5190,6 +4851,35 @@ Status: *Absent*`
       return Boolean(appState.session && appState.session.role === 'ADMIN');
     }
 
+
+    // Enforce class scope at the action/data-render layer, not only by disabling dropdowns.
+    function getAuthorizedClass(requestedClass, silent = false) {
+      if (!appState.session) return '';
+      const role = appState.session.role;
+      const requested = normalizeClassDiv(requestedClass || '');
+      if (role === 'TEACHER') {
+        const ownClass = normalizeClassDiv(appState.session.assignedClass || '');
+        if (!ownClass || (requested && requested !== ownClass)) {
+          if (!silent) toast('Access denied: You can view only your assigned class.');
+          return '';
+        }
+        return ownClass;
+      }
+      return requested || normalizeClassDiv(appState.session.assignedClass || '');
+    }
+
+    function restrictTeacherClassSelectors() {
+      if (!appState.session || appState.session.role !== 'TEACHER') return;
+      const ownClass = normalizeClassDiv(appState.session.assignedClass || '');
+      ['attClassSelect', 'monthlyClassSelect', 'profileClassSelect'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = ownClass ? `<option value="${escapeHtmlSafe(ownClass)}">${escapeHtmlSafe(ownClass)}</option>` : '';
+        sel.value = ownClass;
+        sel.disabled = true;
+      });
+    }
+
     function getRoleRecord(roleTag, fallbackName, fallbackPin) {
       const target = String(roleTag || '').toUpperCase();
       const matched = (appState.teachers || []).find(t => String(t.classCharge || '').toUpperCase() === target);
@@ -5326,31 +5016,20 @@ Status: *Absent*`
       const id = document.getElementById('editTeacherId').value;
       const chargeVal = document.getElementById('tClassCharge').value || 'NONE';
       const pinVal = document.getElementById('tPin').value.trim();
-      if (!/^[0-9]{5}$/.test(pinVal)) {
-        toast('Every staff member must have a personal 5-digit login PIN.');
+      if (chargeVal !== 'NONE' && !/^[0-9]{4}$/.test(pinVal)) {
+        toast('Enter valid 4-digit PIN for class teacher');
         return;
       }
-      if (pinVal && !/^[0-9]{5}$/.test(pinVal)) {
-        toast('PIN must be exactly 5 digits');
-        return;
-      }
-      if (pinVal && (appState.teachers || []).some(t => String(t.id) !== String(id) && String(t.pin || '').trim() === pinVal)) {
-        toast('This PIN is already assigned to another staff member. Every staff member must have a unique PIN.');
-        return;
-      }
-      const staffName = document.getElementById('tName').value.trim();
-      if (!staffName) {
-        toast('Enter the staff member name before saving.');
+      if (pinVal && !/^[0-9]{4}$/.test(pinVal)) {
+        toast('PIN must be 4 digits');
         return;
       }
       const canDel = Boolean(document.getElementById('tCanManageStaff') && document.getElementById('tCanManageStaff').checked);
       const stType = (document.getElementById('tStaffType') && document.getElementById('tStaffType').value) || 'Permanent';
       const desig = (document.getElementById('tDesignation') && document.getElementById('tDesignation').value.trim()) || '';
-      const previousRec = id ? (appState.teachers || []).find(x => String(x.id) === String(id)) : null;
       const rec = {
         id: id || 't-' + Date.now(),
-        status: previousRec && previousRec.status ? previousRec.status : 'active',
-        name: staffName,
+        name: document.getElementById('tName').value.trim(),
         staffType: stType,
         designation: desig,
         classCharge: chargeVal,
@@ -5391,16 +5070,13 @@ Status: *Absent*`
 
     function deleteTeacher(id) {
       if (!canAddOrManageStaff()) return;
-      if (!confirm('Deactivate this staff login? Historical attendance and audit records will be preserved.')) return;
-      const target = (appState.teachers || []).find(x => String(x.id) === String(id));
-      if (!target) return;
-      target.status = 'inactive';
-      if (appState.session && appState.session.role === 'TEACHER' && String(appState.session.staffId) === String(id)) logoutUser();
+      if (!confirm('Are you sure you want to delete this teacher/staff record?')) return;
+      appState.teachers = appState.teachers.filter(x => x.id !== id);
       syncSection('teachers', appState.teachers);
       renderAdminTeacherPinDirectory();
       renderAdminTeachers();
       renderAdminClassLoginOverview();
-      toast('Staff login deactivated; historical records preserved');
+      toast('Teacher deleted');
     }
 
     function resetTeacherForm() {
@@ -5415,11 +5091,8 @@ Status: *Absent*`
         return;
       }
       const id = document.getElementById('editStudentId').value;
-      const old = id ? appState.students.find(x => String(x.id) === String(id)) : null;
       const rec = {
-        ...(old || {}),
-        id: id || generateUniqueStudentId(),
-        status: old && old.status ? old.status : 'active',
+        id: id || 'st-' + Date.now(),
         rollNo: document.getElementById('sRoll').value.trim(),
         admissionNo: document.getElementById('sAdNo').value.trim(),
         name: document.getElementById('sName').value.trim().toUpperCase(),
@@ -5428,22 +5101,15 @@ Status: *Absent*`
         phone: document.getElementById('sPhone').value.trim()
       };
       if (id) {
-        const i = appState.students.findIndex(x => String(x.id) === String(id));
+        const i = appState.students.findIndex(x => x.id === id);
         if (i >= 0) appState.students[i] = rec;
       } else {
         appState.students.push(rec);
       }
-      clearDeletionMarkerForStudent(rec.id);
-      persistDeletedStudentIds();
-      const syncPromise = syncSection('students', appState.students);
+      syncSection('students', appState.students);
       resetStudentForm();
       renderAll();
-      toast('Student profile saved on this device. Cloud sync is being checked.');
-      if (syncPromise && typeof syncPromise.then === 'function') {
-        syncPromise.then(ok => {
-          if (!ok) toast('Student data is saved locally; cloud sync is pending. Check the sync status before using another device.');
-        }).catch(() => toast('Student data is saved locally; cloud sync failed and needs retry.'));
-      }
+      toast('Student profile saved');
     }
 
     function editStudentByAdmin(id) {
@@ -5460,35 +5126,13 @@ Status: *Absent*`
     }
 
     function deleteStudentByAdmin(id) {
-      if (!isAdmin()) { toast('Only Administrator can remove student profiles'); return; }
-      const s = appState.students.find(x => String(x.id) === String(id));
-      if (!s) return;
-      if (!isStudentActive(s)) { toast('Student is already inactive'); return; }
-      if (!confirm(`Remove ${s.name || 'this student'} from the active register? Historical attendance will be preserved.`)) return;
-      // IMPORTANT: do not delete the student object or its ID. Mark it inactive so old
-      // attendance continues to resolve to the same student and cannot become orphaned.
-      s.status = 'inactive';
-      s.inactiveAt = new Date().toISOString();
-      s.inactiveReason = 'Removed from active register';
-      clearDeletionMarkerForStudent(s.id);
-      persistDeletedStudentIds();
+      if (!isAdmin()) { toast('Only Administrator can delete student profiles'); return; }
+      if (!confirm('Delete this student profile permanently?')) return;
+      deletedStudentIds.add(String(id)); persistDeletedStudentIds();
+      appState.students = appState.students.filter(x => x.id !== id);
       syncSection('students', appState.students);
       renderAll();
-      toast('Student removed from active register; history preserved');
-    }
-
-    function restoreStudentByAdmin(id) {
-      if (!isAdmin()) { toast('Only Administrator can restore student profiles'); return; }
-      const s = appState.students.find(x => String(x.id) === String(id));
-      if (!s) return;
-      s.status = 'active';
-      delete s.inactiveAt;
-      delete s.inactiveReason;
-      clearDeletionMarkerForStudent(s.id);
-      persistDeletedStudentIds();
-      syncSection('students', appState.students);
-      renderAll();
-      toast('Student restored to active register');
+      toast('Student deleted');
     }
 
     function resetStudentForm() {
@@ -5606,15 +5250,13 @@ Status: *Absent*`
 
       const cntEl = document.getElementById('adminStuFilterCountText');
       if (cntEl) {
-        const activeList = list.filter(isStudentActive);
-        const gCnt = activeList.filter(s => isFemaleStudent(s)).length;
-        const bCnt = activeList.length - gCnt;
-        const inactiveCnt = list.length - activeList.length;
-        cntEl.textContent = `Showing: ${activeList.length} active students (Boys: ${bCnt}, Girls: ${gCnt})${inactiveCnt ? ` + ${inactiveCnt} inactive` : ''}`;
+        const gCnt = list.filter(s => isFemaleStudent(s)).length;
+        const bCnt = list.length - gCnt;
+        cntEl.textContent = `Showing: ${list.length} students (Boys: ${bCnt}, Girls: ${gCnt})`;
       }
       const auditEl = document.getElementById('adminClassAuditSummary');
       if (auditEl) {
-        const allList = (appState.students || []).filter(isStudentActive);
+        const allList = appState.students || [];
         const totG = allList.filter(s => isFemaleStudent(s)).length;
         const totB = allList.length - totG;
 
@@ -5647,17 +5289,15 @@ Status: *Absent*`
       tbody.innerHTML = '';
       list.forEach((s, idx) => {
         const tr = document.createElement('tr');
-        const inactive = !isStudentActive(s);
-        tr.style.opacity = inactive ? '0.62' : '1';
         tr.innerHTML = `
           <td>${escapeHtmlSafe(s.rollNo || (idx + 1))}</td>
-          <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong>${inactive ? ' <span style="font-size:10px;padding:2px 5px;border-radius:999px;background:#e5e7eb;color:#475569;font-weight:800;">INACTIVE</span>' : ''}</td>
+          <td class="wrap-cell"><strong>${escapeHtmlSafe(s.name)}</strong></td>
           <td>${escapeHtmlSafe(s.classDiv)}</td>
           <td>${isFemaleStudent(s) ? 'F' : 'M'}</td>
           <td>
             <div class="status-group">
               <button type="button" class="btn-outline btn-sm" onclick="editStudentByAdmin('${s.id}')">Edit</button>
-              ${inactive ? `<button type="button" class="btn-outline btn-sm" onclick="restoreStudentByAdmin('${s.id}')">Restore</button>` : `<button type="button" class="btn-danger btn-sm" onclick="deleteStudentByAdmin('${s.id}')">Remove</button>`}
+              <button type="button" class="btn-danger btn-sm" onclick="deleteStudentByAdmin('${s.id}')">Del</button>
             </div>
           </td>
         `;
@@ -5745,7 +5385,7 @@ Status: *Absent*`
       const todayStr = getLocalTodayStr();
       const girlsCnt = list.filter(s => isFemaleStudent(s)).length;
       const boysCnt = list.length - girlsCnt;
-      const titleScope = filter === 'ALL' ? 'All Classes (5-A to 5-E, 6-A to 6-D, 7-A to 7-D)' : `Class & Division: ${normalizeClassDiv(filter)}`;
+      const titleScope = filter === 'ALL' ? 'All Classes (5-A to 7-D)' : `Class & Division: ${normalizeClassDiv(filter)}`;
       const teacherMeta = filter === 'ALL' ? '' : `<span>Class Teacher: ${escapeHtmlSafe(getClassTeacherName(filter))}</span>`;
 
       const rowsHtml = list.map((s, idx) => `
@@ -5814,9 +5454,6 @@ Status: *Absent*`
       setTimeout(function() { window.print(); }, 250);
     };
   <\/script>
-
-
-
 </body>
 </html>`;
 
@@ -5935,32 +5572,18 @@ Status: *Absent*`
         const cleanAdNo = String(adNo || '').trim();
         const validAdNo = cleanAdNo && !['0', '-', 'NA', 'N/A', 'NIL', 'NONE'].includes(cleanAdNo.toUpperCase());
 
-        const candidates = appState.students.filter(
-          s => !touchedIds.has(s.id) && normalizeClassDiv(s.classDiv) === cleanClsDiv
+        const existingIdx = appState.students.findIndex(
+          s => !touchedIds.has(s.id) && normalizeClassDiv(s.classDiv) === cleanClsDiv && (
+            (validAdNo && String(s.admissionNo || '').trim() === cleanAdNo && String(s.name || '').trim().toUpperCase() === cleanName) ||
+            (rollNo && String(s.rollNo || '').trim() === String(rollNo).trim() && String(s.name || '').trim().toUpperCase() === cleanName)
+          )
         );
-        const sameAd = validAdNo
-          ? candidates.filter(s => String(s.admissionNo || '').trim().toUpperCase() === cleanAdNo.toUpperCase())
-          : [];
-        const sameRoll = rollNo
-          ? candidates.filter(s => String(s.rollNo || '').trim() === String(rollNo).trim())
-          : [];
-        const sameNameGender = candidates.filter(
-          s => String(s.name || '').trim().toUpperCase() === cleanName && normalizeGenderValue(s.gender) === gender
-        );
-        let existingStudent = null;
-        if (sameAd.length === 1) existingStudent = sameAd[0];
-        else if (sameRoll.length === 1) existingStudent = sameRoll[0];
-        else if (sameNameGender.length === 1) existingStudent = sameNameGender[0];
-        const existingIdx = existingStudent
-          ? appState.students.findIndex(s => s.id === existingStudent.id)
-          : -1;
 
-        const recId = existingIdx >= 0 ? appState.students[existingIdx].id : generateUniqueStudentId();
+        const recId = existingIdx >= 0 ? appState.students[existingIdx].id : `st-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`;
         touchedIds.add(recId);
 
         const rec = {
           id: recId,
-          status: existingIdx >= 0 ? (appState.students[existingIdx].status || 'active') : 'active',
           rollNo: String(rollNo || (idx + 1)).trim(),
           admissionNo: cleanAdNo || (existingIdx >= 0 ? appState.students[existingIdx].admissionNo : ''),
           name: cleanName,
@@ -5971,7 +5594,6 @@ Status: *Absent*`
 
         if (existingIdx >= 0) appState.students[existingIdx] = rec;
         else appState.students.push(rec);
-        clearDeletionMarkerForStudent(rec.id);
         addedCount++;
       });
 
@@ -6084,7 +5706,7 @@ Status: *Absent*`
         workingDays++;
         if (sub && sub.submitted) {
           recordedDays++;
-          const pCount = students.filter(s => getStudentAttendanceStatus(dayMap, s.id) === 'Present').length;
+          const pCount = students.filter(s => (dayMap[s.id] || 'Present') === 'Present').length;
           const aCount = students.length - pCount;
           dayColumns.push({
             date: dStr,
@@ -6119,7 +5741,7 @@ Status: *Absent*`
         let aCnt = 0;
         const dailyMarks = dayColumns.map(dc => {
           if (dc.kind === 'RECORDED' && dc.dayMap) {
-            const st = getStudentAttendanceStatus(dc.dayMap, s.id);
+            const st = dc.dayMap[s.id] || 'Present';
             if (st === 'Absent') {
               aCnt++;
               return { date: dc.date, dayNum: dc.dayNum, dayName: dc.dayName, code: 'A', isAbsent: true, isHoliday: false };
@@ -6171,7 +5793,9 @@ Status: *Absent*`
       if (!mInp || !mSel || !regHead || !regBody) return;
 
       const ym = mInp.value || getLocalTodayStr().slice(0, 7);
-      const clsDiv = mSel.value || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const requestedClass = mSel.value || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const clsDiv = getAuthorizedClass(requestedClass, true);
+      if (!clsDiv) { regHead.innerHTML = ''; regBody.innerHTML = '<tr><td colspan="40">No access to this class.</td></tr>'; if (regFoot) regFoot.innerHTML = ''; return; }
       const data = computeMonthlyRegisterData(ym, clsDiv);
       const monthTitle = formatMonthYearLabel(data.ym);
       const teacherName = getClassTeacherName(clsDiv);
@@ -6326,7 +5950,9 @@ Status: *Absent*`
       const mInp = document.getElementById('monthlyMonthInput');
       const mSel = document.getElementById('monthlyClassSelect');
       const ym = (mInp && mInp.value) || getLocalTodayStr().slice(0, 7);
-      const clsDiv = (mSel && mSel.value) || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const requestedClass = (mSel && mSel.value) || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const clsDiv = getAuthorizedClass(requestedClass);
+      if (!clsDiv) return;
       const data = computeMonthlyRegisterData(ym, clsDiv);
       const monthTitle = formatMonthYearLabel(data.ym);
 
@@ -6522,7 +6148,7 @@ Status: *Absent*`
         const dateStr = key.split('__')[0];
         if (isSunday(dateStr) || isHoliday(dateStr)) return;
         const dayMap = appState.attendance[`${dateStr}__${clsDiv}`] || {};
-        const st = getStudentAttendanceStatus(dayMap, studentId);
+        const st = dayMap[studentId] || 'Present';
         if (st === 'Absent') absent++;
         else present++;
       });
@@ -6566,7 +6192,8 @@ Status: *Absent*`
     function downloadIndividualStudentProfilePng(studentId) {
       const s = (appState.students || []).find(x => x.id === studentId);
       if (!s) { toast('Student profile not found'); return; }
-      const clsDiv = s.classDiv || '7-C';
+      const clsDiv = getAuthorizedClass(s.classDiv || '7-C');
+      if (!clsDiv) return;
       const att = getStudentAttendanceSummary(s.id, clsDiv);
       const schoolName = getSchoolName();
       const schoolSub = (appState.branding && appState.branding.sub) ? appState.branding.sub : 'Kizhattoor, Malappuram, Kerala 679325';
@@ -6648,148 +6275,6 @@ Status: *Absent*`
       toast(`Downloaded profile PNG for ${s.name}`);
     }
 
-    function pngCanvasReportHeader(ctx, title, subtitle, width, yStart) {
-      const schoolName = getSchoolName();
-      const schoolSub = (appState.branding && appState.branding.sub) ? appState.branding.sub : 'Kizhattoor, Malappuram, Kerala 679325';
-      ctx.fillStyle = '#0b2545';
-      ctx.fillRect(0, 0, width, 122);
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'left';
-      ctx.font = '800 28px Arial, sans-serif';
-      ctx.fillText(String(schoolName), 42, 40);
-      ctx.font = '600 16px Arial, sans-serif';
-      ctx.fillText(String(schoolSub), 42, 67);
-      ctx.font = '800 23px Arial, sans-serif';
-      ctx.fillText(String(title), 42, 99);
-      ctx.fillStyle = '#c89b3c';
-      ctx.fillRect(width - 250, 0, 250, 8);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '600 14px Arial, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(String(subtitle || ''), width - 42, 104);
-      return Math.max(122, yStart || 122);
-    }
-
-    function pngWrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
-      const words = String(text || '').split(/\s+/);
-      let line = '';
-      let lines = [];
-      for (let i = 0; i < words.length; i++) {
-        const test = line ? line + ' ' + words[i] : words[i];
-        if (ctx.measureText(test).width > maxWidth && line) {
-          lines.push(line);
-          line = words[i];
-          if (lines.length >= maxLines - 1) break;
-        } else line = test;
-      }
-      if (lines.length < maxLines && line) lines.push(line);
-      lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * lineHeight));
-      return y + lines.length * lineHeight;
-    }
-
-    function downloadDailyAttendancePng() {
-      const dateStr = (document.getElementById('attDate') && document.getElementById('attDate').value) || getLocalTodayStr();
-      const clsDiv = (document.getElementById('attClassSelect') && document.getElementById('attClassSelect').value) || '7-C';
-      const list = getClassStudents(clsDiv);
-      const map = appState.attendance[`${dateStr}__${clsDiv}`] || {};
-      const sub = appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`];
-      const hol = appState.holidays[dateStr];
-      const counts = { Present: 0, Absent: 0, Leave: 0, 'Not Recorded': 0 };
-      list.forEach(s => {
-        let st = hol ? 'Holiday' : getStudentAttendanceStatus(map, s.id);
-        if (!hol && !Object.prototype.hasOwnProperty.call(counts, st)) st = 'Not Recorded';
-        if (!hol) counts[st]++;
-      });
-      const W = 1400;
-      const rowH = 42;
-      const H = Math.max(430, 170 + list.length * rowH + 100);
-      const c = document.createElement('canvas'); c.width = W; c.height = H;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,W,H);
-      pngCanvasReportHeader(ctx, 'DAILY ATTENDANCE', `Date: ${dateStr}  •  Class: ${clsDiv}`, W, 122);
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#0f172a'; ctx.font = '700 17px Arial, sans-serif';
-      ctx.fillText(hol ? `HOLIDAY — ${hol.reason || 'School Holiday'}` : `Present ${counts.Present}  |  Absent ${counts.Absent}  |  Leave ${counts.Leave}  |  Not Recorded ${counts['Not Recorded']}`, 42, 154);
-      ctx.fillStyle = '#64748b'; ctx.font = '600 13px Arial, sans-serif';
-      ctx.fillText(sub && sub.submitted ? `Status: Confirmed & Saved${formatSubmittedTimeLabel(sub) ? ' • ' + formatSubmittedTimeLabel(sub) : ''}` : 'Status: Attendance not confirmed/submitted', 42, 177);
-      let y = 202;
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(36, y, W-72, 38);
-      ctx.fillStyle = '#0f172a'; ctx.font = '800 13px Arial, sans-serif';
-      [['#',55],['Roll',105],['Admission No.',190],['Student Name',365],['Gender',850],['Status',1010]].forEach(([t,x])=>ctx.fillText(t,x,y+25));
-      y += 38; ctx.font = '600 13px Arial, sans-serif';
-      list.forEach((s,i)=>{
-        const st = hol ? 'Holiday' : (getStudentAttendanceStatus(map,s.id) || 'Not Recorded');
-        ctx.fillStyle = i%2 ? '#f8fafc' : '#ffffff'; ctx.fillRect(36,y,W-72,rowH);
-        ctx.fillStyle = '#334155';
-        ctx.fillText(String(i+1),55,y+27); ctx.fillText(String(s.rollNo||'-'),105,y+27);
-        ctx.fillText(String(s.admissionNo||s.admissionNumber||'-'),190,y+27);
-        ctx.fillText(String(s.name||'-').slice(0,52),365,y+27);
-        ctx.fillText(isFemaleStudent(s) ? 'Girl' : 'Boy',850,y+27);
-        ctx.fillStyle = st==='Present' ? '#166534' : st==='Absent' ? '#991b1b' : st==='Leave' ? '#92400e' : '#475569';
-        ctx.font = '800 13px Arial, sans-serif'; ctx.fillText(st,1010,y+27); ctx.font = '600 13px Arial, sans-serif';
-        y += rowH;
-      });
-      ctx.fillStyle = '#64748b'; ctx.font = '500 12px Arial, sans-serif'; ctx.fillText(`Generated on ${new Date().toLocaleString('en-IN')}`, 42, H-28);
-      triggerCanvasPngDownload(c, `Daily_Attendance_${clsDiv}_${dateStr}.png`);
-      toast('Downloaded Daily Attendance PNG');
-    }
-
-    function downloadAbsenteeReportPng() {
-      const dInp = document.getElementById('hmSummaryDate');
-      const dateStr = (dInp && dInp.value) || getLocalTodayStr();
-      const filter = (document.getElementById('hmAbsentClassFilter') && document.getElementById('hmAbsentClassFilter').value) || 'ALL';
-      const classes = filter === 'ALL' ? DEFAULT_CLASSES : [filter];
-      const hol = appState.holidays[dateStr];
-      const sun = isSunday(dateStr);
-      const rows = [];
-      let total=0, present=0, absent=0, leave=0, unrec=0;
-      classes.forEach(clsDiv => {
-        const stu = getClassStudents(clsDiv); total += stu.length;
-        const map = appState.attendance[`${dateStr}__${clsDiv}`] || {};
-        stu.forEach(s => {
-          const st = hol || sun ? (hol ? 'Holiday' : 'Sunday') : (getStudentAttendanceStatus(map,s.id) || 'Not Recorded');
-          if (st==='Present') present++; else if(st==='Absent') absent++; else if(st==='Leave') leave++; else if(st==='Not Recorded') unrec++;
-          if (st==='Absent') rows.push([clsDiv,s.rollNo||'-',s.name||'-',s.admissionNo||s.admissionNumber||'-']);
-        });
-      });
-      const W=1400, rowH=42, H=Math.max(430, 250 + rows.length*rowH);
-      const c=document.createElement('canvas'); c.width=W; c.height=H; const ctx=c.getContext('2d');
-      ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
-      pngCanvasReportHeader(ctx,'ABSENTEE REPORT',`Date: ${dateStr}  •  Filter: ${filter==='ALL'?'All Classes':filter}`,W,122);
-      ctx.textAlign='left'; ctx.fillStyle='#0f172a'; ctx.font='700 16px Arial, sans-serif';
-      ctx.fillText(`Total ${total}  |  Present ${present}  |  Absent ${absent}  |  Leave ${leave}  |  Not Recorded ${unrec}`,42,154);
-      ctx.fillStyle='#64748b'; ctx.font='600 13px Arial, sans-serif';
-      ctx.fillText(hol ? `Holiday: ${hol.reason || 'School Holiday'}` : sun ? 'Sunday — No class attendance required.' : 'Only students explicitly marked Absent are listed below.',42,179);
-      let y=208; ctx.fillStyle='#fee2e2'; ctx.fillRect(36,y,W-72,38); ctx.fillStyle='#7f1d1d'; ctx.font='800 13px Arial, sans-serif';
-      [['Class',55],['Roll',170],['Student Name',260],['Admission No.',900]].forEach(([t,x])=>ctx.fillText(t,x,y+25)); y+=38;
-      ctx.font='600 13px Arial, sans-serif';
-      if(!rows.length){ ctx.fillStyle='#166534'; ctx.font='800 18px Arial, sans-serif'; ctx.fillText(hol?'Holiday — No absentees recorded.':sun?'Sunday — No absentees recorded.':'All students are Present / no Absent records found.',55,y+35); y+=60; }
-      rows.forEach((r,i)=>{ctx.fillStyle=i%2?'#f8fafc':'#fff';ctx.fillRect(36,y,W-72,rowH);ctx.fillStyle='#334155';ctx.fillText(r[0],55,y+27);ctx.fillText(String(r[1]),170,y+27);ctx.fillText(String(r[2]).slice(0,60),260,y+27);ctx.fillText(String(r[3]),900,y+27);y+=rowH;});
-      ctx.fillStyle='#64748b';ctx.font='500 12px Arial, sans-serif';ctx.fillText(`Generated on ${new Date().toLocaleString('en-IN')}`,42,H-28);
-      triggerCanvasPngDownload(c,`Absentee_Report_${dateStr}_${filter==='ALL'?'ALL':filter}.png`); toast('Downloaded Absentee Report PNG');
-    }
-
-    function downloadMdmsSummaryPng() {
-      const dInp=document.getElementById('mdmsDate');
-      const dateStr=(dInp&&dInp.value)||((document.getElementById('attDate')&&document.getElementById('attDate').value)||getLocalTodayStr());
-      const hol=appState.holidays[dateStr], sun=isSunday(dateStr);
-      const W=1500, rowH=42, classes=DEFAULT_CLASSES, H=500+classes.length*rowH;
-      const c=document.createElement('canvas'); c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
-      pngCanvasReportHeader(ctx,'MDMS ATTENDANCE SUMMARY',`Report Date: ${dateStr}`,W,122);
-      ctx.textAlign='left'; let y=154;
-      const schoolActive=(appState.students||[]).filter(isStudentActive);
-      let boysT=0,girlsT=0,boysP=0,girlsP=0;
-      const rows=[];
-      classes.forEach(clsDiv=>{const stu=getClassStudents(clsDiv),boys=stu.filter(s=>!isFemaleStudent(s)),girls=stu.filter(isFemaleStudent);boysT+=boys.length;girlsT+=girls.length;const map=appState.attendance[`${dateStr}__${clsDiv}`]||{};const sub=appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`];const bp=boys.filter(s=>getStudentAttendanceStatus(map,s.id)==='Present').length;const gp=girls.filter(s=>getStudentAttendanceStatus(map,s.id)==='Present').length;boysP+=bp;girlsP+=gp;rows.push([clsDiv,sub&&sub.submitted?'Recorded':(hol?'Holiday':sun?'Sunday':'Not Taken'),formatSubmittedTimeLabel(sub)||'-',`${bp} / ${boys.length}`,`${gp} / ${girls.length}`,`${bp+gp} / ${stu.length}`]);});
-      ctx.fillStyle='#0f172a';ctx.font='800 17px Arial, sans-serif';ctx.fillText(`School Strength: ${schoolActive.length}  |  Boys: ${boysT}  |  Girls: ${girlsT}  |  Present: ${boysP+girlsP}`,42,y);y+=28;
-      ctx.fillStyle='#64748b';ctx.font='600 13px Arial, sans-serif';ctx.fillText(hol?`Holiday: ${hol.reason||'School Holiday'}`:sun?'Sunday — No class attendance required.':`Absent (from recorded Present/Absent data): ${(boysT+girlsT)-(boysP+girlsP)}`,42,y);y+=28;
-      ctx.fillStyle='#e2e8f0';ctx.fillRect(36,y,W-72,40);ctx.fillStyle='#0f172a';ctx.font='800 13px Arial, sans-serif';[['Class-Div',55],['Status',180],['Submitted Time',360],['Boys',650],['Girls',820],['Total',990]].forEach(([t,x])=>ctx.fillText(t,x,y+26));y+=40;ctx.font='600 13px Arial, sans-serif';
-      rows.forEach((r,i)=>{ctx.fillStyle=i%2?'#f8fafc':'#fff';ctx.fillRect(36,y,W-72,rowH);ctx.fillStyle='#334155';ctx.fillText(r[0],55,y+27);ctx.fillText(r[1],180,y+27);ctx.fillText(r[2],360,y+27);ctx.fillText(r[3],650,y+27);ctx.fillText(r[4],820,y+27);ctx.fillText(r[5],990,y+27);y+=rowH;});
-      y+=20;ctx.fillStyle='#0b2545';ctx.font='800 15px Arial, sans-serif';ctx.fillText('Class-wise totals',42,y);y+=25;ctx.font='600 13px Arial, sans-serif';
-      ['5','6','7'].forEach(gr=>{const subset=rows.filter(r=>r[0].startsWith(gr+'-'));const bt=subset.reduce((a,r)=>a+parseInt(r[3].split('/')[1]||0),0),bp=subset.reduce((a,r)=>a+parseInt(r[3].split('/')[0]||0),0),gt=subset.reduce((a,r)=>a+parseInt(r[4].split('/')[1]||0),0),gp=subset.reduce((a,r)=>a+parseInt(r[4].split('/')[0]||0),0);ctx.fillStyle='#334155';ctx.fillText(`Class ${gr}: Boys ${bp}/${bt}  •  Girls ${gp}/${gt}  •  Total ${bp+gp}/${bt+gt}`,55,y);y+=22;});
-      ctx.fillStyle='#64748b';ctx.font='500 12px Arial, sans-serif';ctx.fillText(`Generated on ${new Date().toLocaleString('en-IN')}`,42,H-28);triggerCanvasPngDownload(c,`MDMS_Summary_${dateStr}.png`);toast('Downloaded MDMS Summary PNG');
-    }
-
     function escapeHtmlSafe(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -6800,7 +6285,9 @@ Status: *Absent*`
 
     function downloadAllClassProfilesPdf() {
       const pSel = document.getElementById('profileClassSelect');
-      const clsDiv = (pSel && pSel.value) || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const requestedClass = (pSel && pSel.value) || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const clsDiv = getAuthorizedClass(requestedClass);
+      if (!clsDiv) return;
       const list = getClassStudents(clsDiv);
       if (!list.length) {
         toast(`No students in Class ${clsDiv}`);
@@ -6917,7 +6404,8 @@ Status: *Absent*`
     function openStudentProfileModal(studentId) {
       const s = (appState.students || []).find(x => x.id === studentId);
       if (!s) return;
-      const clsDiv = s.classDiv || '7-C';
+      const clsDiv = getAuthorizedClass(s.classDiv || '7-C');
+      if (!clsDiv) return;
       const att = getStudentAttendanceSummary(s.id, clsDiv);
       const teacherName = getClassTeacherName(clsDiv);
       const phoneDigits = String(s.phone || '').replace(/\D/g, '');
@@ -6955,7 +6443,9 @@ Status: *Absent*`
       const tbody = document.getElementById('studentProfilesBody');
       if (!pSel || !tbody) return;
 
-      const clsDiv = pSel.value || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const requestedClass = pSel.value || (appState.session && appState.session.assignedClass && appState.session.assignedClass !== 'ALL' ? appState.session.assignedClass : '7-C');
+      const clsDiv = getAuthorizedClass(requestedClass, true);
+      if (!clsDiv) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No access to this class.</td></tr>'; return; }
       const q = ((sInp && sInp.value) || '').trim().toLowerCase();
 
       const list = getClassStudents(clsDiv).filter(s => {
@@ -7198,8 +6688,7 @@ Status: *Absent*`
 
     function parseStaffAttEntry(rawVal) {
       if (rawVal && typeof rawVal === 'object') {
-        const stRaw = String(rawVal.status || 'Not Recorded').trim();
-        const st = ['Present','Absent','Leave','Not Recorded'].includes(stRaw) ? stRaw : 'Not Recorded';
+        const st = rawVal.status || 'Present';
         const defaultSess = st === 'Leave' ? 'FULL DAY' : '';
         return {
           status: st,
@@ -7207,21 +6696,26 @@ Status: *Absent*`
           leaveType: rawVal.leaveType || ''
         };
       }
-      const stRaw = String(rawVal || '').trim();
-      const st = ['Present','Absent','Leave','Not Recorded'].includes(stRaw) ? stRaw : 'Not Recorded';
+      const st = rawVal || 'Present';
       return { status: st, session: st === 'Leave' ? 'FULL DAY' : '', leaveType: '' };
     }
 
-    // Do not materialize Present for a staff member merely because the date is opened.
-    // Missing staff records remain Not Recorded until explicitly marked.
     function ensureStaffAttMap(dateStr) {
       if (!appState.staffAttendance) appState.staffAttendance = {};
-      if (!appState.staffAttendance[dateStr] || typeof appState.staffAttendance[dateStr] !== 'object') appState.staffAttendance[dateStr] = {};
-      return appState.staffAttendance[dateStr];
-    }
-
-    function getStaffAttendanceStatus(map, staffId) {
-      return parseStaffAttEntry(map && map[staffId]).status;
+      if (!appState.staffAttendance[dateStr]) appState.staffAttendance[dateStr] = {};
+      const map = appState.staffAttendance[dateStr];
+      (appState.teachers || []).forEach(t => {
+        if (!map[t.id]) {
+          map[t.id] = { status: 'Present', session: '', leaveType: '' };
+        } else if (typeof map[t.id] === 'string') {
+          const st = map[t.id];
+          map[t.id] = { status: st, session: st === 'Leave' ? 'FULL DAY' : '', leaveType: '' };
+        } else {
+          const parsed = parseStaffAttEntry(map[t.id]);
+          map[t.id] = parsed;
+        }
+      });
+      return map;
     }
 
     function setStaffMemberAtt(staffId, status) {
@@ -7238,7 +6732,6 @@ Status: *Absent*`
       const nextSess = status === 'Leave' ? (cur.session || 'FULL DAY') : '';
       map[staffId] = { status, session: nextSess, leaveType: nextLeave };
       saveLocal();
-      syncSection('staffAttendance', appState.staffAttendance);
       renderHmStaffAttendance();
     }
 
@@ -7258,7 +6751,6 @@ Status: *Absent*`
         : 'Half-Day Leave';
       map[staffId] = { status: 'Leave', session: cleanSess, leaveType: nextLeave };
       saveLocal();
-      syncSection('staffAttendance', appState.staffAttendance);
       renderHmStaffAttendance();
     }
 
@@ -7278,7 +6770,6 @@ Status: *Absent*`
         : (cur.session || 'FULL DAY');
       map[staffId] = { status: nextStatus, session: nextSess, leaveType: leaveTypeVal || '' };
       saveLocal();
-      syncSection('staffAttendance', appState.staffAttendance);
       renderHmStaffAttendance();
     }
 
@@ -7295,7 +6786,6 @@ Status: *Absent*`
         map[t.id] = { status, session: status === 'Leave' ? 'FULL DAY' : '', leaveType: status === 'Leave' ? 'Casual Leave (CL)' : '' };
       });
       saveLocal();
-      syncSection('staffAttendance', appState.staffAttendance);
       renderHmStaffAttendance();
       toast(`Marked all staff as ${status}`);
     }
@@ -7326,7 +6816,6 @@ Status: *Absent*`
       const presentItems = [];
       const leaveItems = [];
       const absentItems = [];
-      const notRecordedItems = [];
 
       staffList.forEach(t => {
         const entry = parseStaffAttEntry(savedDayMap[t.id]);
@@ -7342,10 +6831,8 @@ Status: *Absent*`
           leaveItems.push(`${baseText} [${detailParts.join(' • ')}]`);
         } else if (entry.status === 'Absent') {
           absentItems.push(baseText);
-        } else if (entry.status === 'Present') {
-          presentItems.push(baseText);
         } else {
-          notRecordedItems.push(baseText);
+          presentItems.push(baseText);
         }
       });
 
@@ -7354,8 +6841,7 @@ Status: *Absent*`
       const pLines = Math.max(1, presentItems.length);
       const lLines = Math.max(1, leaveItems.length);
       const aLines = absentItems.length ? absentItems.length : 0;
-      const nLines = notRecordedItems.length ? notRecordedItems.length : 0;
-      const H = 250 + (pLines + lLines + aLines + nLines + (aLines ? 2 : 0) + (nLines ? 2 : 0)) * lineH;
+      const H = 250 + (pLines + lLines + aLines + (aLines ? 2 : 0)) * lineH;
 
       const c = document.createElement('canvas');
       c.width = W;
@@ -7449,22 +6935,6 @@ Status: *Absent*`
         });
       }
 
-      if (notRecordedItems.length) {
-        y += 10;
-        ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(46, y - 22, W - 92, 32);
-        ctx.fillStyle = '#92400e';
-        ctx.font = '800 15px "Plus Jakarta Sans", Arial, sans-serif';
-        ctx.fillText(`NOT RECORDED (${notRecordedItems.length})`, 60, y);
-        y += 30;
-        ctx.fillStyle = '#78350f';
-        ctx.font = '600 14px "Plus Jakarta Sans", Arial, sans-serif';
-        notRecordedItems.forEach((txt, idx) => {
-          ctx.fillText(`${idx + 1}. ${txt}`, 64, y);
-          y += lineH;
-        });
-      }
-
       ctx.fillStyle = '#64748b';
       ctx.font = '500 12px "Plus Jakarta Sans", Arial, sans-serif';
       ctx.fillText(`Generated on ${getLocalTodayStr()}`, 46, H - 36);
@@ -7488,13 +6958,12 @@ Status: *Absent*`
       const savedDayMap = (appState.staffAttendance && appState.staffAttendance[dateStr]) || {};
       const isRecordedDay = Boolean(appState.staffAttendance && appState.staffAttendance[dateStr]);
 
-      let pCnt = 0, aCnt = 0, lCnt = 0, nrCnt = 0;
+      let pCnt = 0, aCnt = 0, lCnt = 0;
       staffList.forEach(t => {
         const entry = parseStaffAttEntry(savedDayMap[t.id]);
         if (entry.status === 'Absent') aCnt++;
         else if (entry.status === 'Leave') lCnt++;
-        else if (entry.status === 'Not Recorded') nrCnt++;
-        else if (entry.status === 'Present') pCnt++;
+        else pCnt++;
       });
 
       if (sumEl) {
@@ -7508,8 +6977,7 @@ Status: *Absent*`
           `Date: <strong>${escapeHtmlSafe(dateStr)}</strong>${recBadge} | Staff Shown: <strong>${staffList.length}</strong> &nbsp;|&nbsp; ` +
           `<span style="color:var(--present-fg);">Present: <strong>${pCnt}</strong></span> &nbsp;|&nbsp; ` +
           `<span style="color:var(--absent-fg);">Absent: <strong>${aCnt}</strong></span> &nbsp;|&nbsp; ` +
-          `<span style="color:#b45309;">Leave: <strong>${lCnt}</strong></span> &nbsp;|&nbsp; ` +
-          `<span style="color:#92400e;">Not Recorded: <strong>${nrCnt}</strong></span>${lockNote}`;
+          `<span style="color:#b45309;">Leave: <strong>${lCnt}</strong></span>${lockNote}`;
       }
 
       tbody.innerHTML = '';
@@ -7540,6 +7008,7 @@ Status: *Absent*`
           ? `<strong>${escapeHtmlSafe(st)}</strong>`
           : `<div class="status-group">
                <button type="button" class="att-btn present ${st === 'Present' ? 'active' : ''}" onclick="setStaffMemberAtt('${t.id}','Present')">P</button>
+               <button type="button" class="att-btn absent ${st === 'Absent' ? 'active' : ''}" onclick="setStaffMemberAtt('${t.id}','Absent')">A</button>
                <button type="button" class="att-btn ${st === 'Leave' ? 'active' : ''}" style="${st === 'Leave' ? 'background:#d97706; color:#fff; border-color:#b45309;' : ''}" onclick="setStaffMemberAtt('${t.id}','Leave')">L</button>
              </div>`;
 
@@ -7726,7 +7195,7 @@ Status: *Absent*`
         <tr>
           <td><strong>${escapeHtmlSafe(t.name || '-')}</strong></td>
           <td><strong>${escapeHtmlSafe(t.classCharge)}</strong></td>
-          <td><span style="background:#e6eef8; color:#071a33; padding:2px 8px; border-radius:6px; font-weight:800; letter-spacing:2px;">•••••</span></td>
+          <td><span style="background:#e6eef8; color:#071a33; padding:2px 8px; border-radius:6px; font-weight:800; letter-spacing:2px;">${escapeHtmlSafe(t.pin || '1234')}</span></td>
         </tr>
       `).join('');
     }
@@ -7747,7 +7216,7 @@ Status: *Absent*`
     function renderTeacherPinChangeSection() {
       const subEl = document.getElementById('teacherChangePinSubtitle');
       if (subEl && appState.session && appState.session.role === 'TEACHER') {
-        subEl.textContent = `Staff: ${appState.session.userName} — Enter your current 5-digit PIN and set a new 5-digit PIN.`;
+        subEl.textContent = `Class ${appState.session.assignedClass} — Enter your current 4-digit PIN and set a new 4-digit PIN.`;
       }
     }
 
@@ -7761,39 +7230,41 @@ Status: *Absent*`
         toast('PIN change is currently disabled by Administrator');
         return;
       }
-      const staffId = String(appState.session.staffId || '');
+      const clsDiv = String(appState.session.assignedClass || '').toUpperCase();
       const curPin = (document.getElementById('curTeacherOwnPinInput').value || '').trim();
       const newPin = (document.getElementById('newTeacherOwnPinInput').value || '').trim();
 
-      if (!/^[0-9]{5}$/.test(curPin) || !/^[0-9]{5}$/.test(newPin)) {
-        toast('Enter valid 5-digit PINs');
+      if (!/^[0-9]{4}$/.test(curPin) || !/^[0-9]{4}$/.test(newPin)) {
+        toast('Enter valid 4-digit PINs');
         return;
       }
 
-      const idx = (appState.teachers || []).findIndex(t => String(t.id) === staffId);
-      const existingPin = (idx >= 0 && appState.teachers[idx].pin) ? String(appState.teachers[idx].pin).trim() : '';
+      const idx = (appState.teachers || []).findIndex(t => String(t.classCharge || '').toUpperCase() === clsDiv);
+      const existingPin = (idx >= 0 && appState.teachers[idx].pin) ? String(appState.teachers[idx].pin).trim() : '1234';
 
       if (curPin !== existingPin) {
         toast('Current PIN is incorrect');
         return;
       }
 
-      if (idx < 0) {
-        toast('Staff record not found. Please contact Administrator.');
-        return;
+      if (idx >= 0) {
+        appState.teachers[idx] = { ...appState.teachers[idx], pin: newPin };
+      } else {
+        appState.teachers.push({
+          id: `t-${clsDiv.toLowerCase()}`,
+          name: appState.session.userName || `Class ${clsDiv} Teacher`,
+          classCharge: clsDiv,
+          pin: newPin,
+          phone: ''
+        });
       }
-      if ((appState.teachers || []).some((t, i) => i !== idx && String(t.pin || '').trim() === newPin)) {
-        toast('This PIN is already assigned to another staff member. Choose a different PIN.');
-        return;
-      }
-      appState.teachers[idx] = { ...appState.teachers[idx], pin: newPin };
 
       syncSection('teachers', appState.teachers);
       document.getElementById('curTeacherOwnPinInput').value = '';
       document.getElementById('newTeacherOwnPinInput').value = '';
       renderAdminTeachers();
       renderAdminTeacherPinDirectory();
-      toast('Your Staff PIN has been updated');
+      toast(`PIN updated for Class ${clsDiv}`);
     }
 
 
@@ -7956,7 +7427,7 @@ Status: *Absent*`
         const map = (appState.attendance && appState.attendance[`${targetDate}__${cd}`]) || {};
         const stuList = getClassStudents(cd);
         stuList.forEach(st => {
-          if (getStudentAttendanceStatus(map, st.id) === 'Absent') totalAbsentOnDay++;
+          if (map[st.id] === 'Absent') totalAbsentOnDay++;
         });
       });
 
@@ -8081,7 +7552,7 @@ Status: *Absent*`
           } else if (!stu.length) {
             statusHtml = `<span style="color:var(--muted);">No Students</span>`;
           } else if (sub && sub.submitted) {
-            const pCnt = stu.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
+            const pCnt = stu.filter(s => (map[s.id] || 'Present') === 'Present').length;
             statusHtml = `<span class="status-pill pill-recorded">Taken (${pCnt}/${stu.length})</span>`;
           } else {
             statusHtml = `<span class="status-pill pill-missing">Pending</span>`;
@@ -8765,7 +8236,6 @@ Status: *Absent*`
 
       if (isAdmin()) {
         renderAdminExtraTabLaunchers();
-        try { ensure6DRecoveryLauncher(); } catch {}
       } else {
         hideAdminExtraTabLaunchers();
       }
@@ -8800,12 +8270,9 @@ Status: *Absent*`
       toast('You are offline — changes saved locally');
     });
     window.addEventListener('online', () => {
-      setSyncPill(pendingSyncSections.size ? 'Sync Pending' : (db ? 'Cloud Synced' : 'Local Mode'), !db || pendingSyncSections.size > 0);
+      setSyncPill(db ? 'Cloud Synced' : 'Local Mode', !db);
       toast('Back online — syncing pending changes...');
       flushPendingCloudSyncs();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && navigator.onLine && pendingSyncSections.size) flushPendingCloudSyncs();
     });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
@@ -8823,7 +8290,6 @@ Status: *Absent*`
     initCloud();
     setInterval(updateLiveDateTime, 1000);
     setInterval(check1040Alert, 30000);
-    setInterval(() => { if (navigator.onLine && pendingSyncSections.size) flushPendingCloudSyncs(); }, 15000);
     setInterval(() => {
       if (document.hidden) return;
       if (appState.session) updateLivePresenceHeartbeat(false);
@@ -9142,177 +8608,6 @@ Status: *Absent*`
       toast(enabled ? 'Maintenance Mode ENABLED — Users notified & paused' : 'Maintenance Mode DISABLED — App is now Live');
     }
 
-  
-    // === 6-D CLEAN RESET: backup first, then remove ONLY 6-D roster + attendance ===
-    function export6DCleanResetBackup() {
-      if (!isAdmin()) { toast('Only Administrator can reset 6-D'); return; }
-      try {
-        const students6D = (appState.students || []).filter(s => normalizeClassDiv(s.classDiv) === '6-D');
-        const attendance6D = {};
-        Object.entries(appState.attendance || {}).forEach(([key, value]) => {
-          const parts = String(key).split('__');
-          if (normalizeClassDiv(parts[1] || '') === '6-D') attendance6D[key] = value;
-        });
-        const payload = {
-          school: getSchoolName(),
-          type: '6-D-CLEAN-RESET-BACKUP',
-          exportedAt: new Date().toISOString(),
-          students6D,
-          attendance6D
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `PSAUP_6D_CLEAN_RESET_BACKUP_${getLocalTodayStr()}.json`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        return payload;
-      } catch (e) {
-        toast('6-D backup failed: ' + (e.message || e));
-        return null;
-      }
-    }
-
-    function exportFullSchoolDataBackup() {
-      if (!isAdmin()) { toast('Only Administrator can export a full data backup'); return; }
-      try {
-        const payload = {
-          backupType: 'PSAUP_FULL_SCHOOL_DATA_BACKUP',
-          schemaVersion: 2,
-          school: getSchoolName(),
-          exportedAt: new Date().toISOString(),
-          data: {
-            students: appState.students || [],
-            attendance: appState.attendance || {},
-            teachers: appState.teachers || [],
-            holidays: appState.holidays || {},
-            staffAttendance: appState.staffAttendance || {},
-            notices: appState.notices || [],
-            branding: appState.branding || {},
-            sharedSeatingIntimations: appState.sharedSeatingIntimations || {},
-            sharedSeatingAssignments: appState.sharedSeatingAssignments || {}
-          }
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `PSAUP_FULL_DATA_BACKUP_${getLocalTodayStr()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        toast('Full school data backup exported. Store it securely.');
-      } catch (err) {
-        toast('Backup export failed: ' + (err && err.message ? err.message : 'Unknown error'));
-      }
-    }
-
-    function reset6DCompletely() {
-      if (!isAdmin()) { toast('Only Administrator can use data tools'); return; }
-      toast('Destructive 6-D reset is disabled in this safety build. Export a backup and use the recovery scan instead.');
-      return false;
-    }
-
-    function ensure6DRecoveryLauncher() {
-      if (!isAdmin() || document.getElementById('open6DRecoveryBtn')) return;
-      const host = document.getElementById('adminTab');
-      if (!host) return;
-      const wrap=document.createElement('div');
-      wrap.id='sixDRecoveryLauncherWrap';
-      wrap.style.cssText='margin:0 0 10px; padding:10px; border:1.5px solid #d97706; border-radius:12px; background:linear-gradient(135deg,#fffbeb,#ffffff);';
-      wrap.innerHTML='<div style="font-size:11px;font-weight:800;color:#92400e;margin-bottom:6px;">DATA SAFETY TOOLS</div><button type="button" id="fullDataBackupBtn" class="btn-primary btn-sm" style="width:100%;min-height:42px;">⬇ FULL SCHOOL DATA BACKUP</button><button type="button" id="open6DRecoveryBtn" class="btn-outline btn-sm" style="width:100%;min-height:42px;margin-top:6px;">🛟 6-D DEEP DATA RECOVERY</button><div style="font-size:10px;color:#64748b;margin-top:5px;">Backup exports current local records. Recovery scan does not delete or change attendance. No clean-reset shortcut is provided.</div>';
-      host.insertBefore(wrap,host.firstChild);
-      document.getElementById('open6DRecoveryBtn').onclick=open6DDeepRecovery;
-      document.getElementById('fullDataBackupBtn').onclick=exportFullSchoolDataBackup;
-    }
-
-
-
-    // === 6-D DEEP RECOVERY: safe, non-destructive diagnostic + manual ID mapping ===
-    function open6DDeepRecovery() {
-      if (!isAdmin()) { toast('Only Administrator can use 6-D recovery'); return; }
-      const m = document.getElementById('deepRecoveryModal');
-      if (m) { m.classList.add('show'); m.setAttribute('aria-hidden','false'); }
-      const st = document.getElementById('deepRecoveryStatus');
-      if (st) st.textContent = 'Ready. Scan Firestore first. This tool never deletes attendance.';
-    }
-    function close6DDeepRecovery() {
-      const m = document.getElementById('deepRecoveryModal');
-      if (m) { m.classList.remove('show'); m.setAttribute('aria-hidden','true'); }
-    }
-    function sixDRecoveryKeys() {
-      return Object.keys(appState.attendance || {}).filter(k => String(k).split('__')[1] && normalizeClassDiv(String(k).split('__')[1]) === '6-D');
-    }
-    function sixDRecoveryRecords() {
-      const currentIds = new Set(getClassStudents('6-D').map(s => String(s.id)));
-      const out = [];
-      sixDRecoveryKeys().forEach(k => {
-        if (k.includes('__SUBMITTED')) return;
-        const date = String(k).split('__')[0];
-        const map = appState.attendance[k] || {};
-        Object.entries(map).forEach(([oldId, raw]) => {
-          const st = normalizeStudentAttendanceStatus(raw);
-          if (!currentIds.has(String(oldId)) && st !== 'Not Recorded') out.push({date, oldId:String(oldId), status:st});
-        });
-      });
-      return out;
-    }
-    function scan6DDeepRecovery() {
-      if (!isAdmin()) { toast('Only Administrator can use 6-D recovery'); return; }
-      try {
-        const keys = sixDRecoveryKeys();
-        const records = sixDRecoveryRecords();
-        const current = getClassStudents('6-D');
-        const dates = keys.filter(k=>!k.includes('__SUBMITTED')).map(k=>String(k).split('__')[0]).sort();
-        const counts = {Present:0,Absent:0,Leave:0,'Not Recorded':0};
-        records.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
-        localStorage.setItem('PSAUP_6D_RECOVERY_SNAPSHOT', JSON.stringify({capturedAt:new Date().toISOString(), attendance:appState.attendance, students:current}));
-        const st=document.getElementById('deepRecoveryStatus');
-        if(st) st.innerHTML=`<strong>Scan complete.</strong> No data changed. Attendance day keys: <b>${dates.length}</b>; current 6-D students: <b>${current.length}</b>; orphan attendance records: <b>${records.length}</b>.`;
-        const sum=document.getElementById('deepRecoverySummary');
-        if(sum){sum.style.display='block';sum.innerHTML=`<div class="grid-2"><div class="stat-card"><div class="stat-label">Oldest date</div><div class="stat-val">${dates[0]||'-'}</div></div><div class="stat-card"><div class="stat-label">Newest date</div><div class="stat-val">${dates[dates.length-1]||'-'}</div></div><div class="stat-card"><div class="stat-label">Old Present</div><div class="stat-val">${counts.Present}</div></div><div class="stat-card"><div class="stat-label">Old Absent/Leave</div><div class="stat-val">${counts.Absent+counts.Leave}</div></div></div>`;}
-        const box=document.getElementById('deepRecoveryOrphans');
-        if(!box)return;
-        if(!records.length){box.innerHTML=`<div style="padding:10px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px;font-size:11.5px;">No orphan 6-D attendance was found in the currently loaded Firestore attendance document. If old dates existed before this app version, check the Firestore backup/export because the data may already have been overwritten or deleted.</div>`;return;}
-        const currentRows=current.map(s=>`<option value="${escapeHtmlSafe(String(s.id))}">${escapeHtmlSafe(s.rollNo||'-')} — ${escapeHtmlSafe(s.name||'')}</option>`).join('');
-        box.innerHTML=records.map((r,i)=>`<div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:6px;background:#fff;"><div style="font-size:10.5px;color:#64748b;">${escapeHtmlSafe(r.date)} · OLD ID: ${escapeHtmlSafe(r.oldId)}</div><div style="font-weight:800;font-size:12px;margin:2px 0 6px;">${escapeHtmlSafe(r.status)}</div><div style="display:flex;gap:5px;"><select id="rec6d_${i}" class="field-select" style="min-height:36px;font-size:12px;"><option value="">Select current 6-D student</option>${currentRows}</select><button type="button" class="btn-primary btn-sm" onclick="mapOne6DRecovery(${i},'${escapeHtmlSafe(r.date)}','${escapeHtmlSafe(r.oldId)}','${escapeHtmlSafe(r.status)}')">Map</button></div></div>`).join('');
-        window.__sixDRecoveryRecords=records;
-      } catch(e) { const st=document.getElementById('deepRecoveryStatus'); if(st) st.textContent='Recovery scan error: '+(e.message||e); }
-    }
-    function mapOne6DRecovery(index,date,oldId,status){
-      if(!isAdmin())return;
-      const sel=document.getElementById('rec6d_'+index); const newId=sel&&sel.value;
-      if(!newId){toast('Select a current 6-D student first');return;}
-      const key=`${date}__6-D`; const map=appState.attendance[key]||{};
-      map[newId]=status; delete map[oldId]; appState.attendance[key]=map;
-      // Keep an audit copy before syncing. This is deliberately non-destructive to the date record except the mapped orphan ID.
-      saveLocal(); syncSection('attendance',appState.attendance); toast(`Recovered ${date} → current student`); scan6DDeepRecovery();
-    }
-    function export6DRecoverySnapshot(){
-      try{
-        const payload={school:getSchoolName(),exportedAt:new Date().toISOString(),attendance:appState.attendance,students:appState.students};
-        const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`PSAUP_6D_RECOVERY_${getLocalTodayStr()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('Recovery snapshot exported');
-      }catch(e){toast('Snapshot export failed');}
-    }
-</script>
-  <!-- === 6-D DEEP RECOVERY PANEL === -->
-  <div id="deepRecoveryModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card" style="max-width:460px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-        <div><div style="font-size:15px;font-weight:800;color:#0b2545;">6-D DEEP DATA RECOVERY</div>
-        <div style="font-size:10.5px;color:#64748b;">Firestore attendance diagnostic & safe recovery</div></div>
-        <button type="button" class="btn-outline btn-sm" onclick="close6DDeepRecovery()">Close</button>
-      </div>
-      <div id="deepRecoveryStatus" style="font-size:11.5px;color:#334155;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-bottom:8px;">Press Scan. No data will be deleted.</div>
-      <div id="deepRecoverySummary" style="display:none;margin-bottom:8px;"></div>
-      <div id="deepRecoveryOrphans" style="max-height:330px;overflow:auto;"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;">
-        <button type="button" class="btn-primary btn-sm" onclick="scan6DDeepRecovery()">🔎 Scan Firestore</button>
-        <button type="button" class="btn-outline btn-sm" onclick="export6DRecoverySnapshot()">⬇ Export Snapshot</button>
-      </div>
-    </div>
-  </div>
-
+  </script>
 </body>
 </html>
