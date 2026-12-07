@@ -1540,7 +1540,7 @@
             <button type="button" class="btn-primary btn-sm" id="saveAttBtn" style="grid-column:1 / -1;" onclick="openAttendanceConfirmModal()">Confirm &amp; Save</button>
           </div>
           <div id="absentOnlyInfo" style="display:block; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; border-radius:9px; padding:8px 10px; margin-bottom:9px; font-size:11.5px; font-weight:700;">
-            ആദ്യം Start All Present അമർത്തുക. തുടർന്ന് ഹാജരാകാത്ത കുട്ടികളുടെ A (Absent) ബട്ടണിൽ മാത്രം തൊടുക. അവസാനം Confirm &amp; Save അമർത്തുക.
+            ഹാജരാകാത്ത കുട്ടികളുടെ A (Absent) ബട്ടണിൽ മാത്രം തൊടുക. മറ്റുള്ളവരെ പ്രത്യേകം സെലക്ട് ചെയ്യേണ്ടതില്ല; Confirm ചെയ്താൽ അവർ Present ആകും. ആരെയും Absent ആയി തിരഞ്ഞെടുത്തിട്ടില്ലെങ്കിൽ എല്ലാവരെയും Present ആക്കുന്നതിന് മുമ്പ് അധിക സ്ഥിരീകരണം ചോദിക്കും. Leave രേഖപ്പെടുത്തിയവർ Leave ആയി തുടരും. Start All Present ഓപ്ഷണലാണ്.
           </div>
 
           <div id="dayAbsentSummaryCard" style="display:none; border:1px solid #fca5a5; background:#fef2f2; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:12px;">
@@ -4451,10 +4451,12 @@
       const unrecorded = dateStr && clsDiv
         ? getClassStudents(clsDiv).filter(st => getStudentAttendanceStatus(map, st.id) === 'Not Recorded').length
         : 0;
-      const canConfirm = Boolean(cb.checked) && unrecorded === 0;
+      // Absent-only workflow: untouched students are treated as Present at confirmation.
+      // Only an explicit A selection is required; Leave remains Leave.
+      const canConfirm = Boolean(cb.checked);
       btn.disabled = !canConfirm;
       btn.style.opacity = canConfirm ? '1' : '0.5';
-      btn.title = unrecorded > 0 ? `Mark all ${unrecorded} unrecorded student(s) before confirming. Use Start All Present first.` : '';
+      btn.title = canConfirm ? 'Confirm absentees; all unmarked students will be recorded Present.' : 'Review the absentee list and tick the confirmation box.';
     }
 
     function openAttendanceConfirmModal() {
@@ -4472,20 +4474,24 @@
       const list = getClassStudents(clsDiv);
       const map = getAttendanceReviewMap(dateStr, clsDiv);
       const absentStudents = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent');
-      const presentCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
       const leaveCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Leave').length;
       const unrecordedCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Not Recorded').length;
+      // Unmarked students default to Present when the teacher confirms.
+      const presentCount = list.filter(s => {
+        const status = getStudentAttendanceStatus(map, s.id);
+        return status === 'Present' || status === 'Not Recorded';
+      }).length;
       const absCount = absentStudents.length;
 
       document.getElementById('attConfirmSummaryText').innerHTML =
         `Class: <strong>${escapeHtmlSafe(clsDiv)}</strong> | Date: <strong>${escapeHtmlSafe(formatDateWithWeekdayEn(dateStr))}</strong><br>` +
-        `Present: <strong>${presentCount}</strong> | Absent: <strong style="color:var(--absent-fg);">${absCount}</strong> | ` +
-        `Leave: <strong>${leaveCount}</strong> | Not Recorded: <strong style="color:#b45309;">${unrecordedCount}</strong>`;
+        `Present (including unmarked): <strong>${presentCount}</strong> | Absent: <strong style="color:var(--absent-fg);">${absCount}</strong> | ` +
+        `Leave: <strong>${leaveCount}</strong><br><span style="color:#1d4ed8;font-size:11px;">Unmarked students will automatically be saved as Present.</span>`;
 
       const absBox = document.getElementById('attConfirmAbsentListBox');
       if (absBox) {
-        if (!absentStudents.length && unrecordedCount === 0) {
-          absBox.innerHTML = `<div style="color:var(--present-fg); font-weight:800;">Absent / Not Recorded ഇല്ല. Attendance review ചെയ്യാം.</div>`;
+        if (!absentStudents.length) {
+          absBox.innerHTML = `<div style="color:#92400e; font-weight:800;">Absent ആയി ആരെയും തിരഞ്ഞെടുത്തിട്ടില്ല. Confirm ചെയ്യുമ്പോൾ എല്ലാവരെയും Present ആക്കുന്നതിന് മുമ്പ് രണ്ടാമതൊരു സ്ഥിരീകരണം ചോദിക്കും. Leave ഉള്ളവർ Leave ആയി തുടരും.</div>`;
         } else {
           absBox.innerHTML =
             `<div style="font-weight:800; color:var(--absent-fg); margin-bottom:4px;">Absent Students (${absCount}):</div>` +
@@ -4493,15 +4499,15 @@
               `<div style="padding:2px 0; border-bottom:1px dashed #fecaca; color:#7f1d1d;"><strong>${idx + 1}.</strong> Roll <strong>${escapeHtmlSafe(s.rollNo || '-')}</strong> — <strong>${escapeHtmlSafe(s.name)}</strong> [<strong>${getStudentBgCode(s)}</strong>]</div>`
             ).join('');
         }
-      }
-
-      if (absBox && unrecordedCount > 0) {
-        const warning = `<div style="margin-top:6px;padding:7px 8px;border:1px solid #f59e0b;background:#fffbeb;border-radius:8px;color:#92400e;font-weight:700;font-size:11px;">${unrecordedCount} student(s) are Not Recorded. Please mark each student as Present, Absent or Leave before confirming. Confirmation is blocked until none remain unrecorded.</div>`;
-        absBox.innerHTML += warning;
+        if (unrecordedCount > 0) {
+          absBox.innerHTML += `<div style="margin-top:7px;padding:7px 8px;border:1px solid #93c5fd;background:#eff6ff;border-radius:8px;color:#1e40af;font-weight:700;font-size:11px;">${unrecordedCount} പേരെ പ്രത്യേകം സെലക്ട് ചെയ്തിട്ടില്ല. Confirm ചെയ്താൽ ഇവരെ Present ആയി രേഖപ്പെടുത്തും.</div>`;
+        }
       }
 
       const cb = document.getElementById('attAbsentReviewedCheckbox');
-      if (cb) { cb.checked = false; cb.disabled = unrecordedCount > 0; }
+      if (cb) { cb.checked = false; cb.disabled = false; }
+      const confirmModal = document.getElementById('attConfirmModal');
+      if (confirmModal) confirmModal.dataset.allPresentConfirmed = 'no';
       toggleConfirmLockBtn();
       document.getElementById('attConfirmModal').classList.add('show');
     }
@@ -4552,17 +4558,34 @@
         toast(perm.reason);
         return;
       }
-      const existingMap = appState.attendance[`${dateStr}__${clsDiv}`] || {};
-      const unrecordedNow = getClassStudents(clsDiv).filter(student =>
-        getStudentAttendanceStatus(existingMap, student.id) === 'Not Recorded'
-      );
-      if (unrecordedNow.length > 0) {
-        closeAttendanceConfirmModal();
-        toast(`Cannot confirm: ${unrecordedNow.length} student(s) are still Not Recorded. Mark them first.`);
-        return;
+      // Safety guard: if no student is explicitly marked Absent, require
+      // a second confirmation before treating all unmarked students as Present.
+      // This helps prevent accidental submission when a teacher forgot to mark attendance.
+      const confirmModal = document.getElementById('attConfirmModal');
+      const currentReviewMap = getAttendanceReviewMap(dateStr, clsDiv);
+      const explicitlyAbsentCount = getClassStudents(clsDiv).filter(student =>
+        getStudentAttendanceStatus(currentReviewMap, student.id) === 'Absent'
+      ).length;
+      if (explicitlyAbsentCount === 0 && confirmModal && confirmModal.dataset.allPresentConfirmed !== 'yes') {
+        const proceedAllPresent = window.confirm(
+          `No students are marked Absent in Class ${clsDiv} for ${dateStr}.\n\n` +
+          `If you continue, all students without Leave status will be recorded Present.\n` +
+          `If attendance was not actually taken, choose Cancel.\n\n` +
+          `Do you really want to confirm everyone as Present?`
+        );
+        if (!proceedAllPresent) return;
+        confirmModal.dataset.allPresentConfirmed = 'yes';
       }
-      closeAttendanceConfirmModal();
+
+      // Absent-only confirmation rule:
+      // Explicitly selected A remains Absent; untouched students default to Present.
+      // Existing Leave entries are preserved and are never overwritten.
       const finalMap = ensureAttMap(dateStr, clsDiv);
+      getClassStudents(clsDiv).forEach(student => {
+        const currentStatus = getStudentAttendanceStatus(finalMap, student.id);
+        if (currentStatus === 'Not Recorded') finalMap[student.id] = 'Present';
+      });
+      closeAttendanceConfirmModal();
       deletedAttendanceKeys.delete(`${dateStr}__${clsDiv}`);
       deletedAttendanceKeys.delete(`${dateStr}__${clsDiv}__SUBMITTED`);
       persistDeletedAttendanceKeys();
