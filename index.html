@@ -1535,9 +1535,12 @@
             </div>
           </div>
 
-          <div id="attActionButtons" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:10px;">
-            <button type="button" class="btn-outline btn-sm" onclick="markAll('Present')">All Present</button>
-            <button type="button" class="btn-primary btn-sm" id="saveAttBtn" onclick="openAttendanceConfirmModal()">Confirm &amp; Save</button>
+          <div id="attActionButtons" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-bottom:8px;">
+            <button type="button" class="btn-outline btn-sm" id="startAllPresentBtn" onclick="startAllPresentDraft()">Start All Present</button>
+            <button type="button" class="btn-primary btn-sm" id="saveAttBtn" style="grid-column:1 / -1;" onclick="openAttendanceConfirmModal()">Confirm &amp; Save</button>
+          </div>
+          <div id="absentOnlyInfo" style="display:block; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; border-radius:9px; padding:8px 10px; margin-bottom:9px; font-size:11.5px; font-weight:700;">
+            ആദ്യം Start All Present അമർത്തുക. തുടർന്ന് ഹാജരാകാത്ത കുട്ടികളുടെ A (Absent) ബട്ടണിൽ മാത്രം തൊടുക. അവസാനം Confirm &amp; Save അമർത്തുക.
           </div>
 
           <div id="dayAbsentSummaryCard" style="display:none; border:1px solid #fca5a5; background:#fef2f2; border-radius:10px; padding:9px 11px; margin-bottom:10px; font-size:12px;">
@@ -2905,8 +2908,35 @@
     function persistDeletedStudentIds() {
       try { localStorage.setItem(DELETED_STU_KEY, JSON.stringify(Array.from(deletedStudentIds).slice(-300))); } catch {}
     }
-    const deletedAttendanceKeys = new Set();
+    const DELETED_ATTENDANCE_KEYS_KEY = 'psaups_simple_deleted_attendance_keys_v1';
+    const deletedAttendanceKeys = new Set((() => {
+      try {
+        const keys = JSON.parse(localStorage.getItem(DELETED_ATTENDANCE_KEYS_KEY));
+        return Array.isArray(keys) ? keys.filter(k => typeof k === 'string') : [];
+      } catch { return []; }
+    })());
+    function persistDeletedAttendanceKeys() {
+      try { localStorage.setItem(DELETED_ATTENDANCE_KEYS_KEY, JSON.stringify(Array.from(deletedAttendanceKeys))); } catch {}
+    }
     const deletedHolidayDates = new Set();
+    // Attendance edits remain local drafts until Confirm & Save. Persist their
+    // keys so an incoming Firestore snapshot cannot overwrite an unfinished draft.
+    const ATT_DRAFT_KEYS_KEY = 'psaups_simple_attendance_draft_keys_v1';
+    const attendanceDraftKeys = new Set((() => {
+      try {
+        const keys = JSON.parse(localStorage.getItem(ATT_DRAFT_KEYS_KEY));
+        return Array.isArray(keys) ? keys.filter(k => typeof k === 'string') : [];
+      } catch { return []; }
+    })());
+    function persistAttendanceDraftKeys() {
+      try { localStorage.setItem(ATT_DRAFT_KEYS_KEY, JSON.stringify(Array.from(attendanceDraftKeys))); } catch {}
+    }
+    function setAttendanceDraftKey(key, active = true) {
+      if (!key) return;
+      if (active) attendanceDraftKeys.add(String(key));
+      else attendanceDraftKeys.delete(String(key));
+      persistAttendanceDraftKeys();
+    }
     const PENDING_SYNC_KEY = 'psaups_simple_pending_sync_v1';
     const pendingSyncSections = new Set((() => {
       try { const a = JSON.parse(localStorage.getItem(PENDING_SYNC_KEY)); return Array.isArray(a) ? a : []; } catch { return []; }
@@ -3120,7 +3150,10 @@
       if (studentId != null) deletedStudentIds.delete(String(studentId));
     }
     function clearDeletionMarkerForAttendance(attKey) {
-      if (attKey != null) deletedAttendanceKeys.delete(String(attKey));
+      if (attKey != null) {
+        deletedAttendanceKeys.delete(String(attKey));
+        persistDeletedAttendanceKeys();
+      }
     }
 
     // Serialize writes per Firestore section. Rapid attendance taps previously
@@ -3170,7 +3203,14 @@
             // edits/status for IDs present locally. Staff removal is soft-only.
             nextData = mergeTeachersLists(remoteData, nextData);
           } else if (section === 'attendance' && nextData && typeof nextData === 'object' && !Array.isArray(nextData)) {
-            nextData = mergeAttendanceSection(remoteData, nextData);
+            // Never publish unfinished attendance drafts to Firestore. Only the
+            // confirmed/current non-draft records participate in the transaction.
+            const cloudAttendance = { ...nextData };
+            attendanceDraftKeys.forEach(draftKey => {
+              delete cloudAttendance[draftKey];
+              delete cloudAttendance[`${draftKey}__SUBMITTED`];
+            });
+            nextData = mergeAttendanceSection(remoteData, cloudAttendance);
           } else if (['holidays', 'staffAttendance', 'sharedSeatingIntimations', 'activeSessions'].includes(section) && nextData && typeof nextData === 'object' && !Array.isArray(nextData)) {
             const merged = { ...(remoteData && typeof remoteData === 'object' && !Array.isArray(remoteData) ? remoteData : {}), ...nextData };
             if (section === 'holidays') deletedHolidayDates.forEach(k => { delete merged[k]; });
@@ -3184,9 +3224,24 @@
           return nextData;
         });
         // Update local memory only after Firestore has committed successfully.
-        appState[section] = committedData;
+        if (section === 'attendance') {
+          // Restore local-only drafts after the confirmed cloud snapshot is saved.
+          const withDrafts = { ...(committedData || {}) };
+          attendanceDraftKeys.forEach(draftKey => {
+            const localDraft = appState.attendance && appState.attendance[draftKey];
+            if (localDraft && typeof localDraft === 'object') withDrafts[draftKey] = { ...localDraft };
+            else delete withDrafts[draftKey];
+            delete withDrafts[`${draftKey}__SUBMITTED`];
+          });
+          appState[section] = withDrafts;
+        } else {
+          appState[section] = committedData;
+        }
         saveLocal(isPresence);
-        if (section === 'attendance') deletedAttendanceKeys.clear();
+        if (section === 'attendance') {
+          deletedAttendanceKeys.clear();
+          persistDeletedAttendanceKeys();
+        }
         if (section === 'holidays') deletedHolidayDates.clear();
         pendingSyncSections.delete(section);
         persistPendingSyncSections();
@@ -3213,9 +3268,9 @@
         ['students', 'attendance', 'teachers', 'holidays', 'notices', 'branding', 'tabPermissions', 'staffAttendance', 'hmSectionPermissions', 'hmEditPastFuture', 'hmStaffEditPastFuture', 'adminPassword', 'submitNoticeConfig', 'allowTeacherPinChange', 'loginLogs', 'activeSessions', 'absentAlertLogs', 'sharedSeatingIntimations', 'sharedSeatingAssignments', 'uiThemeConfig', 'maintenanceConfig'].forEach(sec => {
           db.collection('psaups_simple_v1').doc(sec).onSnapshot(snap => {
             if (!snap.exists) return;
-            // Do not let an older remote snapshot replace local edits while
-            // this device has a queued/in-flight write for the same section.
-            if (sectionSyncQueues.has(sec)) return;
+            // Do not let a remote snapshot replace local edits while this
+            // device has a queued/in-flight/failed write for the same section.
+            if (sectionSyncQueues.has(sec) || pendingSyncSections.has(sec)) return;
             const rawDoc = snap.data() || {};
             const isPresence = PRESENCE_SECTIONS.has(sec);
             if (rawDoc.updatedAt && !isPresence) recordLastUpdated(rawDoc.updatedAt);
@@ -3228,11 +3283,15 @@
               if (sec === 'students' && Array.isArray(d)) {
                 appState.students = d.map(s => ({ ...s, status: String(s.status || 'active').toLowerCase() === 'inactive' ? 'inactive' : 'active', classDiv: normalizeClassDiv(s.classDiv), gender: normalizeGenderValue(s.gender) }));
               } else if (sec === 'teachers' && Array.isArray(d)) {
-                // A cloud snapshot must not erase local staff changes waiting
-                // for retry after an offline/failed write.
-                appState.teachers = pendingSyncSections.has('teachers')
-                  ? mergeTeachersLists(d, appState.teachers)
-                  : d.map(t => ({ ...t }));
+                appState.teachers = d.map(t => ({ ...t }));
+              } else if (sec === 'attendance' && attendanceDraftKeys.size) {
+                const mergedAttendance = { ...(d && typeof d === 'object' ? d : {}) };
+                attendanceDraftKeys.forEach(draftKey => {
+                  const localDraft = appState.attendance && appState.attendance[draftKey];
+                  if (localDraft && typeof localDraft === 'object') mergedAttendance[draftKey] = { ...localDraft };
+                  delete mergedAttendance[`${draftKey}__SUBMITTED`];
+                });
+                appState.attendance = mergedAttendance;
               } else {
                 appState[sec] = d;
               }
@@ -4273,9 +4332,56 @@
       return normalizeStudentAttendanceStatus(map && map[studentId]);
     }
 
+    // Draft edits are saved on this device only. Cloud Sync happens once,
+    // after the teacher reviews and presses Confirm & Save.
+    let attendanceSyncTimer = null;
+    function saveAttendanceDraft(dateStr, clsDiv) {
+      const key = `${dateStr}__${clsDiv}`;
+      if (attendanceSyncTimer) {
+        clearTimeout(attendanceSyncTimer);
+        attendanceSyncTimer = null;
+      }
+      setAttendanceDraftKey(key, true);
+      saveLocal();
+      setSyncPill('Attendance Draft (Local)', true);
+    }
+
+    // Attendance is initialized as Present only after the teacher explicitly taps Start All Present.
+    // The teacher can then tap A for absentees; confirmation remains the final submission step.
+    let attendanceStartedForKey = '';
+    function startAllPresentDraft() {
+      const dateStr = document.getElementById('attDate').value;
+      const clsDiv = document.getElementById('attClassSelect').value;
+      const perm = canModifyAttendance(dateStr, clsDiv);
+      if (!perm.allowed || isHoliday(dateStr)) {
+        toast(perm.reason || 'Holiday marked on this date');
+        return;
+      }
+      const key = `${dateStr}__${clsDiv}`;
+      // A new attendance session after HM/Admin reset must cancel stale delete markers.
+      clearDeletionMarkerForAttendance(key);
+      clearDeletionMarkerForAttendance(`${key}__SUBMITTED`);
+      delete appState.attendance[`${key}__SUBMITTED`];
+      const map = ensureAttMap(dateStr, clsDiv);
+      getClassStudents(clsDiv).forEach(student => {
+        // Preserve an explicitly recorded Leave; all other students start as Present.
+        if (getStudentAttendanceStatus(map, student.id) !== 'Leave') map[student.id] = 'Present';
+      });
+      attendanceStartedForKey = key;
+      saveAttendanceDraft(dateStr, clsDiv);
+      renderAttendanceTab();
+      renderMdmsTab();
+      renderHmSchoolSummary();
+      renderMonthlyTab();
+      toast('All students marked Present. Tap A only for absent students.');
+    }
+
+    function getAttendanceReviewMap(dateStr, clsDiv) {
+      return { ...(appState.attendance[`${dateStr}__${clsDiv}`] || {}) };
+    }
+
     // IMPORTANT: Never create Present merely because the attendance map is opened/rendered.
-    // A student becomes Present only when the teacher/Admin explicitly marks Present,
-    // or when the teacher confirms the day's attendance.
+    // A student becomes Present only after explicit P selection or Start All Present.
     function ensureAttMap(dateStr, clsDiv) {
       const k = `${dateStr}__${clsDiv}`;
       if (!appState.attendance[k] || typeof appState.attendance[k] !== 'object') appState.attendance[k] = {};
@@ -4296,11 +4402,11 @@
       }
       const attKey = `${dateStr}__${clsDiv}`;
       clearDeletionMarkerForAttendance(attKey);
-      clearDeletionMarkerForAttendance(`${dateStr}__${clsDiv}__SUBMITTED`);
+      clearDeletionMarkerForAttendance(`${attKey}__SUBMITTED`);
+      delete appState.attendance[`${attKey}__SUBMITTED`];
       const map = ensureAttMap(dateStr, clsDiv);
       map[studentId] = status;
-      saveLocal();
-      syncSection('attendance', appState.attendance);
+      saveAttendanceDraft(dateStr, clsDiv);
       renderAttendanceTab();
       renderMdmsTab();
       renderHmSchoolSummary();
@@ -4319,10 +4425,13 @@
         toast('Holiday marked on this date');
         return;
       }
+      const attKey = `${dateStr}__${clsDiv}`;
+      clearDeletionMarkerForAttendance(attKey);
+      clearDeletionMarkerForAttendance(`${attKey}__SUBMITTED`);
+      delete appState.attendance[`${attKey}__SUBMITTED`];
       const map = ensureAttMap(dateStr, clsDiv);
       getClassStudents(clsDiv).forEach(s => { map[s.id] = status; });
-      saveLocal();
-      syncSection('attendance', appState.attendance);
+      saveAttendanceDraft(dateStr, clsDiv);
       renderAttendanceTab();
       renderMdmsTab();
       renderHmSchoolSummary();
@@ -4345,7 +4454,7 @@
       const canConfirm = Boolean(cb.checked) && unrecorded === 0;
       btn.disabled = !canConfirm;
       btn.style.opacity = canConfirm ? '1' : '0.5';
-      btn.title = unrecorded > 0 ? `Mark all ${unrecorded} unrecorded student(s) before confirming.` : '';
+      btn.title = unrecorded > 0 ? `Mark all ${unrecorded} unrecorded student(s) before confirming. Use Start All Present first.` : '';
     }
 
     function openAttendanceConfirmModal() {
@@ -4361,7 +4470,7 @@
         return;
       }
       const list = getClassStudents(clsDiv);
-      const map = ensureAttMap(dateStr, clsDiv);
+      const map = getAttendanceReviewMap(dateStr, clsDiv);
       const absentStudents = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Absent');
       const presentCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Present').length;
       const leaveCount = list.filter(s => getStudentAttendanceStatus(map, s.id) === 'Leave').length;
@@ -4414,9 +4523,12 @@
       if (!confirm(`Reset submitted attendance for Class ${clsDiv} on ${dateStr}?`)) return;
       const attKey = `${dateStr}__${clsDiv}`;
       const subKey = `${dateStr}__${clsDiv}__SUBMITTED`;
+      if (attendanceSyncTimer) { clearTimeout(attendanceSyncTimer); attendanceSyncTimer = null; }
+      setAttendanceDraftKey(attKey, false);
 
       deletedAttendanceKeys.add(attKey);
       deletedAttendanceKeys.add(subKey);
+      persistDeletedAttendanceKeys();
       if (appState.attendance[attKey]) delete appState.attendance[attKey];
       if (appState.attendance[subKey]) delete appState.attendance[subKey];
 
@@ -4453,6 +4565,8 @@
       const finalMap = ensureAttMap(dateStr, clsDiv);
       deletedAttendanceKeys.delete(`${dateStr}__${clsDiv}`);
       deletedAttendanceKeys.delete(`${dateStr}__${clsDiv}__SUBMITTED`);
+      persistDeletedAttendanceKeys();
+      setAttendanceDraftKey(`${dateStr}__${clsDiv}`, false);
       const nowObj = new Date();
       appState.attendance[`${dateStr}__${clsDiv}__SUBMITTED`] = {
         submitted: true,
@@ -4464,7 +4578,12 @@
         time: nowObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
         submittedAtIso: nowObj.toISOString()
       };
+      if (attendanceSyncTimer) {
+        clearTimeout(attendanceSyncTimer);
+        attendanceSyncTimer = null;
+      }
       const savePromise = syncSection('attendance', appState.attendance);
+      attendanceStartedForKey = '';
       renderAttendanceTab();
       renderMdmsTab();
       renderHmSchoolSummary();
@@ -4509,6 +4628,7 @@ Status: *Absent*`
     function renderAttendanceTab() {
       const dateStr = document.getElementById('attDate').value || getLocalTodayStr();
       const clsDiv = document.getElementById('attClassSelect').value || '7-C';
+      if (attendanceStartedForKey && attendanceStartedForKey !== `${dateStr}__${clsDiv}`) attendanceStartedForKey = '';
       const formattedDateDay = formatDateWithWeekdayEn(dateStr);
       const dayBanner = document.getElementById('attSelectedDayBanner');
       if (dayBanner) {
